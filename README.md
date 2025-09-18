@@ -3,7 +3,7 @@
 # Health Literacy Assistant
 
 ## Introduction
-The **Health Literacy Assistant** is a citizen-focused mobile application designed to make medical language more accessible to people with low health literacy. Through a **Generative AI-powered chatbot**, users can ask questions about medical terms, procedures, or diagnoses and receive clear, simplified explanations. To encourage learning, the app integrates **gamification mechanics**: after reading about a term, users can complete short quizzes, earn points, and unlock badges as they progress. The goal is to empower citizens to better understand their health, improve decision-making, and strengthen engagement with healthcare services.
+The **Health Literacy Assistant** is a citizen-focused web application designed to make medical language more accessible to people with low health literacy. Through a **Generative AI-powered chatbot**, users can ask questions about medical terms, procedures, or diagnoses and receive clear, simplified explanations. To encourage learning, the app integrates **gamification mechanics**: after reading about a term, users can complete short quizzes, earn points, and unlock badges as they progress. The goal is to empower citizens to better understand their health, improve decision-making, and strengthen engagement with healthcare services.
 
 ---
 
