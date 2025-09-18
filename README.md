@@ -34,3 +34,20 @@ Unlike existing solutions, the **Health Literacy Assistant** focuses on **educat
 - **Generative AI chatbot** capable of answering open-ended health questions.  
 
 This makes the app more inclusive and engaging, especially for **citizens with low health literacy**, a gap not fully addressed by competitors.
+
+
+## 2. Proposed Feature Set
+
+### Core Features
+- **AI-Powered Chatbot**: Users can ask questions about medical terms, procedures. The chatbot provides simplified, accessible explanations.  
+- **Medical Glossary**: A curated database of medical terms written in plain language.  
+- **Interactive Quizzes**: After reading about a term, users complete short quizzes to reinforce learning.  
+- **Gamification System**: Points are awarded for correct answers, with badges unlocked at milestones (10, 50, 100 correct answers).  
+- **User Profile & Progress Tracking**: Users can monitor their learning journey, review past terms, and track earned points and badges.  
+
+### Innovative Features
+- **Generative AI Explanations**: Instead of static definitions, the chatbot generates explanations based on questions.
+- **Trend Analysis** (future extension): Aggregated data on most-searched medical terms can be shared with healthcare providers or public health officials to identify gaps in health literacy.  
+
+### Differentiation
+Unlike traditional medical dictionaries or symptom checkers, the **Health Literacy Assistant** blends **personalized AI-driven education** with **gamification mechanics**. This not only helps citizens understand health concepts but also **motivates continuous engagement** through interactive learning and rewards.
