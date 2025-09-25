@@ -136,6 +136,61 @@ It will:
 ## Healthcare Professionals (Secondary Stakeholders)  
 - Do you think patients often misunderstand your instructions or prescriptions?  
 - Would a patient-friendly educational tool help improve consultations and reduce repeated questions?  
-- Would you find it valuable if aggregated (anonymous) data from the app showed which medical terms patients most often fail to understand?  
+- Would you find it valuable if aggregated (anonymous) data from the app showed which medical terms patients most often fail to understand?
+
+---
+# Definition of Ready (DoR)
+
+A backlog item is only considered ready to enter Sprint Planning when it meets the following criteria:
+
+## Clarity and Alignment
+- The user story or feature is clearly described, including objective and expected value for citizens with low health literacy.  
+- The item is aligned with the product vision (“simplify medical terms, promote learning and engagement”).  
+- Acceptance criteria are defined in accessible language for all team members (not only technical staff).  
+
+## Feasibility and Detail
+- The scope is small enough to be completed within a sprint.  
+- External dependencies are identified and, whenever possible, resolved or planned (medical APIs, term database).  
+- Mockups, examples, or interaction flows are available when the functionality involves user interface (chatbot, quizzes).  
+- Known risks are documented and initial mitigation strategies are defined.  
+
+## Team Understanding
+- The Product Owner has reviewed and aligned priorities with the team.  
+- The development team understands the item and feels confident it can be worked on without significant blockers.  
+- The complexity has been estimated.  
+
+## Specific Criteria for the Health Literacy Assistant
+- The medical terminology involved has been validated to ensure clarity and accessibility (plain language, appropriate literacy level).  
+- The item has been evaluated in terms of impact on the end-user experience (e.g., clarity of explanations, relevance of quizzes, effectiveness of gamification).  
+
+---
+
+# Definition of Done (DoD)
+
+A backlog item is considered fully completed when it meets the following criteria:
+
+## Functionality and Quality
+- All code has been developed, tested, and integrated into the main repository without errors.  
+- Unit, integration, and usability tests have been successfully executed (chatbot responds in plain language, quizzes function correctly).  
+- The acceptance criteria defined in the DoR have been fully met.  
+
+## Accessibility and Citizen Value
+- The generated content (texts, explanations, quiz feedback) has been verified for clarity, plain language, and digital accessibility.  
+- User interactions have been evaluated to ensure inclusion and usability for different levels of health literacy.  
+
+## Documentation and Transparency
+- Technical documentation (architecture, APIs, tests) and functional documentation (how to use the feature, impact on the user) are updated.  
+- Compliance with privacy and health data ethics has been validated (even if it does not involve diagnosis).  
+- Feedback from the team and/or stakeholders has been collected and applied, where relevant.  
+
+## Production Readiness
+- The increment is potentially shippable and can be deployed to production without additional rework.  
+- Functional validation has been carried out in a staging environment with users or persona representatives (João, Carla, Pedro).  
+- No critical technical debt is associated with the increment.  
+
+## Specific Criteria for the Health Literacy Assistant
+- Medical explanations have been tested for clarity and accuracy, ensuring they do not generate misinterpretations.  
+- Gamification mechanics (points, badges, quizzes) have been verified for correct assignment and user motivation.  
+- The item contributes to the product vision: empowering citizens with low health literacy.  
 
 
