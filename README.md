@@ -193,7 +193,7 @@ A backlog item is considered fully completed when it meets the following criteri
 - Gamification mechanics (points, badges, quizzes) have been verified for correct assignment and user motivation.  
 - The item contributes to the product vision: empowering citizens with low health literacy.  
 
-## 6. Initial Functional Requirements and NFRs  
+## 8. Initial Functional Requirements and NFRs  
 
 ## Functional Requirements (Epics / Features)  
 
