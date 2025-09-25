@@ -193,4 +193,62 @@ A backlog item is considered fully completed when it meets the following criteri
 - Gamification mechanics (points, badges, quizzes) have been verified for correct assignment and user motivation.  
 - The item contributes to the product vision: empowering citizens with low health literacy.  
 
+## 6. Initial Functional Requirements and NFRs  
+
+## Functional Requirements (Epics / Features)  
+
+### Epic 1: User Interaction & Chatbot  
+- **FR1.1**: The system shall provide an AI-powered chatbot that answers user questions about medical terms, procedures, or diagnoses.  
+- **FR1.2**: The chatbot shall generate simplified explanations adapted to low literacy levels.  
+ 
+
+### Epic 2: Medical Glossary  
+- **FR2.1**: The system shall include a curated glossary of medical terms written in plain language.  
+- **FR2.2**: Users shall be able to search or browse terms alphabetically or by category.  
+- **FR2.3**: Each glossary entry shall link to related quizzes and explanations.  
+
+### Epic 3: Learning & Gamification  
+- **FR3.1**: The system shall provide interactive quizzes after a term explanation.  
+- **FR3.2**: Users shall earn points for correct answers.  
+- **FR3.3**: The system shall award badges at milestones (10, 50, 100 correct answers).  
+- **FR3.4**: Users shall be able to track progress through a personal dashboard.  
+
+### Epic 4: User Profile & Progress Tracking  
+- **FR4.1**: The system shall allow users to create and manage personal profiles.  
+- **FR4.2**: Users shall be able to view their learning history, earned points, and badges.  
+
+
+### Epic 5: Analytics & Insights (Future Extension)  
+- **FR5.1**: The system shall collect aggregated, anonymized data on most searched terms.  
+- **FR5.2**: Authorized healthcare providers or researchers shall be able to access literacy gap reports.  
+
+---
+
+## Non-Functional Requirements (NFRs)  
+
+### Performance & Scalability  
+- **NFR1**: The chatbot shall return answers within 3 seconds on average.  
+- **NFR2**: The system shall support at least 1000 concurrent users without service degradation.  
+
+### Usability & Accessibility  
+- **NFR3**: The interface shall comply with WCAG 2.1 AA accessibility standards.  
+- **NFR4**: All explanations shall be written at a 6th–8th grade reading level (plain language standard).  
+- **NFR5**: The design shall use clear icons and large fonts to assist comprehension.  
+
+### Reliability & Availability  
+- **NFR6**: The system shall provide 99.5% uptime per month.  
+- **NFR7**: All user progress and profiles shall be automatically backed up daily.  
+
+### Security & Privacy  
+- **NFR8**: The system shall comply with **GDPR** for data protection and user consent.  
+- **NFR9**: User profiles shall store only minimal personal information (no sensitive health data).  
+- **NFR10**: All communication between client and server shall be encrypted.  
+
+### Maintainability & Extensibility  
+- **NFR11**: The system shall be modular to allow the integration of new gamification mechanics.  
+
+
+### Ethical & Trustworthiness  
+- **NFR12**: All chatbot answers shall include a disclaimer that the app is for **educational purposes only**, not for diagnosis or treatment.  
+- **NFR13**: Medical content shall be validated against trusted sources (WHO, NIH, peer-reviewed publications).  
 
