@@ -83,3 +83,59 @@ It will:
 **Vision Statement:**  
 > To bridge the gap between citizens and healthcare knowledge by delivering **simple, gamified, and AI-powered explanations** of medical terms, ensuring that every individual, regardless of literacy level, can understand and take control of their health.
 
+# 4. Research on the Project Domain  
+
+## Health Literacy  
+- **Definition**: Health literacy is the ability to find, understand, and use information to make health-related decisions.  
+- **Consequences of Low Health Literacy**:  
+  - Misunderstanding prescriptions and medical instructions.  
+  - Poorer health outcomes (higher hospitalization rates, less preventive care).  
+  - Increased strain on healthcare systems due to preventable errors.  
+- **Target Groups**: Adults with low to medium literacy, elderly citizens with chronic conditions, and caregivers supporting family members.  
+
+## AI in Healthcare Education  
+- **Generative AI Use**: Tools like ChatGPT and MedPaLM show promise in simplifying medical explanations.  
+- **Challenges**:  
+  - Ensuring accuracy and safety.  
+  - Avoiding medical diagnosis — focus is on **education, not treatment**.  
+  - Building trust by combining AI with medically validated sources.  
+
+## Gamification in Health & Education  
+- **Evidence**: Research shows gamification improves engagement and knowledge retention in health education apps.  
+- **Effective Mechanics**:  
+  - **Quizzes** to reinforce understanding.  
+  - **Points & Badges** to motivate continued learning.  
+  - **Progress Tracking** to give a sense of achievement.  
+
+## Market Opportunity  
+- **Gap**: Existing apps (WebMD, Ada, MedlinePlus) focus on **diagnosis or static glossaries**, not **accessible, personalized learning for low-literacy users**.  
+- **Trend**: Governments and NGOs emphasize **digital health literacy initiatives**.  
+- **Opportunity**: The Health Literacy Assistant can position itself as a **citizen-focused educational tool**, complementing healthcare providers and public health campaigns.  
+
+---
+
+# 5. Elaborate Questions to Customers  
+
+## General Citizens (Low/Medium Literacy)  
+- When you receive lab results or prescriptions, what parts do you usually not understand?  
+- Do you usually ask your doctor/pharmacist to explain terms, or do you search online?  
+- How do you feel when you try to read health websites?  
+- Would you prefer explanations through **text, audio, or visuals**?  
+- Would you enjoy short quizzes to test what you’ve learned, or would that feel unnecessary?  
+- What would motivate you to keep using an app like this (points, progress tracking, helping your family)?  
+
+## Parents & Caregivers  
+- When explaining health information to your children or elderly relatives, what challenges do you face?  
+- Would an app that **simplifies explanations** make you feel more confident?  
+- Would you use such an app to teach your family about preventive care (e.g., hygiene, vaccines)?  
+
+## Elderly Citizens / Chronic Condition Patients  
+- Do you struggle with understanding medical instructions for treatments or daily medications?  
+- Would you like an app that allows you to **revisit terms and track your progress** over time?  
+
+## Healthcare Professionals (Secondary Stakeholders)  
+- Do you think patients often misunderstand your instructions or prescriptions?  
+- Would a patient-friendly educational tool help improve consultations and reduce repeated questions?  
+- Would you find it valuable if aggregated (anonymous) data from the app showed which medical terms patients most often fail to understand?  
+
+
