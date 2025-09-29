@@ -249,5 +249,14 @@ A backlog item is considered fully completed when it meets the following criteri
 
 ### Ethical & Trustworthiness  
 - **NFR12**: All chatbot answers shall include a disclaimer that the app is for **educational purposes only**, not for diagnosis or treatment.  
-- **NFR13**: Medical content shall be validated against trusted sources (WHO, NIH, peer-reviewed publications).  
+- **NFR13**: Medical content shall be validated against trusted sources (WHO, NIH, peer-reviewed publications).
+
+
+
+## 9.Technologies & Tools
+
+The development of the **Health Literacy Assistant** will be carried out using:
+  - **Backend**: implemented in Python, ensuring robustness and flexibility for the chatbot logic, APIs, and database integration.
+	- **Frontend**: built with React, providing a accessible and intuitive web interface for users.
+	- **Issue Tracking System**: GitHub will be used to manage tasks, track issues. 
 
