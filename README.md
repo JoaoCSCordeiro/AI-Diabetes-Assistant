@@ -10,6 +10,7 @@ The **Health Literacy Assistant** is a citizen-focused web tool designed to help
 ## 1. Market Research & Competitor Analysis
 
 ### Competing Apps
+
 - **MedlinePlus (US National Library of Medicine)**  
   Provides a comprehensive glossary of medical terms and educational resources.  
 - **Ada Health**  
@@ -20,6 +21,7 @@ The **Health Literacy Assistant** is a citizen-focused web tool designed to help
   Connects users with doctors and provides AI-assisted medical guidance.  
 
 ### Strengths and Weaknesses
+
 - **MedlinePlus & WebMD**  
   - *Strengths*: Reliable medical information, vast databases.  
   - *Weaknesses*: Text-heavy, complex explanations, not adapted to low literacy audiences.  
@@ -29,16 +31,18 @@ The **Health Literacy Assistant** is a citizen-focused web tool designed to help
 
 ### Unique Value Proposition
 Unlike existing solutions, the **Health Literacy Assistant** focuses on **education rather than diagnosis**. It combines:  
+
 - **Simplified, multimodal explanations** (text, audio, visuals).  
 - **Interactive learning** through quizzes, points, and badges.  
 - **Generative AI chatbot** capable of answering open-ended health questions.
 - **A fun and engaging way to learn about health**, making the experience both educational and enjoyable.
 
-This app has the goal to help people with low health literacy and with the interest to learn more about this important area. 
+This app has the goal to help people with low health literacy and with the interest to learn more about this important area.
 
 ## 2. Proposed Feature Set
 
 ### Core Features
+
 - **AI-Powered Chatbot**: Users can ask questions about medical terms, procedures. The chatbot provides simplified, accessible explanations.  
 - **Medical Glossary**: A curated database of medical terms written in plain language.  
 - **Interactive Quizzes**: After reading about a term, users complete short quizzes to reinforce learning.  
@@ -46,6 +50,7 @@ This app has the goal to help people with low health literacy and with the inter
 - **User Profile & Progress Tracking**: Users can monitor their learning journey, review past terms, and track earned points and badges.  
 
 ### Innovative Features
+
 - **Generative AI Explanations**: The chatbot creates explanations based on your enquiries and level of expertise rather than providing static definitions.
 - **Trend Analysis** (future extension): Aggregated data on most-searched medical terms can be shared with healthcare providers or public health officials to identify gaps in health literacy.  
 
@@ -55,6 +60,7 @@ Unlike traditional medical dictionaries or symptom checkers, the **Health Litera
 ## 3. Personas and Product Vision
 
 ### Key Personas
+
 1. **João – The Everyday Citizen (45, factory worker, low literacy level)**  
    - **Challenges**: Struggles to understand medical terms in lab results and prescriptions.  
    - **Needs**: Clear and simplified explanations in plain language.  
@@ -75,6 +81,7 @@ Unlike traditional medical dictionaries or symptom checkers, the **Health Litera
 ### Product Vision
 The **Health Literacy Assistant** aims to become the go-to platform for **accessible medical education**.  
 It will:  
+
 - **Empower citizens** by providing clear, personalized explanations of medical terms.  
 - **Promote engagement** through gamified quizzes that reinforce understanding.  
 - **Support healthcare systems** by surfacing insights on literacy gaps and commonly misunderstood terms.  
@@ -85,6 +92,7 @@ It will:
 ## 4. Research on the Project Domain  
 
 ### Health Literacy  
+
 - **Definition**: Health literacy is the ability to find, understand, and use information to make health-related decisions.  
 - **Consequences of Low Health Literacy**:  
   - Misunderstanding prescriptions and medical instructions.  
@@ -93,6 +101,7 @@ It will:
 - **Target Groups**: Adults with low to medium literacy, elderly citizens with chronic conditions, and caregivers supporting family members.  
 
 ### AI in Healthcare Education  
+
 - **Generative AI Use**: Tools like ChatGPT and MedPaLM show promise in simplifying medical explanations.  
 - **Challenges**:  
   - Ensuring accuracy and safety.  
@@ -100,6 +109,7 @@ It will:
   - Building trust by combining AI with medically validated sources.  
 
 ### Gamification in Health & Education  
+
 - **Evidence**: Research shows gamification improves engagement and knowledge retention in health education apps.  
 - **Effective Mechanics**:  
   - **Quizzes** to reinforce understanding.  
@@ -107,6 +117,7 @@ It will:
   - **Progress Tracking** to give a sense of achievement.  
 
 ### Market Opportunity  
+
 - **Gap**: Existing apps (WebMD, Ada, MedlinePlus) focus on **diagnosis or static glossaries**, not **accessible, personalized learning for low-literacy users**.  
 - **Trend**: Governments and NGOs emphasize **digital health literacy initiatives**.  
 - **Opportunity**: The Health Literacy Assistant can position itself as a **citizen-focused educational tool**, complementing healthcare providers and public health campaigns.  
@@ -116,6 +127,7 @@ It will:
 ## 5. Elaborate Questions to Customers  
 
 ### General Citizens (Low/Medium Literacy)  
+
 - When you receive lab results or prescriptions, what parts do you usually not understand?  
 - Do you usually ask your doctor/pharmacist to explain terms, or do you search online?  
 - How do you feel when you try to read health websites?  
@@ -124,15 +136,18 @@ It will:
 - What would motivate you to keep using an app like this (points, progress tracking, helping your family)?  
 
 ### Parents & Caregivers  
+
 - When explaining health information to your children or elderly relatives, what challenges do you face?  
 - Would an app that **simplifies explanations** make you feel more confident?  
 - Would you use such an app to teach your family about preventive care (e.g., hygiene, vaccines)?  
 
 ### Elderly Citizens / Chronic Condition Patients  
+
 - Do you struggle with understanding medical instructions for treatments or daily medications?  
 - Would you like an app that allows you to **revisit terms and track your progress** over time?  
 
 ### Healthcare Professionals (Secondary Stakeholders)  
+
 - Do you think patients often misunderstand your instructions or prescriptions?  
 - Would a patient-friendly educational tool help improve consultations and reduce repeated questions?  
 - Would you find it valuable if aggregated (anonymous) data from the app showed which medical terms patients most often fail to understand?
@@ -142,25 +157,23 @@ It will:
 
 A backlog item is only considered ready to enter Sprint Planning when it meets the following criteria:
 
-### Clarity and Alignment
-- The user story or feature is clearly described, including objective and expected value for citizens with low health literacy.  
-- The item is aligned with the product vision (“simplify medical terms, promote learning and engagement”).  
-- Acceptance criteria are defined in accessible language for all team members (not only technical staff).  
+### Clarity & Value
 
-### Feasibility and Detail
-- The scope is small enough to be completed within a sprint.  
-- External dependencies are identified and, whenever possible, resolved or planned (medical APIs, term database).  
-- Mockups, examples, or interaction flows are available when the functionality involves user interface (chatbot, quizzes).  
-- Known risks are documented and initial mitigation strategies are defined.  
+- [ ] **User Story Format:** The item is written as a user story (As a `<persona>`, I want `<action>`, so that `<benefit>`).
+- [ ] **Acceptance Criteria:** At least 3–5 clear, testable acceptance criteria are defined (e.g., using Gherkin Given/When/Then format).
+- [ ] **Product Vision Alignment:** The story’s value contribution to the product vision is clear and understood.
 
-### Team Understanding
-- The Product Owner has reviewed and aligned priorities with the team.  
-- The development team understands the item and feels confident it can be worked on without significant blockers.  
-- The complexity has been estimated.  
+### Feasibility & Detail
 
-### Specific Criteria for the Health Literacy Assistant
-- The medical terminology involved has been validated to ensure clarity and accessibility (plain language, appropriate literacy level).  
-- The item has been evaluated in terms of impact on the end-user experience (e.g., clarity of explanations, relevance of quizzes, effectiveness of gamification).  
+- [ ] **Sized Appropriately:** The development team agrees the story is small enough to be completed within a single sprint.
+- [ ] **UI/UX Mockups:** If the story involves a user interface, a link to the relevant mockup or wireframe is attached.
+- [ ] **Dependencies Identified:** All technical or functional dependencies on other stories or external systems are identified.
+- [ ] **Content Validated:** For the Health Literacy Assistant, any medical terminology involved has been validated for clarity and alignment with plain language standards.
+
+### Team Alignment
+
+- [ ] **Effort Estimated:** The development team has discussed the story and assigned it an effort estimate (e.g., story points).
+- [ ] **Team Confidence:** The team confirms they have a shared understanding of the requirements and feel confident they can begin work.
 
 ---
 
@@ -168,56 +181,60 @@ A backlog item is only considered ready to enter Sprint Planning when it meets t
 
 A backlog item is considered fully completed when it meets the following criteria:
 
-### Functionality and Quality
-- All code has been developed, tested, and integrated into the main repository without errors.  
-- Unit, integration, and usability tests have been successfully executed (chatbot responds in plain language, quizzes function correctly).  
-- The acceptance criteria defined in the DoR have been fully met.  
+### Code & Quality
 
-### Accessibility and Citizen Value
-- The generated content (texts, explanations, quiz feedback) has been verified for clarity, plain language, and digital accessibility.  
-- User interactions have been evaluated to ensure inclusion and usability for different levels of health literacy.  
+- [ ] **Code Implemented:** All required code has been written and follows the team's established coding standards.
+- [ ] **Peer Reviewed:** The code has been reviewed and approved by at least one other team member via a Pull Request.
+- [ ] **Tests Passed:** All new and relevant automated tests (unit, integration) have been created and are passing.
+- [ ] **Acceptance Criteria Met:** All acceptance criteria defined in the story have been successfully validated by QA.
+- [ ] **No Critical Tech Debt:** The solution does not introduce significant technical debt and adheres to the defined software architecture.
 
-### Documentation and Transparency
-- Technical documentation (architecture, APIs, tests) and functional documentation (how to use the feature, impact on the user) are updated.  
-- Compliance with privacy and health data ethics has been validated (even if it does not involve diagnosis).  
-- Feedback from the team and/or stakeholders has been collected and applied, where relevant.  
+### Technical & Deployment
 
-### Production Readiness
-- The increment is potentially shippable and can be deployed to production without additional rework.  
-- Functional validation has been carried out in a staging environment with users or persona representatives (João, Carla, Pedro).  
-- No critical technical debt is associated with the increment.  
+- [ ] **CI/CD Pipeline Green:** The code has been successfully integrated into the main branch, and the CI/CD pipeline (build, test, analysis) has passed without errors.
+- [ ] **Deployed to Staging:** The feature is successfully deployed and running in the staging environment using Docker containers.
+- [ ] **Documentation Updated:** Any necessary technical (architecture, API) or functional (user guides) documentation has been updated.
 
-### Specific Criteria for the Health Literacy Assistant
-- Medical explanations have been tested for clarity and accuracy, ensuring they do not generate misinterpretations.  
-- Gamification mechanics (points, badges, quizzes) have been verified for correct assignment and user motivation.  
-- The item contributes to the product vision: empowering citizens with low health literacy.  
+### Product & Value
+
+- [ ] **Accessibility Standards Met:** The feature complies with WCAG 2.2 AA standards to ensure usability for all citizens.
+- [ ] **Validated for User Value:**  
+  - For the Health Literacy Assistant, AI-generated explanations have been tested for clarity, accuracy, and neutrality.  
+  - Gamification mechanics (points, badges) function as expected and contribute to user engagement.
+- [ ] **Ethical Safeguards:** The feature includes a clear disclaimer that the app is for educational purposes only and not a diagnostic tool.
+- [ ] **Product Owner Acceptance:** The completed story has been demonstrated to and accepted by the Product Owner (and/or "investor").  
 
 ## 8. Initial Functional Requirements and NFRs  
 
 ## Functional Requirements (Epics / Features)  
 
 ### Epic 1: User Interaction & Chatbot  
+
 - **FR1.1**: The system shall provide an AI-powered chatbot that answers user questions about medical terms, procedures, or diagnoses.  
 - **FR1.2**: The chatbot shall generate simplified explanations adapted to low literacy levels.  
- 
+
 
 ### Epic 2: Medical Glossary  
+
 - **FR2.1**: The system shall include a curated glossary of medical terms written in plain language.  
 - **FR2.2**: Users shall be able to search or browse terms alphabetically or by category.  
 - **FR2.3**: Each glossary entry shall link to related quizzes and explanations.  
 
 ### Epic 3: Learning & Gamification  
+
 - **FR3.1**: The system shall provide interactive quizzes after a term explanation.  
 - **FR3.2**: Users shall earn points for correct answers.  
 - **FR3.3**: The system shall award badges at milestones (10, 50, 100 correct answers).  
 - **FR3.4**: Users shall be able to track progress through a personal dashboard.  
 
 ### Epic 4: User Profile & Progress Tracking  
+
 - **FR4.1**: The system shall allow users to create and manage personal profiles.  
 - **FR4.2**: Users shall be able to view their learning history, earned points, and badges.  
 
 
 ### Epic 5: Analytics & Insights (Future Extension)  
+
 - **FR5.1**: The system shall collect aggregated, anonymized data on most searched terms.  
 - **FR5.2**: Authorized healthcare providers or researchers shall be able to access literacy gap reports.  
 
@@ -226,28 +243,34 @@ A backlog item is considered fully completed when it meets the following criteri
 ## Non-Functional Requirements (NFRs)  
 
 ### Performance & Scalability  
+
 - **NFR1**: The chatbot shall return answers within 3 seconds on average.  
 - **NFR2**: The system shall support at least 1000 concurrent users without service degradation.  
 
 ### Usability & Accessibility  
-- **NFR3**: The interface shall comply with WCAG 2.1 AA accessibility standards.  
+
+- **NFR3**: The interface shall comply with WCAG 2.2 AA accessibility standards.  
 - **NFR4**: All explanations shall be written at a 6th–8th grade reading level (plain language standard).  
 - **NFR5**: The design shall use clear icons and large fonts to assist comprehension.  
 
 ### Reliability & Availability  
+
 - **NFR6**: The system shall provide 99.5% uptime per month.  
 - **NFR7**: All user progress and profiles shall be automatically backed up daily.  
 
 ### Security & Privacy  
+
 - **NFR8**: The system shall comply with **GDPR** for data protection and user consent.  
 - **NFR9**: User profiles shall store only minimal personal information (no sensitive health data).  
 - **NFR10**: All communication between client and server shall be encrypted.  
 
 ### Maintainability & Extensibility  
+
 - **NFR11**: The system shall be modular to allow the integration of new gamification mechanics.  
 
 
 ### Ethical & Trustworthiness  
+
 - **NFR12**: All chatbot answers shall include a disclaimer that the app is for **educational purposes only**, not for diagnosis or treatment.  
 - **NFR13**: Medical content shall be validated against trusted sources (WHO, NIH, peer-reviewed publications).
 
