@@ -228,4 +228,101 @@ The application should be packaged and deployed using Docker containers, ensurin
 - **CD1**: The system must be containerized using Docker to ensure consistent deployment across different environments.
 - **CD2**: The system should support deployment in a Kubernetes environment to enable scalability, flexibility, and efficient resource management.
 
+#  Product Backlog 
+---
 
+## Epic 1 – User Onboarding & Profile
+
+### User Registration & Login
+- **User Story:** As a user, I want to create an account (or log in with Google/Apple), so that I can personalize my experience.  
+- **Acceptance Criteria:** Can sign up with email/password or external login, store name, age, type of diabetes, and medication.
+
+### Profile Setup
+- **User Story:** As a user, I want to add my diabetes type, insulin routine, and goals, so that the app can give me tailored advice.  
+-  **Acceptance Criteria:** Profile must store insulin type, dosage schedule, and target blood sugar range.
+
+---
+
+## Epic 2 – Learning Library
+
+### Browse Educational Content
+- **User Story:** As a user, I want to read articles/videos about diabetes management, so I can learn more about my condition.  
+-  **Acceptance Criteria:** Categories: Nutrition, Exercise, Insulin, Lifestyle.
+
+### Save Favorites
+- **User Story:** As a user, I want to bookmark articles, so I can come back later.
+
+### Progress Tracking
+- **User Story:** As a user, I want to see how many articles I’ve completed, so I feel motivated.
+
+---
+
+## Epic 3 – Chatbot 
+
+### Ask Health Questions
+- **User Story:** As a user, I want to ask the chatbot about diabetes (e.g., diet tips, insulin usage), so I get quick answers.  
+-  **Acceptance Criteria:** AI chatbot responds with evidence-based info.
+
+### Reminders via Chatbot
+- **User Story:** As a user, I want the bot to remind me when it’s time to take insulin, so I don’t forget.
+
+### Symptom Guidance
+- **User Story:** As a user, I want to report symptoms (e.g., fatigue, low sugar) to the bot, so it suggests next steps.
+
+---
+
+## Epic 4 – Insulin & Glucose Tracking
+
+### Log Blood Sugar Levels
+- **User Story:** As a user, I want to log my blood sugar before/after meals, so I can track patterns.  
+-  **Acceptance Criteria:** App should allow manual input and generate charts.
+
+### Log Insulin Intake
+- **User Story:** As a user, I want to record when and how much insulin I injected, so I can monitor my routine.
+
+### Analytics & Reports
+- **User Story:** As a user, I want weekly/monthly reports, so I can share with my doctor.
+
+---
+
+## Epic 5 – Gamification & Rewards
+
+### Achievements & Trophies
+- **User Story:** As a user, I want to earn trophies when I log sugar consistently, complete learning modules, or follow reminders, so I feel rewarded.
+
+### Daily/Weekly Challenges
+- **User Story:** As a user, I want small challenges (e.g., “Log sugar for 5 days in a row”), so I stay engaged.
+
+### Leaderboard 
+- **User Story:** As a user, I want to compare progress with friends, so I feel part of a community.
+
+---
+
+## Epic 6 – Notifications & Reminders
+
+### Medication Reminders
+- **User Story:** As a user, I want push notifications to remind me about insulin doses.
+
+### Learning Reminders
+- **User Story:** As a user, I want nudges to read at least one article per week.
+
+### Custom Reminders
+- **User Story:** As a user, I want to set personal reminders (e.g., drink water, check glucose).
+
+---
+
+## Epic 7 – Safety & Data
+
+### Emergency Alerts
+- **User Story:** As a user, I want to flag critical sugar levels (too high/too low), so I know when to seek help.
+
+### Data Privacy & Export
+- **User Story:** As a user, I want my data to be secure and exportable, so I can share with doctors.
+
+## Prioritization :
+
+**MVP**: Onboarding, insulin & sugar logging, chatbot Q&A, learning library basics, trophies.
+
+**Next**: Reports, challenges, reminders, symptom tracking.
+
+**Future**: Leaderboards, community features, AI-driven insights.
