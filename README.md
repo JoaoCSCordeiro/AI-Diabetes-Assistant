@@ -274,6 +274,7 @@ A backlog item is considered fully completed when it meets the following criteri
 - **NFR12**: All chatbot answers shall include a disclaimer that the app is for **educational purposes only**, not for diagnosis or treatment.  
 - **NFR13**: Medical content shall be validated against trusted sources (WHO, NIH, peer-reviewed publications).
 
+### 
 
 
 ## 9.Technologies & Tools
@@ -281,5 +282,24 @@ A backlog item is considered fully completed when it meets the following criteri
 The development of the **Health Literacy Assistant** will be carried out using:
  - **Backend**: implemented in Python, ensuring robustness and flexibility for the chatbot logic, APIs, and database integration.
  - **Frontend**: built with React, providing a accessible and intuitive web interface for users.
- - **Issue Tracking System**: GitHub will be used to manage tasks, track issues. 
+ - **Issue Tracking System**: GitHub will be used to manage tasks, track issues.
+
+###
+
+## 10. Continuous Integration/Continuous Deployment (CI/CD) 
+
+The system must have a Continuous Integration/Continuous Deployment (CI/CD) pipeline to ensure high quality development and rapid delivery. This practice must automates the processes of testing, building, and deploying the application, reducing manual errors and increasing efficiency. By enabling faster feedback loops and more frequent iterations, CI/CD supports smoother product evolution, improves reliability, and allows the team to deliver value to users continuously.
+
+- **CI1**: A Continuous Integration/Continuous Deployment pipeline to automate code testing, building, and deployment should be implemented.
+- **CI2**: Every code commit shall trigger automated builds and a full suite of tests (unit, integration).
+- **CI3**: The pipeline shall support automated deployments to staging and production environments.
+- **CI4**: Rollback mechanisms shall be available to restore a stable version in case of deployment failure.
+- **CI5**: The CI/CD pipeline shall provide feedback to developers within 10 minutes of a code commit.
+
+## Containerization & Orchestration
+The application should be packaged and deployed using Docker containers, ensuring consistency across environments. Deployment in a Kubernetes environment is encouraged to guarantee scalability, flexibility, and easier resource management.
+
+- **CD1**: The system must be containerized using Docker to ensure consistent deployment across different environments.
+- **CD2**: The system should support deployment in a Kubernetes environment to enable scalability, flexibility, and efficient resource management.
+
 
