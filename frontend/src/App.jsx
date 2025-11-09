@@ -1,42 +1,55 @@
-import React, { useState } from 'react'
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom';
+import Definitions from './Definitions';
+import Chat from './Chat';
+import {
+  AppBar,
+  Toolbar,
+  Typography,
+  Container,
+  CssBaseline,
+  ThemeProvider,
+  createTheme,
+  Button,
+} from '@mui/material';
+
+const theme = createTheme({
+  palette: {
+    primary: {
+      main: '#1976d2',
+    },
+    secondary: {
+      main: '#dc004e',
+    },
+  },
+});
 
 export default function App() {
-  const [message, setMessage] = useState('')
-  const [reply, setReply] = useState(null)
-  const [loading, setLoading] = useState(false)
-
-  async function send() {
-    setLoading(true)
-    try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message }),
-      })
-      const data = await res.json()
-      setReply(data.reply)
-    } catch (e) {
-      setReply('Error: ' + e.message)
-    } finally {
-      setLoading(false)
-    }
-  }
-
   return (
-    <div style={{ fontFamily: 'Arial, sans-serif', padding: 24 }}>
-      <h1>Health Literacy Assistant</h1>
-      <div>
-        <textarea value={message} onChange={e => setMessage(e.target.value)} rows={6} cols={60} />
-      </div>
-      <div style={{ marginTop: 8 }}>
-        <button onClick={send} disabled={loading || !message.trim()}>
-          {loading ? 'Sending...' : 'Send'}
-        </button>
-      </div>
-      <div style={{ marginTop: 16 }}>
-        <h3>Reply</h3>
-        <div style={{ whiteSpace: 'pre-wrap', border: '1px solid #eee', padding: 12, minHeight: 60 }}>{reply}</div>
-      </div>
-    </div>
-  )
+    <Router>
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        <AppBar position="sticky">
+          <Toolbar>
+            <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+              Health Literacy Assistant
+            </Typography>
+            <Button color="inherit" component={Link} to="/definitions">
+              Definitions
+            </Button>
+            <Button color="inherit" component={Link} to="/chat">
+              Chat
+            </Button>
+          </Toolbar>
+        </AppBar>
+        <Container component="main" sx={{ mt: 4, mb: 4 }} maxWidth="md">
+          <Routes>
+            <Route path="/" element={<Navigate to="/definitions" />} />
+            <Route path="/definitions" element={<Definitions />} />
+            <Route path="/chat" element={<Chat />} />
+          </Routes>
+        </Container>
+      </ThemeProvider>
+    </Router>
+  );
 }

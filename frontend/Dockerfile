@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 
 # Install all dependencies including optional ones (needed for Rollup native bindings required by Vite)
-RUN npm ci
+RUN npm install
 
 # Copy the rest of the source code
 COPY . .

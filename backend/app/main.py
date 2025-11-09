@@ -4,6 +4,7 @@ from pydantic import BaseModel
 import os
 from dotenv import load_dotenv
 import openai
+from .definitions.api.definitions_router import router as definitions_router
 
 load_dotenv()
 
@@ -21,9 +22,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(definitions_router, prefix="/api")
+
 
 class ChatRequest(BaseModel):
     message: str
+
+
 
 
 @app.get("/health")
