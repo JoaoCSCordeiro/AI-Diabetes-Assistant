@@ -18,10 +18,10 @@ jobs:
       - name: Install backend deps
         run: |
           python -m pip install --upgrade pip
-          pip install -r backend/requirements.txt
-      - name: Lint / type-check (quick)
+          pip install -r backend/Requirements.txt
+      - name: Backend health check
         run: |
-          python -c "import fastapi; print('fastapi ok')"
+          python backend/app/manage.py check
 
   frontend:
     runs-on: ubuntu-latest

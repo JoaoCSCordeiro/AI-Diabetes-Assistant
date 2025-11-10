@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from typing import List
-from ..domain.definition import Definition
+from ..model.Model import Definition
 
 class DefinitionRepository(ABC):
     @abstractmethod

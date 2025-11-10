@@ -1,53 +1,25 @@
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+#!/usr/bin/env python
 import os
-from dotenv import load_dotenv
-import openai
-from .definitions.api.definitions_router import router as definitions_router
-
-load_dotenv()
-
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-if OPENAI_API_KEY:
-    openai.api_key = OPENAI_API_KEY
-
-app = FastAPI(title="Health Literacy Assistant - Backend")
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-app.include_router(definitions_router, prefix="/api")
+import sys
 
 
-class ChatRequest(BaseModel):
-    message: str
+def main():
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings')
+    try:
+        from django.core.management import execute_from_command_line
+    except ImportError as exc:
+        raise ImportError(
+            "Couldn't import Django. Are you sure it's installed and "
+            "available on your PYTHONPATH environment variable? Did you "
+            "forget to activate a virtual environment?"
+        ) from exc
+    execute_from_command_line(sys.argv)
 
 
+if __name__ == '__main__':
+    main()
 
 
-@app.get("/health")
-def health():
+def legacy_placeholder():
     return {"status": "ok"}
 
-
-@app.post("/chat")
-def chat(req: ChatRequest):
-    if not openai.api_key:
-        raise HTTPException(status_code=500, detail="OpenAI API key not configured")
-    try:
-        # Basic Chat completion call
-        resp = openai.ChatCompletion.create(
-            model="gpt-3.5-turbo",
-            messages=[{"role": "user", "content": req.message}],
-            max_tokens=300,
-        )
-        content = resp["choices"][0]["message"]["content"]
-        return {"reply": content}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
