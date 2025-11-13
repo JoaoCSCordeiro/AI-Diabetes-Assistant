@@ -4,3 +4,4 @@ psycopg2-binary==2.9.7
 openai==1.31.2
 python-dotenv==1.0.0
 pydantic==1.10.13
+PyJWT==2.8.0
