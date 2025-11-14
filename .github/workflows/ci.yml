@@ -21,7 +21,7 @@ jobs:
           pip install -r backend/Requirements.txt
       - name: Backend health check
         run: |
-          python backend/app/manage.py check
+          python backend/app/Main.py check
 
   frontend:
     runs-on: ubuntu-latest
