@@ -9,9 +9,7 @@ from django.contrib.auth.password_validation import validate_password as django_
 User = get_user_model()
 
 class UserService:
-    """
-    Business logic layer for users. Uses repository for DB operations.
-    """
+    
 
     def __init__(self, repo: UserRepository):
         self.repo = repo
