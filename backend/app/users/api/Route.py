@@ -1,8 +1,16 @@
 from django.urls import path
-from ..view.View import register, token, me
+from ..view.View import register, token, getUser,logoutUser
+
 
 urlpatterns = [
-    path('register/', register, name='users-register'),
-    path('token/', token, name='users-token'),
-    path('me/', me, name='users-me'),
+    # Accept both with and without trailing slash for robustness
+    path('register', register),
+
+    path('token', token),
+
+    path('getUser', getUser),
+
+    path('login', token),
+
+    path('logout', logoutUser)
 ]

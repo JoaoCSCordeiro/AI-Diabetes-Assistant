@@ -10,10 +10,6 @@ RUN npm install
 # Copy the rest of the source code
 COPY . .
 
-# Build the production assets
-RUN npm run build
-
+# For container networking to backend, run Vite dev server (supports proxy)
 EXPOSE 5173
-
-# Serve the built app with Vite preview
-CMD ["npm", "run", "start"]
+CMD ["npm", "run", "dev"]
