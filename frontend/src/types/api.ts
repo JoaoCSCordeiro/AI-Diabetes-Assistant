@@ -23,4 +23,12 @@ export interface Profile {
   diabetes_type: string | null
   insulin_routine: string | null
   health_goals: string | null
+  age: number | null
+  gender: string | null
+  weight_kg: number | null
+  height_cm: number | null
+  date_of_diagnosis: string | null
+  activity_level: string | null
+  other_medications: string | null
+  other_health_conditions: string | null
 }

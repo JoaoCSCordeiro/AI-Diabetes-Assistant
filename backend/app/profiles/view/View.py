@@ -1,5 +1,7 @@
 import json
 from typing import Optional
+from datetime import datetime
+from decimal import Decimal
 from django.http import JsonResponse, HttpResponseBadRequest, HttpResponseForbidden, HttpResponseServerError
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
@@ -22,6 +24,14 @@ class UpdateProfileRequest(BaseModel):
     diabetes_type: Optional[str] = None
     insulin_routine: Optional[str] = None
     health_goals: Optional[str] = None
+    age: Optional[int] = None
+    gender: Optional[str] = None
+    weight_kg: Optional[float] = None
+    height_cm: Optional[float] = None
+    date_of_diagnosis: Optional[str] = None  # ISO format date string
+    activity_level: Optional[str] = None
+    other_medications: Optional[str] = None
+    other_health_conditions: Optional[str] = None
 
 
 def _get_user_id_from_request(request):
@@ -56,12 +66,28 @@ def get_profile(request):
             "diabetes_type": None,
             "insulin_routine": None,
             "health_goals": None,
+            "age": None,
+            "gender": None,
+            "weight_kg": None,
+            "height_cm": None,
+            "date_of_diagnosis": None,
+            "activity_level": None,
+            "other_medications": None,
+            "other_health_conditions": None,
         })
     
     return JsonResponse({
         "diabetes_type": profile.diabetes_type,
         "insulin_routine": profile.insulin_routine,
         "health_goals": profile.health_goals,
+        "age": profile.age,
+        "gender": profile.gender,
+        "weight_kg": float(profile.weight_kg) if profile.weight_kg else None,
+        "height_cm": float(profile.height_cm) if profile.height_cm else None,
+        "date_of_diagnosis": profile.date_of_diagnosis.isoformat() if profile.date_of_diagnosis else None,
+        "activity_level": profile.activity_level,
+        "other_medications": profile.other_medications,
+        "other_health_conditions": profile.other_health_conditions,
     })
 
 
@@ -85,16 +111,35 @@ def update_profile(request):
     service = ProfileService(repo)
     
     try:
-        profile = service.update_profile(
-            user_id,
-            diabetes_type=req.diabetes_type,
-            insulin_routine=req.insulin_routine,
-            health_goals=req.health_goals
-        )
+        # Prepare update data
+        update_data = {
+            "diabetes_type": req.diabetes_type,
+            "insulin_routine": req.insulin_routine,
+            "health_goals": req.health_goals,
+            "age": req.age,
+            "gender": req.gender,
+            "weight_kg": Decimal(str(req.weight_kg)) if req.weight_kg is not None else None,
+            "height_cm": Decimal(str(req.height_cm)) if req.height_cm is not None else None,
+            "date_of_diagnosis": datetime.fromisoformat(req.date_of_diagnosis).date() if req.date_of_diagnosis else None,
+            "activity_level": req.activity_level,
+            "other_medications": req.other_medications,
+            "other_health_conditions": req.other_health_conditions,
+        }
+        
+        profile = service.update_profile(user_id, **update_data)
+        
         return JsonResponse({
             "diabetes_type": profile.diabetes_type,
             "insulin_routine": profile.insulin_routine,
             "health_goals": profile.health_goals,
+            "age": profile.age,
+            "gender": profile.gender,
+            "weight_kg": float(profile.weight_kg) if profile.weight_kg else None,
+            "height_cm": float(profile.height_cm) if profile.height_cm else None,
+            "date_of_diagnosis": profile.date_of_diagnosis.isoformat() if profile.date_of_diagnosis else None,
+            "activity_level": profile.activity_level,
+            "other_medications": profile.other_medications,
+            "other_health_conditions": profile.other_health_conditions,
         })
     except Exception as e:
         return HttpResponseServerError(str(e))

@@ -15,36 +15,34 @@ class DjangoProfileRepository(ProfileRepository):
         except Profile.DoesNotExist:
             return None
 
-    def create(self, user_id: int, diabetes_type: Optional[str] = None, insulin_routine: Optional[str] = None, health_goals: Optional[str] = None) -> Profile:
+    def create(self, user_id: int, **kwargs) -> Profile:
         user = User.objects.get(id=user_id)
-        profile = Profile.objects.create(
-            user=user,
-            diabetes_type=diabetes_type,
-            insulin_routine=insulin_routine,
-            health_goals=health_goals
-        )
+        profile = Profile.objects.create(user=user, **kwargs)
         return profile
 
-    def update(self, user_id: int, diabetes_type: Optional[str] = None, insulin_routine: Optional[str] = None, health_goals: Optional[str] = None) -> Optional[Profile]:
+    def update(self, user_id: int, **kwargs) -> Optional[Profile]:
         try:
             profile = Profile.objects.get(user_id=user_id)
-            if diabetes_type is not None:
-                profile.diabetes_type = diabetes_type
-            if insulin_routine is not None:
-                profile.insulin_routine = insulin_routine
-            if health_goals is not None:
-                profile.health_goals = health_goals
-            profile.save()
+            # Only update fields that are provided (not None)
+            update_fields = []
+            for key, value in kwargs.items():
+                if value is not None:
+                    setattr(profile, key, value)
+                    update_fields.append(key)
+            if update_fields:
+                profile.save(update_fields=update_fields)
             return profile
         except Profile.DoesNotExist:
             return None
 
-    def get_or_create(self, user_id: int, diabetes_type: Optional[str] = None, insulin_routine: Optional[str] = None, health_goals: Optional[str] = None) -> Profile:
+    def get_or_create(self, user_id: int, **kwargs) -> Profile:
         profile = self.get_by_user_id(user_id)
         if profile is None:
-            return self.create(user_id, diabetes_type, insulin_routine, health_goals)
+            return self.create(user_id, **kwargs)
         else:
-            if diabetes_type is not None or insulin_routine is not None or health_goals is not None:
-                return self.update(user_id, diabetes_type, insulin_routine, health_goals)
+            # Check if any fields need updating
+            has_updates = any(value is not None for value in kwargs.values())
+            if has_updates:
+                return self.update(user_id, **kwargs)
             return profile
 
