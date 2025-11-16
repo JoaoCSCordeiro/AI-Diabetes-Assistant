@@ -14,5 +14,5 @@ RUN pip install --no-cache-dir -r Requirements.txt
 COPY ./app ./app
 
 EXPOSE 8000
-# Run DB sync for apps without migrations and start server
-CMD ["/bin/sh", "-c", "python app/Main.py migrate --run-syncdb && python app/Main.py runserver 0.0.0.0:8000"]
+# Generate app migrations (for dev) and apply DB migrations before starting server
+CMD ["/bin/sh", "-c", "python app/Main.py makemigrations users --noinput && python app/Main.py migrate --noinput && python app/Main.py runserver 0.0.0.0:8000"]
