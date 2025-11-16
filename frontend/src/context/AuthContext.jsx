@@ -23,12 +23,12 @@ export function AuthProvider({ children }) {
       setLoading(true);
       async function fetchMe() {
         try {
-          const res = await fetch('/api/me/', {
+          const res = await fetch('/api/getUser', {
             headers: { 'Authorization': `Bearer ${token}` },
           });
           if (!res.ok) {
             logout(); // Token is invalid or expired
-            throw new Error('Session expired. Please log in again.');
+            throw new Error('Sessão expirada. Por favor inicie sessão novamente.');
           }
           const userData = await res.json();
           setUser(userData);
@@ -48,19 +48,32 @@ export function AuthProvider({ children }) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/token/', {
+      const res = await fetch('/api/token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
       });
       if (!res.ok) {
+        // Map known backend responses to a friendlier message
+        if (res.status === 403) {
+          throw new Error('Credenciais erradas');
+        }
         const errorData = await res.text();
-        throw new Error(errorData || 'Login failed');
+        throw new Error(errorData || 'Falha no login');
       }
       const data = await res.json();
+      // Backend returns only the token now
       localStorage.setItem('authToken', data.access);
       setToken(data.access);
-      setUser(data.user);
+
+      // Fetch user profile after obtaining the token
+      const meRes = await fetch('/api/getUser', {
+        headers: { 'Authorization': `Bearer ${data.access}` },
+      });
+      if (meRes.ok) {
+        const me = await meRes.json();
+        setUser(me);
+      }
     } catch (e) {
       setError(e.message);
       throw e; // Re-throw to be caught in the component
@@ -73,7 +86,7 @@ export function AuthProvider({ children }) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/register/', {
+      const res = await fetch('/api/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password, email }),
