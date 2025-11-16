@@ -1,10 +1,27 @@
+const { defineConfig } = require('eslint/config')
 const tsParser = require('@typescript-eslint/parser')
 const tsPlugin = require('@typescript-eslint/eslint-plugin')
 const reactPlugin = require('eslint-plugin-react')
 const reactHooks = require('eslint-plugin-react-hooks')
+const js = require('@eslint/js')
+const globals = require('globals')
 
-/** @type {import('eslint').Linter.FlatConfig[]} */
-module.exports = [
+module.exports = defineConfig([
+  // Apply recommended base rules
+  js.configs.recommended,
+
+  // Provide browser and node globals so rules like `no-undef` don't flag DOM/JS globals
+  {
+    files: ['**/*'],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+      },
+    },
+  },
+
+  // Global ignores
   {
     ignores: [
       'node_modules',
@@ -16,6 +33,7 @@ module.exports = [
       '*.config.cjs',
     ],
   },
+
   {
     files: ['**/*.{ts,tsx}'],
     languageOptions: {
@@ -24,6 +42,9 @@ module.exports = [
         ecmaVersion: 'latest',
         sourceType: 'module',
       },
+      globals: {
+        React: 'readonly',
+      },
     },
     plugins: {
       '@typescript-eslint': tsPlugin,
@@ -31,6 +52,9 @@ module.exports = [
       'react-hooks': reactHooks,
     },
     rules: {
+      // Use the TypeScript-aware rule for unused variables
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
       // React modern JSX runtime
       'react/react-in-jsx-scope': 'off',
       'react/jsx-uses-react': 'off',
@@ -50,6 +74,7 @@ module.exports = [
       ],
     },
   },
+  
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
@@ -69,4 +94,4 @@ module.exports = [
       '@typescript-eslint/ban-ts-comment': 'off',
     },
   },
-]
+])

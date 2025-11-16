@@ -12,7 +12,7 @@ export interface Definition {
 
 export interface LoginResponse {
   access: string
-  user: User
+  user?: User
 }
 
 export interface ChatResponse {

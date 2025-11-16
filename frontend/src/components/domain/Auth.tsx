@@ -7,23 +7,23 @@ export default function Auth() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [email, setEmail] = useState('');
-  const [componentError, setComponentError] = useState(null);
+  const [componentError, setComponentError] = useState<string | null>(null);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     setComponentError(null);
 
     try {
       if (mode === 'login') {
-        await login(username, password)
+        await login(username, password);
       } else {
         await register(username, password, email);
         setMode('login');
         alert('Registration successful! Please log in.');
       }
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Unknown error'
-      setComponentError(msg)
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unknown error';
+      setComponentError(msg);
     }
   }
 
