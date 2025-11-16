@@ -18,3 +18,9 @@ export interface LoginResponse {
 export interface ChatResponse {
   reply: string
 }
+
+export interface Profile {
+  diabetes_type: string | null
+  insulin_routine: string | null
+  health_goals: string | null
+}

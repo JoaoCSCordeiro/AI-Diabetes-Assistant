@@ -15,4 +15,4 @@ COPY ./app ./app
 
 EXPOSE 8000
 # Generate app migrations (for dev) and apply DB migrations before starting server
-CMD ["/bin/sh", "-c", "python app/Main.py makemigrations users --noinput && python app/Main.py migrate --noinput && python app/Main.py runserver 0.0.0.0:8000"]
+CMD ["/bin/sh", "-c", "python app/Main.py makemigrations users profiles --noinput && python app/Main.py migrate --noinput && python app/Main.py runserver 0.0.0.0:8000"]
