@@ -1,25 +1,25 @@
-import React, { useState } from 'react'
-import { useAuth } from '../../context/AuthContext'
+import React, { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Auth() {
-  const { user, login, register, logout, loading: authLoading } = useAuth()
-  const [mode, setMode] = useState<'login' | 'register'>('login')
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [email, setEmail] = useState('')
-  const [componentError, setComponentError] = useState<string | null>(null)
+  const { user, login, register, logout, loading: authLoading } = useAuth();
+  const [mode, setMode] = useState('login'); // 'login' or 'register'
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('');
+  const [componentError, setComponentError] = useState(null);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setComponentError(null)
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setComponentError(null);
 
     try {
       if (mode === 'login') {
         await login(username, password)
       } else {
-        await register(username, password, email)
-        setMode('login')
-        alert('Registration successful! Please log in.')
+        await register(username, password, email);
+        setMode('login');
+        alert('Registration successful! Please log in.');
       }
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Unknown error'
@@ -55,7 +55,7 @@ export default function Auth() {
           type="text"
           placeholder="Username"
           value={username}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setUsername(e.target.value)}
+          onChange={(e) => setUsername(e.target.value)}
           className="w-full rounded-md border px-3 py-2"
           required
         />
@@ -64,7 +64,7 @@ export default function Auth() {
             type="email"
             placeholder="Email"
             value={email}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+            onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-md border px-3 py-2"
             required
           />
@@ -73,7 +73,7 @@ export default function Auth() {
           type="password"
           placeholder="Password"
           value={password}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+          onChange={(e) => setPassword(e.target.value)}
           className="w-full rounded-md border px-3 py-2"
           required
         />

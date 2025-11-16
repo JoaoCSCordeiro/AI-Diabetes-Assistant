@@ -1,19 +1,12 @@
-FROM node:20-bullseye
+FROM node:20-bullseye AS deps
 WORKDIR /app
-
-# Copy dependency manifests first for better layer caching
 COPY package.json package-lock.json ./
+# Clean install per lockfile then enforce esbuild 0.25.12 explicitly (overrides stale lock mismatch)
+RUN rm -rf node_modules && npm ci && npm install esbuild@0.25.12 --save-dev --save-exact
 
-# Install all dependencies including optional ones (needed for Rollup native bindings required by Vite)
-RUN npm install
-
-# Copy the rest of the source code
+FROM node:20-bullseye AS dev
+WORKDIR /app
+COPY --link --from=deps /app/node_modules ./node_modules
 COPY . .
-
-# Build the production assets
-RUN npm run build
-
 EXPOSE 5173
-
-# Serve the built app with Vite preview
-CMD ["npm", "run", "start"]
+CMD ["npm", "run", "dev"]

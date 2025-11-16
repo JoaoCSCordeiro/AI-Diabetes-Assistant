@@ -1,16 +1,10 @@
-import React from "react";
-import {
-  BrowserRouter as Router,
-  Routes,
-  Route,
-  Link,
-  useNavigate,
-} from "react-router-dom";
-import Definitions from "./Definitions";
-import Chat from "./Chat";
-import Auth from "./Auth";
-import ProtectedRoute from "./ProtectedRoute";
-import { useAuth } from "../../context/AuthContext";
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from 'react-router-dom';
+import Definitions from './Definitions';
+import Chat from './Chat';
+import Auth from './Auth';
+import ProtectedRoute from './ProtectedRoute';
+import { useAuth } from '../../context/AuthContext';
 
 function Home() {
   return (
@@ -31,10 +25,11 @@ function Home() {
 function AuthNav() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleLogout = () => {
     logout();
-    navigate("/");
+    navigate('/'); // Redirect to home after logout
   };
 
   if (user) {
@@ -48,6 +43,11 @@ function AuthNav() {
     );
   }
 
+  // Hide the Login button on the login/register page
+  if (location.pathname === '/login') {
+    return null;
+  }
+
   return (
     <Link
       to="/login"
@@ -59,6 +59,7 @@ function AuthNav() {
 }
 
 export default function App() {
+  const { user } = useAuth();
   return (
     <Router>
       <header className="sticky top-0 z-40 w-full border-b bg-white">
@@ -67,18 +68,22 @@ export default function App() {
             Health Literacy Assistant
           </span>
           <nav className="flex items-center gap-4">
-            <Link
-              to="/definitions"
-              className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
-            >
-              Definitions
-            </Link>
-            <Link
-              to="/chat"
-              className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
-            >
-              Chat
-            </Link>
+            {user && (
+              <>
+                <Link
+                  to="/definitions"
+                  className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
+                >
+                  Definitions
+                </Link>
+                <Link
+                  to="/chat"
+                  className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
+                >
+                  Chat
+                </Link>
+              </>
+            )}
             <AuthNav />
           </nav>
         </div>
