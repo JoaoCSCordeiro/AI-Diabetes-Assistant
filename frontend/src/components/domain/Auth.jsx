@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 
 export default function Auth() {
@@ -9,6 +9,43 @@ export default function Auth() {
   const [email, setEmail] = useState('');
   const [componentError, setComponentError] = useState(null);
   const [formErrors, setFormErrors] = useState({});
+  const [touched, setTouched] = useState({ username: false, email: false, password: false });
+
+  // Shared validator that can work for both modes
+  const validate = (m, values) => {
+    const errs = {};
+    const u = (values.username || '').trim();
+    const p = values.password || '';
+    const e = (values.email || '').trim();
+
+    if (!u || u.length < 3) {
+      errs.username = 'Username must be at least 3 characters.';
+    }
+
+    if (m === 'register') {
+      if (!e || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) {
+        errs.email = 'Please enter a valid email address.';
+      }
+      if (!p || p.length < 8) {
+        errs.password = 'Password must be at least 8 characters.';
+      }
+    } else {
+      // login mode: keep it simple and friendly
+      if (!p) {
+        errs.password = 'Password is required.';
+      }
+    }
+
+    return errs;
+  };
+
+  // Live-validate as the user types or switches mode
+  useEffect(() => {
+    setFormErrors(validate(mode, { username, email, password }));
+  }, [username, email, password, mode]);
+
+  const setFieldTouched = (field) =>
+    setTouched((prev) => ({ ...prev, [field]: true }));
 
   const validateRegister = () => {
     const errs = {};
@@ -27,19 +64,21 @@ export default function Auth() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setComponentError(null);
-    setFormErrors({});
+    // Show all errors after submit attempt
+    setTouched({ username: true, email: true, password: true });
+    const currentErrors = validate(mode, { username, email, password });
+    setFormErrors(currentErrors);
+    if (Object.keys(currentErrors).length > 0) {
+      return;
+    }
 
     try {
       if (mode === 'login') {
         await login(username, password);
       } else {
-        const errs = validateRegister();
-        if (Object.keys(errs).length > 0) {
-          setFormErrors(errs);
-          return;
-        }
         await register(username, password, email);
         setMode('login');
+        setTouched({ username: false, email: false, password: false });
         alert('Registration successful! Please log in.');
       }
     } catch (e) {
@@ -83,11 +122,14 @@ export default function Auth() {
             placeholder="Username"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            className="w-full rounded-md border px-3 py-2"
+            onBlur={() => setFieldTouched('username')}
+            className={`w-full rounded-md border px-3 py-2 ${touched.username && formErrors.username ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}`}
+            aria-invalid={touched.username && !!formErrors.username}
+            aria-describedby={touched.username && formErrors.username ? 'username-error' : undefined}
             required
           />
-          {mode === 'register' && formErrors.username && (
-            <p className="mt-1 text-sm text-red-600">{formErrors.username}</p>
+          {touched.username && formErrors.username && (
+            <p id="username-error" className="mt-1 text-sm text-red-600">{formErrors.username}</p>
           )}
         </div>
         {mode === 'register' && (
@@ -97,11 +139,14 @@ export default function Auth() {
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-md border px-3 py-2"
+              onBlur={() => setFieldTouched('email')}
+              className={`w-full rounded-md border px-3 py-2 ${touched.email && formErrors.email ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}`}
+              aria-invalid={touched.email && !!formErrors.email}
+              aria-describedby={touched.email && formErrors.email ? 'email-error' : undefined}
               required
             />
             {formErrors.email && (
-              <p className="mt-1 text-sm text-red-600">{formErrors.email}</p>
+              <p id="email-error" className="mt-1 text-sm text-red-600">{formErrors.email}</p>
             )}
           </div>
         )}
@@ -111,11 +156,14 @@ export default function Auth() {
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-md border px-3 py-2"
+            onBlur={() => setFieldTouched('password')}
+            className={`w-full rounded-md border px-3 py-2 ${touched.password && formErrors.password ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}`}
+            aria-invalid={touched.password && !!formErrors.password}
+            aria-describedby={touched.password && formErrors.password ? 'password-error' : undefined}
             required
           />
-          {mode === 'register' && formErrors.password && (
-            <p className="mt-1 text-sm text-red-600">{formErrors.password}</p>
+          {touched.password && formErrors.password && (
+            <p id="password-error" className="mt-1 text-sm text-red-600">{formErrors.password}</p>
           )}
         </div>
         <button type="submit" disabled={authLoading} className="w-full rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-800 disabled:opacity-50">

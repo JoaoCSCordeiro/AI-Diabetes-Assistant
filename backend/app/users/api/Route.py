@@ -3,14 +3,8 @@ from ..view.View import register, token, getUser,logoutUser
 
 
 urlpatterns = [
-    # Accept both with and without trailing slash for robustness
-    path('register', register),
-
-    path('token', token),
-
-    path('getUser', getUser),
-
-    path('login', token),
-
-    path('logout', logoutUser)
+    path('register', register, name='users-register'),
+    path('token', token, name='users-token'),
+    path('getUser', getUser, name='users-getUser'),
+    path('logout', logoutUser, name='users-logout'),
 ]
