@@ -6,15 +6,17 @@ import Auth from './Auth';
 import ProtectedRoute from './ProtectedRoute';
 import { useAuth } from '../../context/AuthContext';
 
-// Simple placeholder home component so something always renders
 function Home() {
   return (
     <div className="rounded-md border bg-white p-6 shadow-sm">
       <h1 className="mb-2 text-2xl font-semibold">Bem-vindo 👋</h1>
       <p className="text-slate-700">
-        Esta é a aplicação <strong>Health Literacy Assistant</strong>. Use o menu acima para navegar para
-        <code className="mx-1 rounded bg-slate-100 px-1 py-0.5 text-xs">Definitions</code> ou para o
-        módulo de Chat.
+        Esta é a aplicação <strong>Health Literacy Assistant</strong>. Use o
+        menu acima para navegar para
+        <code className="mx-1 rounded bg-slate-100 px-1 py-0.5 text-xs">
+          Definitions
+        </code>{" "}
+        ou para o módulo de Chat.
       </p>
     </div>
   );
@@ -27,12 +29,15 @@ function AuthNav() {
 
   const handleLogout = () => {
     logout();
-    navigate('/login'); // Redirect to login after logout
+    navigate('/'); // Redirect to home after logout
   };
 
   if (user) {
     return (
-      <button onClick={handleLogout} className="inline-flex h-9 items-center justify-center rounded-md bg-slate-600 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">
+      <button
+        onClick={handleLogout}
+        className="inline-flex h-9 items-center justify-center rounded-md bg-slate-600 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
+      >
         Logout ({user.username})
       </button>
     );
@@ -44,7 +49,10 @@ function AuthNav() {
   }
 
   return (
-    <Link to="/login" className="inline-flex h-9 items-center justify-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">
+    <Link
+      to="/login"
+      className="inline-flex h-9 items-center justify-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+    >
       Login
     </Link>
   );
@@ -56,7 +64,9 @@ export default function App() {
     <Router>
       <header className="sticky top-0 z-40 w-full border-b bg-white">
         <div className="container mx-auto flex h-14 items-center justify-between px-4">
-          <span className="text-lg font-semibold">Health Literacy Assistant</span>
+          <span className="text-lg font-semibold">
+            Health Literacy Assistant
+          </span>
           <nav className="flex items-center gap-4">
             {user && (
               <>
@@ -99,7 +109,9 @@ export default function App() {
           />
           <Route path="/login" element={<Auth />} />
         </Routes>
-        <div className="mt-10 text-center text-xs text-slate-400">Versão experimental – Tailwind + Django</div>
+        <div className="mt-10 text-center text-xs text-slate-400">
+          Versão experimental – Tailwind + Django
+        </div>
       </main>
     </Router>
   );
