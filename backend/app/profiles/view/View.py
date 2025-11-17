@@ -126,7 +126,7 @@ def update_profile(request):
             "other_health_conditions": req.other_health_conditions,
         }
         
-        profile = service.update_profile(user_id, **update_data)
+        profile, tip = service.update_profile(user_id, **update_data) # Unpack profile and tip
         
         return JsonResponse({
             "diabetes_type": profile.diabetes_type,
@@ -140,7 +140,7 @@ def update_profile(request):
             "activity_level": profile.activity_level,
             "other_medications": profile.other_medications,
             "other_health_conditions": profile.other_health_conditions,
+            "diabetes_tip": tip, # Include the tip in the response
         })
     except Exception as e:
         return HttpResponseServerError(str(e))
-

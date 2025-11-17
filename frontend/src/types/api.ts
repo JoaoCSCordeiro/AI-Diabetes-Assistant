@@ -31,4 +31,5 @@ export interface Profile {
   activity_level: string | null
   other_medications: string | null
   other_health_conditions: string | null
+  diabetes_tip?: string | null // Add the new field for the tip
 }

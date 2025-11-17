@@ -2,91 +2,6 @@ import React, { useState, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import type { Profile } from '../../types/api'
 
-// Helper function to generate a personalized diabetes tip
-function generateDiabetesTip(profile: Profile): string {
-  const {
-    diabetes_type,
-    activity_level,
-    health_goals,
-    age,
-    weight_kg,
-    height_cm,
-    date_of_diagnosis,
-    insulin_routine,
-    other_medications,
-    other_health_conditions,
-  } = profile
-
-  const tips = []
-
-  if (diabetes_type === 'type1') {
-    tips.push("For Type 1 Diabetes, consistent carbohydrate counting is key for insulin dosing. Always monitor your blood sugar closely!");
-  } else if (diabetes_type === 'type2') {
-    tips.push("If you have Type 2 Diabetes, focusing on a balanced diet with controlled portions and regular physical activity can significantly improve blood sugar management.");
-  } else if (diabetes_type === 'gestational') {
-    tips.push("For Gestational Diabetes, managing blood sugar through diet and exercise is crucial for both you and your baby's health. Consult your doctor regularly.");
-  } else {
-    tips.push("Understanding your specific diabetes type is important for tailored management. Discuss this with your healthcare provider.");
-  }
-
-  if (activity_level === 'sedentary' || activity_level === 'light') {
-    tips.push("Increasing your physical activity, even with short walks, can greatly help with blood sugar control and overall well-being.");
-  } else if (activity_level === 'active' || activity_level === 'very_active') {
-    tips.push("Great job staying active! Remember to monitor your blood sugar before and after exercise, and adjust your food or insulin as needed to prevent lows.");
-  }
-
-  if (health_goals) {
-    tips.push(`Keep working towards your health goals: "${health_goals}". Breaking them into smaller steps can make them more achievable.`);
-  } else {
-    tips.push("Consider setting clear health goals! They can provide direction and motivation for managing your diabetes effectively.");
-  }
-
-  if (age && age < 30) {
-    tips.push("As a younger individual with diabetes, consistent monitoring and proactive management can help prevent long-term complications.");
-  } else if (age && age >= 60) {
-    tips.push("For older adults with diabetes, regular check-ups and medication reviews are important to manage potential age-related health changes.");
-  }
-
-  if (weight_kg && height_cm) {
-    const bmi = weight_kg / ((height_cm / 100) * (height_cm / 100));
-    if (bmi > 25) {
-      tips.push(`Your BMI is ${bmi.toFixed(1)}. Even a small amount of weight loss can significantly improve insulin sensitivity and blood sugar control.`);
-    } else if (bmi < 18.5) {
-      tips.push(`Your BMI is ${bmi.toFixed(1)}. Ensure you're getting adequate nutrition to maintain a healthy weight, which is important for diabetes management.`);
-    }
-  }
-
-  if (insulin_routine) {
-    tips.push("Adhering to your insulin routine consistently is vital. If you have questions or concerns, always consult your doctor or diabetes educator.");
-  }
-
-  if (other_medications) {
-    tips.push("Remember to discuss all your medications, including over-the-counter drugs and supplements, with your doctor to avoid interactions that could affect your diabetes.");
-  }
-
-  if (other_health_conditions) {
-    tips.push("Managing co-existing health conditions alongside diabetes is important. Work closely with your healthcare team for integrated care.");
-  }
-
-  if (date_of_diagnosis) {
-    const diagnosisDate = new Date(date_of_diagnosis);
-    const now = new Date();
-    const yearsSinceDiagnosis = now.getFullYear() - diagnosisDate.getFullYear();
-    if (yearsSinceDiagnosis >= 5) {
-      tips.push(`You've been managing diabetes for ${yearsSinceDiagnosis} years! Regular screenings for complications (eyes, kidneys, feet) are especially important.`);
-    }
-  }
-
-  // Fallback tip if no specific tips are generated
-  if (tips.length === 0) {
-    tips.push("Regularly check your blood sugar, eat a balanced diet, and stay active for better diabetes management. Consult your healthcare provider for personalized advice.");
-  }
-
-  // Return a random tip from the generated list
-  return tips[Math.floor(Math.random() * tips.length)];
-}
-
-
 export default function ProfileSettings() {
   const { token } = useAuth()
   const [loading, setLoading] = useState<boolean>(true)
@@ -196,26 +111,18 @@ export default function ProfileSettings() {
         throw new Error(`HTTP error! status: ${res.status}, message: ${errorData}`)
       }
 
-      // Assuming the backend returns the updated profile or a confirmation
-      await res.json()
+      const data: Profile = await res.json() // Get the response data including the tip
       setSuccess('Profile updated successfully!')
       
-      // Generate and show tip
-      const currentProfile: Profile = {
-        diabetes_type: diabetesType || null,
-        insulin_routine: insulinRoutine || null,
-        health_goals: healthGoals || null,
-        age: age ? parseInt(age) : null,
-        gender: gender || null,
-        weight_kg: weightKg ? parseFloat(weightKg) : null,
-        height_cm: heightCm ? parseFloat(heightCm) : null,
-        date_of_diagnosis: dateOfDiagnosis || null,
-        activity_level: activityLevel || null,
-        other_medications: otherMedications || null,
-        other_health_conditions: otherHealthConditions || null,
-      };
-      setDiabetesTip(generateDiabetesTip(currentProfile));
-      setShowTipPopup(true);
+      // Use the tip from the backend
+      if (data.diabetes_tip) {
+        setDiabetesTip(data.diabetes_tip);
+        setShowTipPopup(true);
+        // Auto-dismiss the popup after 7 seconds
+        setTimeout(() => {
+          setShowTipPopup(false);
+        }, 7000);
+      }
 
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Unknown error'
@@ -447,18 +354,29 @@ export default function ProfileSettings() {
         </button>
       </form>
 
-      {/* Diabetes Tip Popup */}
+      {/* Diabetes Tip Toast Notification */}
       {showTipPopup && (
-        <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex justify-center items-center z-50">
-          <div className="relative p-8 border w-96 shadow-lg rounded-md bg-white">
-            <h3 className="text-lg font-bold text-gray-900 mb-4">Personalized Diabetes Tip!</h3>
-            <p className="text-gray-700 mb-6">{diabetesTip}</p>
-            <div className="flex justify-end">
+        <div className="fixed top-4 right-4 z-50 w-80 rounded-lg border border-green-300 bg-green-50 p-4 shadow-lg">
+          <div className="flex items-start">
+            <div className="flex-shrink-0">
+              {/* You can add an icon here, e.g., an SVG checkmark */}
+              <svg className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div className="ml-3 w-0 flex-1 pt-0.5">
+              <p className="text-sm font-medium text-green-800">Personalized Diabetes Tip!</p>
+              <p className="mt-1 text-sm text-green-700">{diabetesTip}</p>
+            </div>
+            <div className="ml-4 flex flex-shrink-0">
               <button
                 onClick={() => setShowTipPopup(false)}
-                className="px-4 py-2 bg-slate-900 text-white text-base font-medium rounded-md w-full shadow-sm hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500"
+                className="inline-flex rounded-md bg-green-50 text-green-500 hover:text-green-700 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2"
               >
-                Got it!
+                <span className="sr-only">Close</span>
+                <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path d="M6.293 6.293a1 1 0 011.414 0L10 8.586l2.293-2.293a1 1 0 111.414 1.414L11.414 10l2.293 2.293a1 1 0 01-1.414 1.414L10 11.414l-2.293 2.293a1 1 0 01-1.414-1.414L8.586 10 6.293 7.707a1 1 0 010-1.414z" />
+                </svg>
               </button>
             </div>
           </div>
