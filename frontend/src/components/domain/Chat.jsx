@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { postChat } from '../../services/api';
 
 export default function Chat() {
   const [messages, setMessages] = useState([
@@ -29,16 +30,7 @@ export default function Chat() {
     setLoading(true);
 
     try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: trimmed }),
-      });
-      if (!res.ok) {
-        const text = await res.text();
-        throw new Error(`HTTP ${res.status}: ${text}`);
-      }
-      const data = await res.json();
+      const data = await postChat(trimmed);
       const reply = data?.reply ?? 'Desculpa, não consegui responder agora.';
       setMessages((prev) => [...prev, { role: 'assistant', content: reply }]);
     } catch (err) {
