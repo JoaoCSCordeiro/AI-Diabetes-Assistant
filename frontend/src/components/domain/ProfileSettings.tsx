@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useAuth } from '../../context/AuthContext'
-import type { Profile } from '../../types/api'
+import { ProfileService } from '../../services/ProfileService'
 
 export default function ProfileSettings() {
   const { token } = useAuth()
@@ -8,11 +8,13 @@ export default function ProfileSettings() {
   const [saving, setSaving] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  
+  const today = new Date().toISOString().split('T')[0]
 
   const [diabetesType, setDiabetesType] = useState<string>('')
   const [insulinRoutine, setInsulinRoutine] = useState<string>('')
   const [healthGoals, setHealthGoals] = useState<string>('')
-  const [age, setAge] = useState<string>('')
+  const [birthDate, setBirthDate] = useState<string>('')
   const [gender, setGender] = useState<string>('')
   const [weightKg, setWeightKg] = useState<string>('')
   const [heightCm, setHeightCm] = useState<string>('')
@@ -34,20 +36,12 @@ export default function ProfileSettings() {
       }
 
       try {
-        const res = await fetch('/api/getProfile', {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        if (!res.ok) {
-          if (res.status === 403) {
-            throw new Error('Authentication required')
-          }
-          throw new Error(`HTTP error! status: ${res.status}`)
-        }
-        const data: Profile = await res.json()
+        const profileService = new ProfileService(token)
+        const data = await profileService.getProfile()
         setDiabetesType(data.diabetes_type || '')
         setInsulinRoutine(data.insulin_routine || '')
         setHealthGoals(data.health_goals || '')
-        setAge(data.age?.toString() || '')
+        setBirthDate(data.birth_date || '')
         setGender(data.gender || '')
         setWeightKg(data.weight_kg?.toString() || '')
         setHeightCm(data.height_cm?.toString() || '')
@@ -71,7 +65,7 @@ export default function ProfileSettings() {
     setError(null)
     setSuccess(null)
     setSaving(true)
-    setShowTipPopup(false) // Hide popup on new submission
+    setShowTipPopup(false)
 
     if (!token) {
       setError('Authentication required')
@@ -83,7 +77,7 @@ export default function ProfileSettings() {
       diabetes_type: diabetesType || null,
       insulin_routine: insulinRoutine || null,
       health_goals: healthGoals || null,
-      age: age ? parseInt(age) : null,
+      birth_date: birthDate || null,
       gender: gender || null,
       weight_kg: weightKg ? parseFloat(weightKg) : null,
       height_cm: heightCm ? parseFloat(heightCm) : null,
@@ -94,36 +88,17 @@ export default function ProfileSettings() {
     }
 
     try {
-      const res = await fetch('/api/updateProfile', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(profileDataToSend),
-      })
-
-      if (!res.ok) {
-        if (res.status === 403) {
-          throw new Error('Authentication required')
-        }
-        const errorData = await res.text()
-        throw new Error(`HTTP error! status: ${res.status}, message: ${errorData}`)
-      }
-
-      const data: Profile = await res.json() // Get the response data including the tip
+      const profileService = new ProfileService(token)
+      const data = await profileService.updateProfile(profileDataToSend)
       setSuccess('Profile updated successfully!')
       
-      // Use the tip from the backend
       if (data.diabetes_tip) {
-        setDiabetesTip(data.diabetes_tip);
-        setShowTipPopup(true);
-        // Auto-dismiss the popup after 7 seconds
+        setDiabetesTip(data.diabetes_tip)
+        setShowTipPopup(true)
         setTimeout(() => {
-          setShowTipPopup(false);
-        }, 7000);
+          setShowTipPopup(false)
+        }, 7000)
       }
-
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Unknown error'
       setError(msg)
@@ -152,17 +127,15 @@ export default function ProfileSettings() {
           <h2 className="text-lg font-semibold text-slate-800 border-b pb-2">Personal Information</h2>
           
           <div>
-            <label htmlFor="age" className="block mb-2 text-sm font-medium text-slate-700">
-              Age
+            <label htmlFor="birthDate" className="block mb-2 text-sm font-medium text-slate-700">
+              Date of Birth
             </label>
             <input
-              type="number"
-              id="age"
-              value={age}
-              onChange={(e) => setAge(e.target.value)}
-              placeholder="Enter your age"
-              min="1"
-              max="120"
+              type="date"
+              id="birthDate"
+              value={birthDate}
+              onChange={(e) => setBirthDate(e.target.value)}
+              max={today}
               className="w-full rounded-md border px-3 py-2"
             />
           </div>
@@ -197,6 +170,7 @@ export default function ProfileSettings() {
                 onChange={(e) => setWeightKg(e.target.value)}
                 placeholder="Enter weight in kilograms"
                 min="0"
+                max="500"
                 step="0.1"
                 className="w-full rounded-md border px-3 py-2"
               />
@@ -213,6 +187,7 @@ export default function ProfileSettings() {
                 onChange={(e) => setHeightCm(e.target.value)}
                 placeholder="Enter height in centimeters"
                 min="0"
+                max="230"
                 step="0.1"
                 className="w-full rounded-md border px-3 py-2"
               />
@@ -228,6 +203,8 @@ export default function ProfileSettings() {
               id="dateOfDiagnosis"
               value={dateOfDiagnosis}
               onChange={(e) => setDateOfDiagnosis(e.target.value)}
+              min={birthDate || undefined}
+              max={today}
               className="w-full rounded-md border px-3 py-2"
             />
             <p className="mt-1 text-xs text-slate-500">

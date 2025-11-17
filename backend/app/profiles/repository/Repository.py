@@ -1,5 +1,5 @@
 from typing import Optional
-from ..service.Service import ProfileRepository
+from ..service.RepositoryInterface import ProfileRepository
 from ..model.Model import Profile
 from django.contrib.auth import get_user_model
 

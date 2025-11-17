@@ -23,6 +23,7 @@ export interface Profile {
   diabetes_type: string | null
   insulin_routine: string | null
   health_goals: string | null
+  birth_date: string | null
   age: number | null
   gender: string | null
   weight_kg: number | null
@@ -31,5 +32,5 @@ export interface Profile {
   activity_level: string | null
   other_medications: string | null
   other_health_conditions: string | null
-  diabetes_tip?: string | null // Add the new field for the tip
+  diabetes_tip?: string | null
 }
