@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'definitions',
     'users',
+    'gamification.configuration.configuration.GamificationConfig',
 ]
 
 MIDDLEWARE = [
