@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { ProfileService } from '../../services/ProfileService'
 
@@ -27,16 +27,16 @@ export default function ProfileSettings() {
   const [showTipPopup, setShowTipPopup] = useState<boolean>(false)
   const [diabetesTip, setDiabetesTip] = useState<string>('')
 
+  const profileService = useMemo(() => (token ? new ProfileService(token) : null), [token])
 
   useEffect(() => {
     async function fetchProfile() {
-      if (!token) {
+      if (!profileService) {
         setLoading(false)
         return
       }
 
       try {
-        const profileService = new ProfileService(token)
         const data = await profileService.getProfile()
         setDiabetesType(data.diabetes_type || '')
         setInsulinRoutine(data.insulin_routine || '')
@@ -58,7 +58,7 @@ export default function ProfileSettings() {
     }
 
     fetchProfile()
-  }, [token])
+  }, [profileService])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -67,7 +67,7 @@ export default function ProfileSettings() {
     setSaving(true)
     setShowTipPopup(false)
 
-    if (!token) {
+    if (!profileService) {
       setError('Authentication required')
       setSaving(false)
       return
@@ -88,7 +88,6 @@ export default function ProfileSettings() {
     }
 
     try {
-      const profileService = new ProfileService(token)
       const data = await profileService.updateProfile(profileDataToSend)
       setSuccess('Profile updated successfully!')
       
