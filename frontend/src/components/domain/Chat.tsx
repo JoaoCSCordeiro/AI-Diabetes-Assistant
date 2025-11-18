@@ -1,5 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { postChat } from '../../services/api';
+import React, { useState, useEffect, useRef } from 'react'
 
 export default function Chat() {
   const [messages, setMessages] = useState([
@@ -12,13 +11,27 @@ export default function Chat() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const listEndRef = useRef(null);
+  const listEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     listEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 
-  async function sendMessage(e) {
+  async function postChat(message: string): Promise<{ reply?: string }> {
+    // Replace '/api/chat' with your actual backend endpoint.
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message }),
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(text || 'Network error');
+    }
+    return res.json();
+  }
+
+  async function sendMessage(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     const trimmed = input.trim();
@@ -33,8 +46,8 @@ export default function Chat() {
       const data = await postChat(trimmed);
       const reply = data?.reply ?? 'Desculpa, não consegui responder agora.';
       setMessages((prev) => [...prev, { role: 'assistant', content: reply }]);
-    } catch (err) {
-      setError(err.message || 'Erro ao contactar o servidor.');
+    } catch (err: any) {
+      setError(err?.message || 'Erro ao contactar o servidor.');
     } finally {
       setLoading(false);
     }
@@ -91,5 +104,5 @@ export default function Chat() {
         </button>
       </form>
     </div>
-  );
+  )
 }

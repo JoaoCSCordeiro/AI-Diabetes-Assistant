@@ -5,8 +5,7 @@ import App from './components/domain/App'
 import ErrorBoundary from './components/domain/ErrorBoundary'
 import './styles.css'
 
-const rootEl = document.getElementById('root')
-console.log('Mounting app into #root:', rootEl)
+const rootEl = document.getElementById('root') as HTMLElement
 const root = createRoot(rootEl)
 root.render(
   <ErrorBoundary>

@@ -8,10 +8,17 @@ import jwt
 
 from ..repository.Repository import UserRepository
 from ..service.Service import UserService
+from ..auth import (
+    extract_token,
+    blacklist_contains,
+    blacklist_add,
+    decode_token,
+    JWT_ALGO as AUTH_JWT_ALGO,
+    JWT_EXP_SECONDS as AUTH_JWT_EXP_SECONDS,
+)
 
-JWT_ALGO = "HS256"
-JWT_EXP_SECONDS = 60 * 60  # 1 hour
-_TOKEN_BLACKLIST = {}  # token -> exp (unix ts). Purged opportunistically.
+JWT_ALGO = AUTH_JWT_ALGO
+JWT_EXP_SECONDS = AUTH_JWT_EXP_SECONDS
 
 class RegisterRequest(BaseModel):
     username: str
@@ -31,22 +38,8 @@ _WINDOW_SECONDS = 60
 _MAX_ATTEMPTS = 20
 
 def _purge_blacklist():
-    """Remove expired entries from the in-memory blacklist."""
-    if not _TOKEN_BLACKLIST:
-        return
-    now_ts = int(datetime.utcnow().timestamp())
-    expired = [tok for tok, exp in _TOKEN_BLACKLIST.items() if exp <= now_ts]
-    for tok in expired:
-        _TOKEN_BLACKLIST.pop(tok, None)
-
-def _blacklist_contains(token: str) -> bool:
-    _purge_blacklist()
-    return token in _TOKEN_BLACKLIST
-
-def _blacklist_add(token: str, exp_ts: int) -> None:
-    # Only add if not already expired; otherwise it's effectively logged out
-    now_ts = int(datetime.utcnow().timestamp())
-    _TOKEN_BLACKLIST[token] = max(exp_ts, now_ts)
+    # Backward-compat shim: logic moved to users.auth
+    pass
 
 @csrf_exempt
 def register(request):
@@ -110,16 +103,13 @@ def token(request):
     return JsonResponse({"access": token})
 
 def _get_token_from_request(request):
-    auth = request.META.get("HTTP_AUTHORIZATION", "")
-    if auth.startswith("Bearer "):
-        return auth.split(" ", 1)[1].strip()
-    return None
+    return extract_token(request)
 
 def getUser(request):
     token = _get_token_from_request(request)
     if not token:
         return HttpResponseForbidden("missing token")
-    if _blacklist_contains(token):
+    if blacklist_contains(token):
         return HttpResponseForbidden("token revoked")
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[JWT_ALGO])
@@ -150,7 +140,7 @@ def logoutUser(request):
         return JsonResponse({"detail": "logged out"})
 
     # Already blacklisted => success
-    if _blacklist_contains(token):
+    if blacklist_contains(token):
         return JsonResponse({"detail": "logged out"})
 
     try:
@@ -159,7 +149,7 @@ def logoutUser(request):
         exp = payload.get("exp")
         # If no exp in token, fallback to now + default window
         exp_ts = int(exp) if isinstance(exp, (int, float)) else int(datetime.utcnow().timestamp()) + JWT_EXP_SECONDS
-        _blacklist_add(token, exp_ts)
+        blacklist_add(token, exp_ts)
     except Exception:
         # On any decode error, still treat as logged out (idempotent)
         pass

@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.14-slim
 WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -14,7 +14,5 @@ RUN pip install --no-cache-dir -r Requirements.txt
 COPY ./app ./app
 
 EXPOSE 8000
-# Apply built-in migrations first (one app per command), then sync apps without migrations, then start server
-#
-# Corrected startup CMD (single-line to avoid shell parse issues)
-CMD ["/bin/sh", "-c", "python app/Main.py migrate contenttypes && python app/Main.py migrate auth && python app/Main.py migrate sessions && python app/Main.py migrate --run-syncdb && python app/Main.py migrate admin && python app/Main.py runserver 0.0.0.0:8000"]
+# Generate app migrations (for dev) and apply DB migrations before starting server
+CMD ["/bin/sh", "-c", "python app/Main.py makemigrations users --noinput && python app/Main.py migrate --noinput && python app/Main.py runserver 0.0.0.0:8000"]
