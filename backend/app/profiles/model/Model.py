@@ -42,14 +42,14 @@ class Profile(models.Model):
         help_text="Gender"
     )
     weight_kg = models.DecimalField(
-        max_digits=3,
+        max_digits=5,
         decimal_places=2,
         blank=True,
         null=True,
         help_text="Weight in kilograms"
     )
     height_cm = models.DecimalField(
-        max_digits=3,
+        max_digits=5,
         decimal_places=2,
         blank=True,
         null=True,
