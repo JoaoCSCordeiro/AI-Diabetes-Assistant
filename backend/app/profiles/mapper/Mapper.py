@@ -52,11 +52,16 @@ class ProfileMapper:
         if request.birth_date:
             birth_date = datetime.fromisoformat(request.birth_date).date()
         
+        # Only include health_goals_other if category is 'other'
+        health_goals_other = None
+        if request.health_goal_category == 'other':
+            health_goals_other = request.health_goals_other
+        
         return {
             "diabetes_type": request.diabetes_type,
             "insulin_routine": request.insulin_routine,
             "health_goal_category": request.health_goal_category,
-            "health_goals_other": request.health_goals_other,
+            "health_goals_other": health_goals_other,
             "birth_date": birth_date,
             "gender": request.gender,
             "weight_kg": Decimal(str(request.weight_kg)) if request.weight_kg is not None else None,

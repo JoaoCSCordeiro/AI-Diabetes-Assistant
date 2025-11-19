@@ -75,11 +75,10 @@ export default function ProfileSettings() {
       return
     }
 
-    const profileDataToSend = {
+    const profileDataToSend: any = {
       diabetes_type: diabetesType || null,
       insulin_routine: insulinRoutine || null,
       health_goal_category: healthGoalCategory || null,
-      health_goals_other: healthGoalCategory === 'other' ? (healthGoalsOther || null) : null,
       birth_date: birthDate || null,
       gender: gender || null,
       weight_kg: weightKg ? parseFloat(weightKg) : null,
@@ -88,6 +87,11 @@ export default function ProfileSettings() {
       activity_level: activityLevel || null,
       other_medications: otherMedications || null,
       other_health_conditions: otherHealthConditions || null,
+    }
+
+    // Only include health_goals_other if category is 'other'
+    if (healthGoalCategory === 'other') {
+      profileDataToSend.health_goals_other = healthGoalsOther || null
     }
 
     try {
