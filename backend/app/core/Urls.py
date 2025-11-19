@@ -4,4 +4,5 @@ urlpatterns = [
     path('api/', include('definitions.api.Route')),
     path('api/', include('users.api.Route')),
     path('api/', include('profiles.api.Route')),
+    path('api/', include('gamification.api.Route')),
 ]

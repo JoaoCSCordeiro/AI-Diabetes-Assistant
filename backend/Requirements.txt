@@ -72,3 +72,6 @@ typing-inspection==0.4.2
     # via pydantic
 tzdata==2025.2
     # via django
+
+google-api-core>=2.0.0
+google-genai>=0.2.0
