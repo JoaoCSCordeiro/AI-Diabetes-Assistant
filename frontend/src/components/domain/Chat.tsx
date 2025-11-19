@@ -18,7 +18,6 @@ export default function Chat() {
   }, [messages, loading]);
 
   async function postChat(message: string): Promise<{ reply?: string }> {
-    // Replace '/api/chat' with your actual backend endpoint.
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
