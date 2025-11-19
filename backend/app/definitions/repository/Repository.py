@@ -27,24 +27,5 @@ SEED_DEFINITIONS = [
 class DjangoDefinitionRepository(DefinitionRepository):
   
 
-    def _ensure_table(self) -> None:
-        table_name = Definition._meta.db_table
-        existing = connection.introspection.table_names()
-        if table_name not in existing:
-            with connection.schema_editor() as schema_editor:
-                schema_editor.create_model(Definition)
-
-    def _seed_if_empty(self) -> None:
-        try:
-          
-            if Definition.objects.exists():
-                return
-        except ProgrammingError:
-           
-            self._ensure_table()
-        for term, explanation in SEED_DEFINITIONS:
-            Definition.objects.get_or_create(term=term, defaults={"explanation": explanation})
-
     def get_all(self) -> List[Definition]:
-        self._seed_if_empty()
         return list(Definition.objects.all())

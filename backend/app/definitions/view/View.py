@@ -15,7 +15,7 @@ def get_definitions(request: HttpRequest) -> JsonResponse:
     repo = DjangoDefinitionRepository()
     service = DefinitionService(repo)
     defs = service.get_all_definitions()
-    data = [{"term": d.term} for d in defs]
+    data = [{"term": d.term, "explanation": d.explanation} for d in defs]
     return JsonResponse(data, safe=False)
 
 
@@ -60,4 +60,3 @@ def chat(request: HttpRequest) -> HttpResponse:
         return JsonResponse({"reply": reply_text})
     except Exception as e:
         return HttpResponseServerError(str(e))
-
