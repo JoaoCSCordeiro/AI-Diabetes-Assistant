@@ -8,7 +8,7 @@ export default function Definitions() {
   const [searchTerm, setSearchTerm] = useState('')
 
   useEffect(() => {
-    async function fetchDefinitions() {
+    async function load() {
       try {
         const res = await fetch('/api/definitions')
         if (!res.ok) {
@@ -25,7 +25,7 @@ export default function Definitions() {
       }
     }
 
-    fetchDefinitions()
+    load()
   }, [])
 
   const filteredDefinitions = definitions.filter((def) => def.term.toLowerCase().includes(searchTerm.toLowerCase()))

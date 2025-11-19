@@ -35,3 +35,29 @@ export interface BloodSugarPattern {
   min_value: number;
   max_value: number;
 }
+export interface Trophy {
+  code: string
+  name: string
+  description: string
+  requirement: string
+  threshold: number
+}
+
+export interface UserTrophy {
+  code: string
+  name: string
+  description: string
+  awarded_at: string
+}
+
+export interface ProgressItem {
+  code: string
+  name: string
+  description: string
+  requirement: string
+  threshold: number
+  current: number
+  completed: boolean
+}
+
+
