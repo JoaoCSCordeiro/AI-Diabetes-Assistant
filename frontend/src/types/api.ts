@@ -19,11 +19,15 @@ export interface ChatResponse {
   reply: string
 }
 
+export interface HealthGoal {
+  category: string
+  other_text: string | null
+}
+
 export interface Profile {
   diabetes_type: string | null
   insulin_routine: string | null
-  health_goal_category: string | null
-  health_goals_other: string | null
+  health_goals: HealthGoal[]
   birth_date: string | null
   age: number | null
   gender: string | null

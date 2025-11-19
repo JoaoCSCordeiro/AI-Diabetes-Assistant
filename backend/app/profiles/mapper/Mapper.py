@@ -1,8 +1,8 @@
-from typing import Dict, Optional, Any
+from typing import Dict, Optional, Any, List
 from datetime import datetime
 from decimal import Decimal
 
-from ..model.Model import Profile
+from ..model.Model import Profile, HealthGoal
 
 
 class ProfileMapper:
@@ -12,8 +12,7 @@ class ProfileMapper:
             return {
                 "diabetes_type": None,
                 "insulin_routine": None,
-                "health_goal_category": None,
-                "health_goals_other": None,
+                "health_goals": [],
                 "birth_date": None,
                 "age": None,
                 "gender": None,
@@ -25,11 +24,18 @@ class ProfileMapper:
                 "other_health_conditions": None,
             }
         
+        # Convert health goals to list of dicts
+        health_goals = []
+        for goal in profile.health_goals.all():
+            health_goals.append({
+                "category": goal.category,
+                "other_text": goal.other_text,
+            })
+        
         result = {
             "diabetes_type": profile.diabetes_type,
             "insulin_routine": profile.insulin_routine,
-            "health_goal_category": profile.health_goal_category,
-            "health_goals_other": profile.health_goals_other,
+            "health_goals": health_goals,
             "birth_date": profile.birth_date.isoformat() if profile.birth_date else None,
             "age": profile.age,
             "gender": profile.gender,
@@ -52,16 +58,19 @@ class ProfileMapper:
         if request.birth_date:
             birth_date = datetime.fromisoformat(request.birth_date).date()
         
-        # Only include health_goals_other if category is 'other'
-        health_goals_other = None
-        if request.health_goal_category == 'other':
-            health_goals_other = request.health_goals_other
+        # Convert health goals to list of dicts
+        health_goals = []
+        if hasattr(request, 'health_goals') and request.health_goals:
+            for goal in request.health_goals:
+                goal_dict = {"category": goal.category}
+                if goal.category == 'other' and goal.other_text:
+                    goal_dict["other_text"] = goal.other_text
+                health_goals.append(goal_dict)
         
         return {
             "diabetes_type": request.diabetes_type,
             "insulin_routine": request.insulin_routine,
-            "health_goal_category": request.health_goal_category,
-            "health_goals_other": health_goals_other,
+            "health_goals": health_goals,
             "birth_date": birth_date,
             "gender": request.gender,
             "weight_kg": Decimal(str(request.weight_kg)) if request.weight_kg is not None else None,

@@ -25,6 +25,56 @@ from .validators import (
 User = get_user_model()
 
 
+class HealthGoal(models.Model):
+    """Represents a single health goal for a user profile."""
+    profile = models.ForeignKey('Profile', on_delete=models.CASCADE, related_name='health_goals')
+    category = models.CharField(
+        max_length=30,
+        choices=HEALTH_GOAL_CATEGORY_CHOICES,
+        help_text="Category of health goal"
+    )
+    other_text = models.TextField(
+        blank=True,
+        null=True,
+        help_text="Custom health goal description (only used when category is 'other')"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = "Health Goal"
+        verbose_name_plural = "Health Goals"
+
+    def clean(self):
+        """Validate health goal."""
+        super().clean()
+        
+        if self.category:
+            self.category = HealthGoalCategory.validate(self.category)
+        
+        # Clear other_text if category is not 'other'
+        if self.category and self.category != 'other':
+            self.other_text = None
+        
+        if self.other_text is not None:
+            self.other_text = HealthGoalsOther.validate(self.other_text)
+        
+        # Validate that other_text is provided when category is 'other'
+        if self.category == 'other' and not self.other_text:
+            raise ValidationError("other_text is required when category is 'other'")
+
+    def save(self, *args, **kwargs):
+        """Override save to call clean() for validation."""
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    def __str__(self) -> str:
+        if self.category == 'other' and self.other_text:
+            return f"{self.profile.user.username} - Other: {self.other_text[:50]}"
+        return f"{self.profile.user.username} - {self.get_category_display()}"
+
+
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     diabetes_type = models.CharField(
@@ -34,18 +84,6 @@ class Profile(models.Model):
         null=True
     )
     insulin_routine = models.TextField(blank=True, null=True, help_text="Description of insulin routine and schedule")
-    health_goal_category = models.CharField(
-        max_length=30,
-        choices=HEALTH_GOAL_CATEGORY_CHOICES,
-        blank=True,
-        null=True,
-        help_text="Category of health goal"
-    )
-    health_goals_other = models.TextField(
-        blank=True, 
-        null=True, 
-        help_text="Custom health goal description (only used when category is 'other')"
-    )
     # Personal information for recommendations
     birth_date = models.DateField(blank=True, null=True, help_text="Date of birth")
     gender = models.CharField(
@@ -105,20 +143,6 @@ class Profile(models.Model):
         
         if self.insulin_routine is not None:
             self.insulin_routine = InsulinRoutine.validate(self.insulin_routine)
-        
-        if self.health_goal_category is not None:
-            self.health_goal_category = HealthGoalCategory.validate(self.health_goal_category)
-        
-        # Clear health_goals_other if category is not 'other'
-        if self.health_goal_category and self.health_goal_category != 'other':
-            self.health_goals_other = None
-        
-        if self.health_goals_other is not None:
-            self.health_goals_other = HealthGoalsOther.validate(self.health_goals_other)
-        
-        # Validate that health_goals_other is provided when category is 'other'
-        if self.health_goal_category == 'other' and not self.health_goals_other:
-            raise ValidationError("health_goals_other is required when health_goal_category is 'other'")
         
         if self.birth_date is not None:
             self.birth_date = BirthDate.validate(self.birth_date)

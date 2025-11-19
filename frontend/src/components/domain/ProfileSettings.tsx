@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { ProfileService } from '../../services/ProfileService'
+import type { HealthGoal } from '../../types/api'
 
 export default function ProfileSettings() {
   const { token } = useAuth()
@@ -13,8 +14,7 @@ export default function ProfileSettings() {
 
   const [diabetesType, setDiabetesType] = useState<string>('')
   const [insulinRoutine, setInsulinRoutine] = useState<string>('')
-  const [healthGoalCategory, setHealthGoalCategory] = useState<string>('')
-  const [healthGoalsOther, setHealthGoalsOther] = useState<string>('')
+  const [healthGoals, setHealthGoals] = useState<HealthGoal[]>([])
   const [birthDate, setBirthDate] = useState<string>('')
   const [gender, setGender] = useState<string>('')
   const [weightKg, setWeightKg] = useState<string>('')
@@ -41,8 +41,7 @@ export default function ProfileSettings() {
         const data = await profileService.getProfile()
         setDiabetesType(data.diabetes_type || '')
         setInsulinRoutine(data.insulin_routine || '')
-        setHealthGoalCategory(data.health_goal_category || '')
-        setHealthGoalsOther(data.health_goals_other || '')
+        setHealthGoals(data.health_goals || [])
         setBirthDate(data.birth_date || '')
         setGender(data.gender || '')
         setWeightKg(data.weight_kg?.toString() || '')
@@ -78,7 +77,7 @@ export default function ProfileSettings() {
     const profileDataToSend: any = {
       diabetes_type: diabetesType || null,
       insulin_routine: insulinRoutine || null,
-      health_goal_category: healthGoalCategory || null,
+      health_goals: healthGoals,
       birth_date: birthDate || null,
       gender: gender || null,
       weight_kg: weightKg ? parseFloat(weightKg) : null,
@@ -87,11 +86,6 @@ export default function ProfileSettings() {
       activity_level: activityLevel || null,
       other_medications: otherMedications || null,
       other_health_conditions: otherHealthConditions || null,
-    }
-
-    // Only include health_goals_other if category is 'other'
-    if (healthGoalCategory === 'other') {
-      profileDataToSend.health_goals_other = healthGoalsOther || null
     }
 
     try {
@@ -303,52 +297,90 @@ export default function ProfileSettings() {
         </div>
 
         <div>
-          <label htmlFor="healthGoalCategory" className="block mb-2 text-sm font-medium text-slate-700">
-            Health Goal Category
+          <label className="block mb-2 text-sm font-medium text-slate-700">
+            Health Goals
           </label>
-          <select
-            id="healthGoalCategory"
-            value={healthGoalCategory}
-            onChange={(e) => {
-              setHealthGoalCategory(e.target.value)
-              // Clear other text when category changes away from 'other'
-              if (e.target.value !== 'other') {
-                setHealthGoalsOther('')
-              }
-            }}
-            className="w-full rounded-md border px-3 py-2"
-          >
-            <option value="">Select health goal category...</option>
-            <option value="blood_sugar_control">Blood Sugar Control</option>
-            <option value="weight_management">Weight Management</option>
-            <option value="medication_adherence">Medication Adherence</option>
-            <option value="lifestyle_improvement">Lifestyle Improvement</option>
-            <option value="other">Other</option>
-          </select>
-          <p className="mt-1 text-xs text-slate-500">
-            Select the category that best describes your primary health goal.
+          <p className="mb-3 text-xs text-slate-500">
+            Select one or more health goals by clicking on them. Click again to deselect.
           </p>
-        </div>
-
-        {healthGoalCategory === 'other' && (
-          <div>
-            <label htmlFor="healthGoalsOther" className="block mb-2 text-sm font-medium text-slate-700">
-              Describe Your Health Goal
-            </label>
-            <textarea
-              id="healthGoalsOther"
-              value={healthGoalsOther}
-              onChange={(e) => setHealthGoalsOther(e.target.value)}
-              placeholder="Describe your personal health goal (e.g., 'Maintain blood sugar levels between 80-130 mg/dL, exercise 30 minutes daily, lose 10 pounds in 3 months')"
-              rows={6}
-              className="w-full rounded-md border px-3 py-2"
-              required
-            />
-            <p className="mt-1 text-xs text-slate-500">
-              Please describe your specific health goal in detail.
-            </p>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+            {[
+              { value: 'blood_sugar_control', label: 'Blood Sugar Control' },
+              { value: 'weight_management', label: 'Weight Management' },
+              { value: 'medication_adherence', label: 'Medication Adherence' },
+              { value: 'lifestyle_improvement', label: 'Lifestyle Improvement' },
+              { value: 'other', label: 'Other' },
+            ].map((option) => {
+              const isSelected = healthGoals.some(goal => goal.category === option.value)
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => {
+                    if (isSelected) {
+                      // Remove the goal
+                      setHealthGoals(healthGoals.filter(goal => goal.category !== option.value))
+                    } else {
+                      // Add the goal
+                      setHealthGoals([...healthGoals, { category: option.value, other_text: null }])
+                    }
+                  }}
+                  className={`p-3 rounded-md border-2 text-left transition-colors ${
+                    isSelected
+                      ? 'border-slate-900 bg-slate-900 text-white'
+                      : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50'
+                  }`}
+                >
+                  <div className="flex items-center">
+                    <div className={`w-5 h-5 rounded border-2 mr-3 flex items-center justify-center ${
+                      isSelected ? 'border-white bg-white' : 'border-slate-400'
+                    }`}>
+                      {isSelected && (
+                        <svg className="w-3 h-3 text-slate-900" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                      )}
+                    </div>
+                    <span className="font-medium">{option.label}</span>
+                  </div>
+                </button>
+              )
+            })}
           </div>
-        )}
+          
+          {/* Show text input for "other" goal if selected */}
+          {healthGoals.some(goal => goal.category === 'other') && (
+            <div className="mb-4">
+              <label htmlFor="healthGoalOtherText" className="block mb-2 text-sm font-medium text-slate-700">
+                Describe Your "Other" Health Goal
+              </label>
+              <textarea
+                id="healthGoalOtherText"
+                value={healthGoals.find(goal => goal.category === 'other')?.other_text || ''}
+                onChange={(e) => {
+                  const otherGoalIndex = healthGoals.findIndex(goal => goal.category === 'other')
+                  if (otherGoalIndex !== -1) {
+                    const newGoals = [...healthGoals]
+                    newGoals[otherGoalIndex] = {
+                      category: 'other',
+                      other_text: e.target.value
+                    }
+                    setHealthGoals(newGoals)
+                  } else {
+                    setHealthGoals([...healthGoals, { category: 'other', other_text: e.target.value }])
+                  }
+                }}
+                placeholder="Describe your personal health goal (e.g., 'Maintain blood sugar levels between 80-130 mg/dL, exercise 30 minutes daily, lose 10 pounds in 3 months')"
+                rows={4}
+                className="w-full rounded-md border px-3 py-2"
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                Please describe your specific health goal in detail.
+              </p>
+            </div>
+          )}
+        </div>
         </div>
 
         {error && (

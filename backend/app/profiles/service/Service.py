@@ -1,9 +1,9 @@
-from typing import Optional, Tuple
+from typing import Optional, Tuple, List, Dict
 from datetime import date, datetime
 from decimal import Decimal
 import random
 
-from ..model.Model import Profile
+from ..model.Model import Profile, HealthGoal
 from .RepositoryInterface import ProfileRepository
 
 
@@ -17,8 +17,7 @@ class ProfileService:
         # Access profile attributes directly
         diabetes_type = profile.diabetes_type
         activity_level = profile.activity_level
-        health_goal_category = profile.health_goal_category
-        health_goals_other = profile.health_goals_other
+        health_goals = profile.health_goals.all()
         age = profile.age
         weight_kg = profile.weight_kg
         height_cm = profile.height_cm
@@ -41,17 +40,18 @@ class ProfileService:
         elif activity_level in ['active', 'very_active']:
             tips.append("Great job staying active! Remember to monitor your blood sugar before and after exercise, and adjust your food or insulin as needed to prevent lows.")
 
-        if health_goal_category:
-            if health_goal_category == 'blood_sugar_control':
-                tips.append("Focusing on blood sugar control is essential! Regular monitoring, consistent meal timing, and medication adherence are key strategies.")
-            elif health_goal_category == 'weight_management':
-                tips.append("Weight management can significantly improve diabetes control. Even a 5-10% weight loss can make a big difference in blood sugar levels.")
-            elif health_goal_category == 'medication_adherence':
-                tips.append("Medication adherence is crucial for diabetes management. Taking medications as prescribed helps maintain stable blood sugar levels.")
-            elif health_goal_category == 'lifestyle_improvement':
-                tips.append("Lifestyle improvements like regular exercise, healthy eating, and stress management can greatly benefit your diabetes management.")
-            elif health_goal_category == 'other' and health_goals_other:
-                tips.append(f"Keep working towards your health goal: \"{health_goals_other}\". Breaking it into smaller steps can make it more achievable.")
+        if health_goals:
+            for goal in health_goals:
+                if goal.category == 'blood_sugar_control':
+                    tips.append("Focusing on blood sugar control is essential! Regular monitoring, consistent meal timing, and medication adherence are key strategies.")
+                elif goal.category == 'weight_management':
+                    tips.append("Weight management can significantly improve diabetes control. Even a 5-10% weight loss can make a big difference in blood sugar levels.")
+                elif goal.category == 'medication_adherence':
+                    tips.append("Medication adherence is crucial for diabetes management. Taking medications as prescribed helps maintain stable blood sugar levels.")
+                elif goal.category == 'lifestyle_improvement':
+                    tips.append("Lifestyle improvements like regular exercise, healthy eating, and stress management can greatly benefit your diabetes management.")
+                elif goal.category == 'other' and goal.other_text:
+                    tips.append(f"Keep working towards your health goal: \"{goal.other_text}\". Breaking it into smaller steps can make it more achievable.")
         else:
             tips.append("Consider setting clear health goals! They can provide direction and motivation for managing your diabetes effectively.")
 

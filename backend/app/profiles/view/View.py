@@ -1,5 +1,5 @@
 import json
-from typing import Optional
+from typing import Optional, List, Dict
 from django.http import JsonResponse, HttpResponseBadRequest, HttpResponseForbidden, HttpResponseServerError
 from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
@@ -19,11 +19,15 @@ from users.auth import (
 JWT_ALGO = AUTH_JWT_ALGO
 
 
+class HealthGoalRequest(BaseModel):
+    category: str
+    other_text: Optional[str] = None
+
+
 class UpdateProfileRequest(BaseModel):
     diabetes_type: Optional[str] = None
     insulin_routine: Optional[str] = None
-    health_goal_category: Optional[str] = None
-    health_goals_other: Optional[str] = None
+    health_goals: Optional[List[HealthGoalRequest]] = None
     birth_date: Optional[str] = None  # YYYY-MM-DD format date string
     gender: Optional[str] = None
     weight_kg: Optional[float] = None
