@@ -22,7 +22,8 @@ export interface ChatResponse {
 export interface Profile {
   diabetes_type: string | null
   insulin_routine: string | null
-  health_goals: string | null
+  health_goal_category: string | null
+  health_goals_other: string | null
   birth_date: string | null
   age: number | null
   gender: string | null

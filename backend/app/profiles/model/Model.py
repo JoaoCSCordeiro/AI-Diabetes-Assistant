@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
 from datetime import date
 
@@ -6,9 +7,11 @@ from .validators import (
     DIABETES_TYPE_CHOICES,
     GENDER_CHOICES,
     ACTIVITY_LEVEL_CHOICES,
+    HEALTH_GOAL_CATEGORY_CHOICES,
     DiabetesType,
     InsulinRoutine,
-    HealthGoals,
+    HealthGoalCategory,
+    HealthGoalsOther,
     BirthDate,
     Gender,
     WeightKg,
@@ -31,7 +34,18 @@ class Profile(models.Model):
         null=True
     )
     insulin_routine = models.TextField(blank=True, null=True, help_text="Description of insulin routine and schedule")
-    health_goals = models.TextField(blank=True, null=True, help_text="Personal health goals and objectives")
+    health_goal_category = models.CharField(
+        max_length=30,
+        choices=HEALTH_GOAL_CATEGORY_CHOICES,
+        blank=True,
+        null=True,
+        help_text="Category of health goal"
+    )
+    health_goals_other = models.TextField(
+        blank=True, 
+        null=True, 
+        help_text="Custom health goal description (only used when category is 'other')"
+    )
     # Personal information for recommendations
     birth_date = models.DateField(blank=True, null=True, help_text="Date of birth")
     gender = models.CharField(
@@ -92,8 +106,19 @@ class Profile(models.Model):
         if self.insulin_routine is not None:
             self.insulin_routine = InsulinRoutine.validate(self.insulin_routine)
         
-        if self.health_goals is not None:
-            self.health_goals = HealthGoals.validate(self.health_goals)
+        if self.health_goal_category is not None:
+            self.health_goal_category = HealthGoalCategory.validate(self.health_goal_category)
+        
+        if self.health_goals_other is not None:
+            self.health_goals_other = HealthGoalsOther.validate(self.health_goals_other)
+        
+        # Validate that health_goals_other is provided when category is 'other'
+        if self.health_goal_category == 'other' and not self.health_goals_other:
+            raise ValidationError("health_goals_other is required when health_goal_category is 'other'")
+        
+        # Validate that health_goals_other is not provided when category is not 'other'
+        if self.health_goal_category and self.health_goal_category != 'other' and self.health_goals_other:
+            raise ValidationError("health_goals_other should only be provided when health_goal_category is 'other'")
         
         if self.birth_date is not None:
             self.birth_date = BirthDate.validate(self.birth_date)

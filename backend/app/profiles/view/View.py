@@ -22,7 +22,8 @@ JWT_ALGO = AUTH_JWT_ALGO
 class UpdateProfileRequest(BaseModel):
     diabetes_type: Optional[str] = None
     insulin_routine: Optional[str] = None
-    health_goals: Optional[str] = None
+    health_goal_category: Optional[str] = None
+    health_goals_other: Optional[str] = None
     birth_date: Optional[str] = None  # YYYY-MM-DD format date string
     gender: Optional[str] = None
     weight_kg: Optional[float] = None

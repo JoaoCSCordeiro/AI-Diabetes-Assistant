@@ -12,7 +12,8 @@ class ProfileMapper:
             return {
                 "diabetes_type": None,
                 "insulin_routine": None,
-                "health_goals": None,
+                "health_goal_category": None,
+                "health_goals_other": None,
                 "birth_date": None,
                 "age": None,
                 "gender": None,
@@ -27,7 +28,8 @@ class ProfileMapper:
         result = {
             "diabetes_type": profile.diabetes_type,
             "insulin_routine": profile.insulin_routine,
-            "health_goals": profile.health_goals,
+            "health_goal_category": profile.health_goal_category,
+            "health_goals_other": profile.health_goals_other,
             "birth_date": profile.birth_date.isoformat() if profile.birth_date else None,
             "age": profile.age,
             "gender": profile.gender,
@@ -53,7 +55,8 @@ class ProfileMapper:
         return {
             "diabetes_type": request.diabetes_type,
             "insulin_routine": request.insulin_routine,
-            "health_goals": request.health_goals,
+            "health_goal_category": request.health_goal_category,
+            "health_goals_other": request.health_goals_other,
             "birth_date": birth_date,
             "gender": request.gender,
             "weight_kg": Decimal(str(request.weight_kg)) if request.weight_kg is not None else None,

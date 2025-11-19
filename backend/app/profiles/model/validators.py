@@ -24,6 +24,14 @@ ACTIVITY_LEVEL_CHOICES = [
     ('very_active', 'Very Active (hard exercise daily)'),
 ]
 
+HEALTH_GOAL_CATEGORY_CHOICES = [
+    ('blood_sugar_control', 'Blood Sugar Control'),
+    ('weight_management', 'Weight Management'),
+    ('medication_adherence', 'Medication Adherence'),
+    ('lifestyle_improvement', 'Lifestyle Improvement'),
+    ('other', 'Other'),
+]
+
 
 class BaseAttribute:
     """Base class for all profile attribute validators."""
@@ -86,19 +94,41 @@ class InsulinRoutine(BaseAttribute):
         return value
 
 
-class HealthGoals(BaseAttribute):
-    """Validates health goals attribute."""
+class HealthGoalCategory(BaseAttribute):
+    """Validates health goal category attribute."""
+    
+    VALID_CHOICES = [choice[0] for choice in HEALTH_GOAL_CATEGORY_CHOICES]
+    MAX_LENGTH = 30
+    
+    @classmethod
+    def _validate_impl(cls, value):
+        if not isinstance(value, str):
+            raise ValidationError(f"Health goal category must be a string, got {type(value).__name__}")
+        
+        if len(value) > cls.MAX_LENGTH:
+            raise ValidationError(f"Health goal category must be at most {cls.MAX_LENGTH} characters long")
+        
+        if value not in cls.VALID_CHOICES:
+            raise ValidationError(
+                f"Health goal category must be one of {cls.VALID_CHOICES}, got '{value}'"
+            )
+        
+        return value
+
+
+class HealthGoalsOther(BaseAttribute):
+    """Validates health goals other (custom text when category is 'other')."""
     
     MAX_LENGTH = 5000  
     
     @classmethod
     def _validate_impl(cls, value):
         if not isinstance(value, str):
-            raise ValidationError(f"Health goals must be a string, got {type(value).__name__}")
+            raise ValidationError(f"Health goals other must be a string, got {type(value).__name__}")
         
         if len(value) > cls.MAX_LENGTH:
             raise ValidationError(
-                f"Health goals must be at most {cls.MAX_LENGTH} characters long"
+                f"Health goals other must be at most {cls.MAX_LENGTH} characters long"
             )
         
         value = value.strip()

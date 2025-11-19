@@ -11,8 +11,8 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AddField(
             model_name='profile',
-            name='age',
-            field=models.IntegerField(blank=True, help_text='Age in years', null=True),
+            name='birth_date',
+            field=models.DateField(blank=True, help_text='Date of birth', null=True),
         ),
         migrations.AddField(
             model_name='profile',

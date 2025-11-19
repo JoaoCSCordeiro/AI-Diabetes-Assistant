@@ -3,7 +3,8 @@ import type { Profile } from '../types/api'
 export interface UpdateProfileRequest {
   diabetes_type?: string | null
   insulin_routine?: string | null
-  health_goals?: string | null
+  health_goal_category?: string | null
+  health_goals_other?: string | null
   birth_date?: string | null
   gender?: string | null
   weight_kg?: number | null
