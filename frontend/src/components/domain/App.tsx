@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useLocation 
 import Definitions from './Definitions';
 import Chat from './Chat';
 import Auth from './Auth';
+import BloodSugar from './BloodSugar';
 import ProtectedRoute from './ProtectedRoute';
 import { useAuth } from '../../context/AuthContext';
 
@@ -15,6 +16,9 @@ function Home() {
         menu acima para navegar para
         <code className="mx-1 rounded bg-slate-100 px-1 py-0.5 text-xs">
           Definitions
+        </code>,{" "}
+        <code className="mx-1 rounded bg-slate-100 px-1 py-0.5 text-xs">
+          Blood Sugar
         </code>{" "}
         ou para o módulo de Chat.
       </p>
@@ -77,6 +81,12 @@ export default function App() {
                   Definitions
                 </Link>
                 <Link
+                  to="/blood-sugar"
+                  className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
+                >
+                  Blood Sugar
+                </Link>
+                <Link
                   to="/chat"
                   className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
                 >
@@ -96,6 +106,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Definitions />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/blood-sugar"
+            element={
+              <ProtectedRoute>
+                <BloodSugar />
               </ProtectedRoute>
             }
           />

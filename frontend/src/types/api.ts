@@ -18,3 +18,20 @@ export interface LoginResponse {
 export interface ChatResponse {
   reply: string
 }
+
+export interface BloodSugarLog {
+  id: number;
+  user_id: number;
+  value: number;
+  meal_type: 'breakfast' | 'lunch' | 'dinner' | 'snack';
+  meal_time: 'before' | 'after';
+  timestamp: string;
+}
+
+export interface BloodSugarPattern {
+  meal_type: 'breakfast' | 'lunch' | 'dinner' | 'snack';
+  meal_time: 'before' | 'after';
+  avg_value: number;
+  min_value: number;
+  max_value: number;
+}
