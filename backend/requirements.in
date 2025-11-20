@@ -4,4 +4,6 @@ psycopg2-binary>=2.9
 openai
 python-dotenv
 pydantic>=1.10
-PyJWT
+djangorestframework
+djangorestframework-simplejwt
+django-cors-headers

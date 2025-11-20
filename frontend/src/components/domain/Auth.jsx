@@ -6,16 +6,18 @@ export default function Auth() {
   const [mode, setMode] = useState('login'); // 'login' or 'register'
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [email, setEmail] = useState('');
   const [componentError, setComponentError] = useState(null);
   const [formErrors, setFormErrors] = useState({});
-  const [touched, setTouched] = useState({ username: false, email: false, password: false });
+  const [touched, setTouched] = useState({ username: false, email: false, password: false, confirmPassword: false });
 
   // Shared validator that can work for both modes
   const validate = (m, values) => {
     const errs = {};
     const u = (values.username || '').trim();
     const p = values.password || '';
+    const cp = values.confirmPassword || '';
     const e = (values.email || '').trim();
 
     if (!u || u.length < 3) {
@@ -29,6 +31,9 @@ export default function Auth() {
       if (!p || p.length < 8) {
         errs.password = 'Password must be at least 8 characters.';
       }
+      if (p !== cp) {
+        errs.confirmPassword = 'Passwords do not match.';
+      }
     } else {
       // login mode: keep it simple and friendly
       if (!p) {
@@ -41,7 +46,7 @@ export default function Auth() {
 
   // Live-validate as the user types or switches mode
   useEffect(() => {
-    setFormErrors(validate(mode, { username, email, password }));
+    setFormErrors(validate(mode, { username, email, password, confirmPassword }));
   }, [username, email, password, mode]);
 
   const setFieldTouched = (field) =>
@@ -58,6 +63,9 @@ export default function Auth() {
     if (!password || password.length < 8) {
       errs.password = 'Password must be at least 8 characters.';
     }
+    if (password !== confirmPassword) {
+      errs.confirmPassword = 'Passwords do not match.';
+    }
     return errs;
   };
 
@@ -65,8 +73,8 @@ export default function Auth() {
     e.preventDefault();
     setComponentError(null);
     // Show all errors after submit attempt
-    setTouched({ username: true, email: true, password: true });
-    const currentErrors = validate(mode, { username, email, password });
+    setTouched({ username: true, email: true, password: true, confirmPassword: true });
+    const currentErrors = validate(mode, { username, email, password, confirmPassword });
     setFormErrors(currentErrors);
     if (Object.keys(currentErrors).length > 0) {
       return;
@@ -76,7 +84,7 @@ export default function Auth() {
       if (mode === 'login') {
         await login(username, password);
       } else {
-        await register(username, password, email);
+        await register(username, password, email, confirmPassword);
         setMode('login');
         setTouched({ username: false, email: false, password: false });
         alert('Registration successful! Please log in.');
@@ -166,6 +174,24 @@ export default function Auth() {
             <p id="password-error" className="mt-1 text-sm text-red-600">{formErrors.password}</p>
           )}
         </div>
+        {mode === 'register' && (
+          <div>
+            <input
+              type="password"
+              placeholder="Confirm password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              onBlur={() => setFieldTouched('confirmPassword')}
+              className={`w-full rounded-md border px-3 py-2 ${touched.confirmPassword && formErrors.confirmPassword ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}`}
+              aria-invalid={touched.confirmPassword && !!formErrors.confirmPassword}
+              aria-describedby={touched.confirmPassword && formErrors.confirmPassword ? 'confirm-password-error' : undefined}
+              required
+            />
+            {touched.confirmPassword && formErrors.confirmPassword && (
+              <p id="confirm-password-error" className="mt-1 text-sm text-red-600">{formErrors.confirmPassword}</p>
+            )}
+          </div>
+        )}
         <button type="submit" disabled={authLoading} className="w-full rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-800 disabled:opacity-50">
           {authLoading ? 'Processing...' : (mode === 'login' ? 'Login' : 'Register')}
         </button>
