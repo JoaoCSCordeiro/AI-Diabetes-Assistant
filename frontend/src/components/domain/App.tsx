@@ -4,6 +4,7 @@ import Definitions from './Definitions';
 import Chat from './Chat';
 import Auth from './Auth';
 import BloodSugar from './BloodSugar';
+import ProfileSettings from './ProfileSettings';
 import ProtectedRoute from './ProtectedRoute';
 import { useAuth } from '../../context/AuthContext';
 import Achievements from './Achievements';
@@ -93,10 +94,10 @@ export default function App() {
                   Chat
                 </Link>
                 <Link
-                  to="/achievements"
+                  to="/profile"
                   className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
                 >
-                  Achievements
+                  Profile
                 </Link>
               </>
             )}
@@ -128,6 +129,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Chat />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfileSettings />
               </ProtectedRoute>
             }
           />

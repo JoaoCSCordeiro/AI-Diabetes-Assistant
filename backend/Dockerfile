@@ -14,5 +14,5 @@ RUN pip install --no-cache-dir -r Requirements.txt
 COPY ./app ./app
 
 EXPOSE 8000
-# Generate app migrations (for dev) and apply DB migrations before starting server
-CMD ["/bin/sh", "-c", "python app/Main.py makemigrations users gamification bloodsugar --noinput && python app/Main.py migrate --noinput && python app/Main.py runserver 0.0.0.0:8000"]
+
+CMD ["/bin/sh", "-c", "python app/Main.py makemigrations users profiles gamification bloodsugar --noinput && python app/Main.py migrate --noinput && python app/Main.py runserver 0.0.0.0:8000"]
