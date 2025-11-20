@@ -3,8 +3,10 @@ import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useLocation 
 import Definitions from './Definitions';
 import Chat from './Chat';
 import Auth from './Auth';
+import ProfileSettings from './ProfileSettings';
 import ProtectedRoute from './ProtectedRoute';
 import { useAuth } from '../../context/AuthContext';
+import Achievements from './Achievements';
 
 function Home() {
   return (
@@ -29,7 +31,7 @@ function AuthNav() {
 
   const handleLogout = () => {
     logout();
-    navigate('/'); // Redirect to home after logout
+    navigate('/'); 
   };
 
   if (user) {
@@ -43,7 +45,6 @@ function AuthNav() {
     );
   }
 
-  // Hide the Login button on the login/register page
   if (location.pathname === '/login') {
     return null;
   }
@@ -82,6 +83,12 @@ export default function App() {
                 >
                   Chat
                 </Link>
+                <Link
+                  to="/profile"
+                  className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
+                >
+                  Profile
+                </Link>
               </>
             )}
             <AuthNav />
@@ -104,6 +111,22 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Chat />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfileSettings />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/achievements"
+            element={
+              <ProtectedRoute>
+                <Achievements />
               </ProtectedRoute>
             }
           />

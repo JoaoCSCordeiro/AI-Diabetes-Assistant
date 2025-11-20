@@ -18,3 +18,50 @@ export interface LoginResponse {
 export interface ChatResponse {
   reply: string
 }
+
+export interface HealthGoal {
+  category: string
+  other_text: string | null
+}
+
+export interface Profile {
+  diabetes_type: string | null
+  insulin_routine: string | null
+  health_goals: HealthGoal[]
+  birth_date: string | null
+  age: number | null
+  gender: string | null
+  weight_kg: number | null
+  height_cm: number | null
+  date_of_diagnosis: string | null
+  activity_level: string | null
+  other_medications: string | null
+  other_health_conditions: string | null
+  diabetes_tip?: string | null
+}
+export interface Trophy {
+  code: string
+  name: string
+  description: string
+  requirement: string
+  threshold: number
+}
+
+export interface UserTrophy {
+  code: string
+  name: string
+  description: string
+  awarded_at: string
+}
+
+export interface ProgressItem {
+  code: string
+  name: string
+  description: string
+  requirement: string
+  threshold: number
+  current: number
+  completed: boolean
+}
+
+
