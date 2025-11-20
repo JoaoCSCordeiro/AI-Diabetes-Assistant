@@ -3,8 +3,8 @@ import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useLocation 
 import Definitions from './Definitions';
 import Chat from './Chat';
 import Auth from './Auth';
-import ProfileSettings from './ProfileSettings';
 import BloodSugar from './BloodSugar';
+import ProfileSettings from './ProfileSettings';
 import ProtectedRoute from './ProtectedRoute';
 import { useAuth } from '../../context/AuthContext';
 import Achievements from './Achievements';
