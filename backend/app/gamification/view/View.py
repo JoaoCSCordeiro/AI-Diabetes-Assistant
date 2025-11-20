@@ -37,7 +37,6 @@ def record_event(request):
     try:
         body: Dict[str, Any] = json.loads(request.body.decode("utf-8") or "{}")
         event = body.get("event")
-        payload = body.get("payload")
         if not event:
             return HttpResponseBadRequest("missing event")
     except json.JSONDecodeError as e:
@@ -45,7 +44,7 @@ def record_event(request):
 
     service = GamificationService(GamificationRepository())
     service.ensure_bootstrap()
-    result = service.record_event(user, event, payload)
+    result = service.record_event(user, event)
     return JsonResponse(result)
 
 

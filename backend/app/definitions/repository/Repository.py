@@ -1,8 +1,8 @@
 from typing import List
+from django.db import ProgrammingError
+
 from ..service.Service import DefinitionRepository
 from ..model.Model import Definition
-from django.db import connection
-from django.db.utils import ProgrammingError
 
 
 SEED_DEFINITIONS = [
@@ -25,7 +25,20 @@ SEED_DEFINITIONS = [
 
 
 class DjangoDefinitionRepository(DefinitionRepository):
-  
+    def __init__(self) -> None:
+        self._ensure_seeded()
+
+    def _ensure_seeded(self) -> None:
+        try:
+            if Definition.objects.exists():
+                return
+            Definition.objects.bulk_create(
+                [Definition(term=term, explanation=explanation) for term, explanation in SEED_DEFINITIONS],
+                ignore_conflicts=True,
+            )
+        except ProgrammingError:
+            # Table not ready yet (migration not run). Ignore seeding attempt.
+            pass
 
     def get_all(self) -> List[Definition]:
         return list(Definition.objects.all())

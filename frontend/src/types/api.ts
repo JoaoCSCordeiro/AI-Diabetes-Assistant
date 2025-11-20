@@ -1,3 +1,5 @@
+
+
 export interface User {
   id: number
   username: string
@@ -35,6 +37,9 @@ export interface BloodSugarPattern {
   min_value: number;
   max_value: number;
 }
+
+export type BloodSugarLogInput = Pick<BloodSugarLog, 'value' | 'meal_type' | 'meal_time'>;
+
 export interface HealthGoal {
   category: string
   other_text: string | null
@@ -80,4 +85,101 @@ export interface ProgressItem {
   completed: boolean
 }
 
+export interface TrophyAward {
+  trophy: string
+  name: string
+  awarded_at: string
+}
 
+export interface GamificationEventResponse {
+  awarded: TrophyAward[]
+}
+
+export interface BloodSugarLogResponse {
+  log: BloodSugarLog
+  awarded: TrophyAward[]
+}
+
+
+
+const API_BASE_URL = '/api'; // Adjust if your API is hosted elsewhere
+
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('authToken');
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+};
+
+export const getBloodSugarLogs = async (): Promise<BloodSugarLog[]> => {
+  const response = await fetch(`${API_BASE_URL}/blood-sugar-logs/`, {
+    headers: getAuthHeaders(),
+  });
+  if (!response.ok) {
+    throw new Error('Failed to fetch blood sugar logs');
+  }
+  return response.json();
+};
+
+export const addBloodSugarLog = async (log: BloodSugarLogInput): Promise<BloodSugarLogResponse> => {
+  const response = await fetch(`${API_BASE_URL}/blood-sugar-logs/`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(log),
+  });
+  if (!response.ok) {
+    throw new Error('Failed to add blood sugar log');
+  }
+  return response.json();
+};
+
+export const updateBloodSugarLog = async (id: number, log: Partial<BloodSugarLogInput>): Promise<BloodSugarLog> => {
+  const response = await fetch(`${API_BASE_URL}/blood-sugar-logs/${id}/`, {
+    method: 'PUT',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(log),
+  });
+  if (!response.ok) {
+    throw new Error('Failed to update blood sugar log');
+  }
+  return response.json();
+};
+
+export const deleteBloodSugarLog = async (id: number): Promise<void> => {
+  const response = await fetch(`${API_BASE_URL}/blood-sugar-logs/${id}/`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  });
+  if (!response.ok) {
+    throw new Error('Failed to delete blood sugar log');
+  }
+};
+
+export const getBloodSugarPatterns = async (): Promise<BloodSugarPattern[]> => {
+  const response = await fetch(`${API_BASE_URL}/blood-sugar-patterns/`, {
+    headers: getAuthHeaders(),
+  });
+  if (!response.ok) {
+    throw new Error('Failed to fetch blood sugar patterns');
+  }
+  return response.json();
+};
+
+export const recordGamificationEvent = async (
+  event: string,
+  payload?: Record<string, unknown>,
+): Promise<GamificationEventResponse> => {
+  const response = await fetch(`${API_BASE_URL}/gamification/event`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ event, payload }),
+  });
+
+  if (!response.ok) {
+    const message = await response.text();
+    throw new Error(message || 'Failed to record gamification event');
+  }
+
+  return response.json();
+};

@@ -99,6 +99,12 @@ export default function App() {
                 >
                   Profile
                 </Link>
+                <Link
+                  to="/achievements"
+                  className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
+                >
+                  Achievements
+                </Link>
               </>
             )}
             <AuthNav />
@@ -150,9 +156,6 @@ export default function App() {
           />
           <Route path="/login" element={<Auth />} />
         </Routes>
-        <div className="mt-10 text-center text-xs text-slate-400">
-          Versão experimental – Tailwind + Django
-        </div>
       </main>
     </Router>
   );

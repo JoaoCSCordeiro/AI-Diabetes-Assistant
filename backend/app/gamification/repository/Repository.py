@@ -26,13 +26,6 @@ class GamificationRepository:
                 "module_completion",
                 1,
             ),
-            (
-                "reminder_streak_5",
-                "On-Time Responder",
-                "Responded to 5 reminders in a row",
-                "reminder_streak_5",
-                5,
-            ),
         ]
         for code, name, desc, req_type, thr in defaults:
             Trophy.objects.get_or_create(

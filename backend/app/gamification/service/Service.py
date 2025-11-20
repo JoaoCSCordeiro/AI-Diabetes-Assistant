@@ -18,7 +18,7 @@ class GamificationService:
         self.repo.ensure_default_trophies()
 
     @transaction.atomic
-    def record_event(self, user: User, event: str, payload: Dict[str, Any] | None = None) -> Dict[str, Any]:
+    def record_event(self, user: User, event: str) -> Dict[str, Any]:
         now = timezone.now()
         today = date.today()
         awarded: List[Dict[str, Any]] = []
@@ -64,26 +64,6 @@ class GamificationService:
                     "awarded_at": ut.awarded_at.isoformat(),
                 })
 
-        elif event == "reminder_responded":
-            prog = self.repo.get_or_create_progress(user, code="reminder_streak_5")
-            reset = (payload or {}).get("reset", False)
-            if reset:
-                prog.streak = 0
-            prog.streak += 1
-            prog.count += 1
-            prog.last_event_date = today
-            prog.last_event_at = now
-            prog.save()
-            trophy = Trophy.objects.get(code="reminder_streak_5")
-            if prog.streak >= trophy.threshold:
-                ut = self.repo.award_trophy(user, trophy)
-                awarded.append({
-                    "trophy": trophy.code,
-                    "name": trophy.name,
-                    "awarded_at": ut.awarded_at.isoformat(),
-                })
-      
-
         else:
             pass
 
@@ -96,7 +76,11 @@ class GamificationService:
         for t in trophies:
             code = t.code
             prog = self.repo.get_or_create_progress(user, code=code)
-            current = prog.streak if "streak" in t.requirement_type else prog.count
+            current_raw = prog.streak if "streak" in t.requirement_type else prog.count
+            current = min(current_raw, t.threshold)
+            completed = code in user_trophies
+            if completed and current >= t.threshold:
+                continue
             items.append({
                 "code": code,
                 "name": t.name,
@@ -104,6 +88,6 @@ class GamificationService:
                 "requirement": t.requirement_type,
                 "threshold": t.threshold,
                 "current": current,
-                "completed": code in user_trophies,
+                "completed": completed,
             })
         return items

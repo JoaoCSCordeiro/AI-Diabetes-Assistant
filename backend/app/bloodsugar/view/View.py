@@ -10,6 +10,8 @@ from typing import Literal, Optional
 from ..model.Model import BloodSugarLog
 from users.repository.Repository import UserRepository
 from users.auth import extract_token, blacklist_contains, JWT_ALGO
+from gamification.service.Service import GamificationService
+from gamification.repository.Repository import GamificationRepository
 
 def _get_authenticated_user(request):
     token = extract_token(request)
@@ -28,7 +30,7 @@ class BloodSugarLogRequest(BaseModel):
     meal_type: Literal['breakfast', 'lunch', 'dinner', 'snack']
     meal_time: Literal['before', 'after']
 
-    @validator('value')
+  
     def value_must_be_in_range(cls, v):
         if not 20 <= v <= 600:
             raise ValueError('Blood sugar value must be between 20 and 600')
@@ -39,7 +41,7 @@ class BloodSugarLogUpdateRequest(BaseModel):
     meal_type: Optional[Literal['breakfast', 'lunch', 'dinner', 'snack']] = None
     meal_time: Optional[Literal['before', 'after']] = None
 
-    @validator('value')
+   
     def value_must_be_in_range(cls, v):
         if v is not None and not 20 <= v <= 600:
             raise ValueError('Blood sugar value must be between 20 and 600')
@@ -63,7 +65,15 @@ def blood_sugar_logs(request):
                 meal_time=log_data.meal_time,
             )
 
-            return JsonResponse(log.to_dict(), status=201)
+           
+            awarded = []
+            service = GamificationService(GamificationRepository())
+            service.ensure_bootstrap()
+            result = service.record_event(user, "blood_sugar_logged")
+            awarded = result.get("awarded", [])
+           
+
+            return JsonResponse({"log": log.to_dict(), "awarded": awarded}, status=201)
         except (json.JSONDecodeError, ValidationError) as e:
             return HttpResponseBadRequest(str(e))
 

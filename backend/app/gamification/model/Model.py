@@ -7,7 +7,6 @@ class Trophy(models.Model):
     REQUIREMENT_CHOICES = [
         ("blood_sugar_streak_7", "Log blood sugar 7 consecutive days"),
         ("module_completion", "Complete an educational module"),
-        ("reminder_streak_5", "Respond to 5 reminders in a row"),
     ]
 
     code = models.CharField(max_length=64, unique=True)
@@ -31,7 +30,7 @@ class UserTrophy(models.Model):
 
 
 class Progress(models.Model):
-    """Stores progress metrics per user per requirement code."""
+   
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     code = models.CharField(max_length=64)
@@ -42,5 +41,4 @@ class Progress(models.Model):
 
     class Meta:
         unique_together = ("user", "code")
-
 

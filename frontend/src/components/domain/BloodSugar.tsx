@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getBloodSugarLogs, addBloodSugarLog, updateBloodSugarLog, deleteBloodSugarLog, getBloodSugarPatterns } from '../../api';
+import { getBloodSugarLogs, addBloodSugarLog, updateBloodSugarLog, deleteBloodSugarLog, getBloodSugarPatterns } from '../../types/api';
 import type { BloodSugarLog, BloodSugarPattern } from '../../types/api';
 import PatternChart from './PatternChart';
 
