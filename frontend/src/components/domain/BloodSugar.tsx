@@ -2,16 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { getBloodSugarLogs, addBloodSugarLog, updateBloodSugarLog, deleteBloodSugarLog, getBloodSugarPatterns } from '../../api';
 import type { BloodSugarLog, BloodSugarPattern } from '../../types/api';
 import PatternChart from './PatternChart';
+import AlertNotification from './AlertNotification';
+import { useAuth } from '../../context/AuthContext';
 
 type Tab = 'log' | 'history' | 'patterns';
 
 const BloodSugar = () => {
+  const { profile } = useAuth();
   const [logs, setLogs] = useState<BloodSugarLog[]>([]);
   const [patterns, setPatterns] = useState<BloodSugarPattern[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>('log');
   const [selectedPattern, setSelectedPattern] = useState<BloodSugarPattern | null>(null);
+  const [alert, setAlert] = useState<{ message: string; type: 'high' | 'low' } | null>(null);
 
   // Form state
   const [value, setValue] = useState('');
@@ -48,10 +52,28 @@ const BloodSugar = () => {
     setEditingId(null);
   };
 
+  const checkForAlerts = (logValue: number) => {
+    const highThreshold = profile?.critical_high_threshold || 240;
+    const lowThreshold = profile?.critical_low_threshold || 70;
+
+    if (logValue > highThreshold) {
+      setAlert({
+        type: 'high',
+        message: `Reading of ${logValue} mg/dL is above your critical high threshold of ${highThreshold} mg/dL.`,
+      });
+    } else if (logValue < lowThreshold) {
+      setAlert({
+        type: 'low',
+        message: `Reading of ${logValue} mg/dL is below your critical low threshold of ${lowThreshold} mg/dL.`,
+      });
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const logValue = parseInt(value, 10);
     const logData = {
-      value: parseInt(value, 10),
+      value: logValue,
       meal_type: mealType,
       meal_time: mealTime,
     };
@@ -62,6 +84,7 @@ const BloodSugar = () => {
       } else {
         await addBloodSugarLog(logData);
       }
+      checkForAlerts(logValue);
       resetForm();
       await fetchData(); // Refresh data
       setActiveTab('history'); // Switch to history view after submitting
@@ -101,6 +124,15 @@ const BloodSugar = () => {
     return logs
       .filter(log => log.meal_type === selectedPattern.meal_type && log.meal_time === selectedPattern.meal_time)
       .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+  };
+
+  const getLogItemClass = (logValue: number) => {
+    const highThreshold = profile?.critical_high_threshold || 240;
+    const lowThreshold = profile?.critical_low_threshold || 70;
+
+    if (logValue > highThreshold) return 'bg-red-50 border-red-200';
+    if (logValue < lowThreshold) return 'bg-yellow-50 border-yellow-200';
+    return 'border-slate-200';
   };
 
   const renderContent = () => {
@@ -154,7 +186,7 @@ const BloodSugar = () => {
         return (
           <ul className="space-y-3">
             {logs.map((log) => (
-              <li key={log.id} className="flex items-center justify-between rounded-md border p-3">
+              <li key={log.id} className={`flex items-center justify-between rounded-md border p-3 ${getLogItemClass(log.value)}`}>
                 <div className="text-sm">
                   <span className="font-bold">{log.value} mg/dL</span> - {log.meal_type} ({log.meal_time})
                   <div className="text-xs text-slate-500">{new Date(log.timestamp).toLocaleString()}</div>
@@ -217,6 +249,7 @@ const BloodSugar = () => {
 
   return (
     <div className="space-y-6">
+      {alert && <AlertNotification message={alert.message} type={alert.type} onClose={() => setAlert(null)} />}
       <h1 className="text-3xl font-bold">Blood Sugar</h1>
 
       {error && (

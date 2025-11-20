@@ -36,6 +36,8 @@ class UpdateProfileRequest(BaseModel):
     activity_level: Optional[str] = None
     other_medications: Optional[str] = None
     other_health_conditions: Optional[str] = None
+    critical_high_threshold: Optional[int] = None
+    critical_low_threshold: Optional[int] = None
 
 
 def _get_user_id_from_request(request):
@@ -55,15 +57,15 @@ def get_profile(request):
     """Get the current user's profile."""
     if request.method != 'GET':
         return HttpResponseBadRequest('Method not allowed')
-    
+
     user_id = _get_user_id_from_request(request)
     if not user_id:
         return HttpResponseForbidden('Authentication required')
-    
+
     repo = DjangoProfileRepository()
     service = ProfileService(repo)
     profile = service.get_profile(user_id)
-    
+
     profile_dict = ProfileMapper.profile_to_dict(profile)
     return JsonResponse(profile_dict)
 
@@ -73,26 +75,26 @@ def update_profile(request):
     """Update the current user's profile."""
     if request.method != 'POST':
         return HttpResponseBadRequest('Method not allowed')
-    
+
     user_id = _get_user_id_from_request(request)
     if not user_id:
         return HttpResponseForbidden('Authentication required')
-    
+
     try:
         body = json.loads(request.body.decode('utf-8') or '{}')
         req = UpdateProfileRequest(**body)
     except (json.JSONDecodeError, ValidationError) as e:
         return HttpResponseBadRequest(str(e))
-    
+
     repo = DjangoProfileRepository()
     service = ProfileService(repo)
-    
+
     try:
         # Map request to update data using mapper
         update_data = ProfileMapper.request_to_update_data(req)
-        
+
         profile, tip = service.update_profile(user_id, **update_data)
-        
+
         # Map profile to response dictionary using mapper
         profile_dict = ProfileMapper.profile_to_dict(profile, include_tip=True, tip=tip)
         return JsonResponse(profile_dict)

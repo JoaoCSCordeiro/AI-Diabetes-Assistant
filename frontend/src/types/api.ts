@@ -53,6 +53,8 @@ export interface Profile {
   activity_level: string | null
   other_medications: string | null
   other_health_conditions: string | null
+  critical_high_threshold: number
+  critical_low_threshold: number
   diabetes_tip?: string | null
 }
 export interface Trophy {
@@ -79,5 +81,3 @@ export interface ProgressItem {
   current: number
   completed: boolean
 }
-
-

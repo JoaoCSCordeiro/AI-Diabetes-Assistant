@@ -4,12 +4,12 @@ import { ProfileService } from '../../services/ProfileService'
 import type { HealthGoal } from '../../types/api'
 
 export default function ProfileSettings() {
-  const { token } = useAuth()
+  const { token, refreshProfile } = useAuth()
   const [loading, setLoading] = useState<boolean>(true)
   const [saving, setSaving] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
-  
+
   const today = new Date().toISOString().split('T')[0]
 
   const [diabetesType, setDiabetesType] = useState<string>('')
@@ -23,6 +23,8 @@ export default function ProfileSettings() {
   const [activityLevel, setActivityLevel] = useState<string>('')
   const [otherMedications, setOtherMedications] = useState<string>('')
   const [otherHealthConditions, setOtherHealthConditions] = useState<string>('')
+  const [criticalHighThreshold, setCriticalHighThreshold] = useState<string>('240')
+  const [criticalLowThreshold, setCriticalLowThreshold] = useState<string>('70')
 
   // New state for the tip popup
   const [showTipPopup, setShowTipPopup] = useState<boolean>(false)
@@ -50,6 +52,8 @@ export default function ProfileSettings() {
         setActivityLevel(data.activity_level || '')
         setOtherMedications(data.other_medications || '')
         setOtherHealthConditions(data.other_health_conditions || '')
+        setCriticalHighThreshold(data.critical_high_threshold?.toString() || '240')
+        setCriticalLowThreshold(data.critical_low_threshold?.toString() || '70')
       } catch (e) {
         const msg = e instanceof Error ? e.message : 'Unknown error'
         setError(msg)
@@ -86,12 +90,15 @@ export default function ProfileSettings() {
       activity_level: activityLevel || null,
       other_medications: otherMedications || null,
       other_health_conditions: otherHealthConditions || null,
+      critical_high_threshold: criticalHighThreshold ? parseInt(criticalHighThreshold, 10) : null,
+      critical_low_threshold: criticalLowThreshold ? parseInt(criticalLowThreshold, 10) : null,
     }
 
     try {
       const data = await profileService.updateProfile(profileDataToSend)
       setSuccess('Profile updated successfully!')
-      
+      await refreshProfile(); // Refresh the profile in the context
+
       if (data.diabetes_tip) {
         setDiabetesTip(data.diabetes_tip)
         setShowTipPopup(true)
@@ -125,7 +132,7 @@ export default function ProfileSettings() {
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-4">
           <h2 className="text-lg font-semibold text-slate-800 border-b pb-2">Personal Information</h2>
-          
+
           <div>
             <label htmlFor="birthDate" className="block mb-2 text-sm font-medium text-slate-700">
               Date of Birth
@@ -215,7 +222,7 @@ export default function ProfileSettings() {
 
         <div className="space-y-4">
           <h2 className="text-lg font-semibold text-slate-800 border-b pb-2">Diabetes Information</h2>
-          
+
           <div>
             <label htmlFor="diabetesType" className="block mb-2 text-sm font-medium text-slate-700">
               Diabetes Type
@@ -303,7 +310,7 @@ export default function ProfileSettings() {
           <p className="mb-3 text-xs text-slate-500">
             Select one or more health goals by clicking on them. Click again to deselect.
           </p>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
             {[
               { value: 'blood_sugar_control', label: 'Blood Sugar Control' },
@@ -348,7 +355,7 @@ export default function ProfileSettings() {
               )
             })}
           </div>
-          
+
           {/* Show text input for "other" goal if selected */}
           {healthGoals.some(goal => goal.category === 'other') && (
             <div className="mb-4">
@@ -381,6 +388,42 @@ export default function ProfileSettings() {
             </div>
           )}
         </div>
+        </div>
+
+        <div className="space-y-4">
+          <h2 className="text-lg font-semibold text-slate-800 border-b pb-2">Alert Settings</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="criticalLowThreshold" className="block mb-2 text-sm font-medium text-slate-700">
+                Critical Low Threshold (mg/dL)
+              </label>
+              <input
+                type="number"
+                id="criticalLowThreshold"
+                value={criticalLowThreshold}
+                onChange={(e) => setCriticalLowThreshold(e.target.value)}
+                placeholder="e.g., 70"
+                min="50"
+                max="100"
+                className="w-full rounded-md border px-3 py-2"
+              />
+            </div>
+            <div>
+              <label htmlFor="criticalHighThreshold" className="block mb-2 text-sm font-medium text-slate-700">
+                Critical High Threshold (mg/dL)
+              </label>
+              <input
+                type="number"
+                id="criticalHighThreshold"
+                value={criticalHighThreshold}
+                onChange={(e) => setCriticalHighThreshold(e.target.value)}
+                placeholder="e.g., 240"
+                min="150"
+                max="400"
+                className="w-full rounded-md border px-3 py-2"
+              />
+            </div>
+          </div>
         </div>
 
         {error && (

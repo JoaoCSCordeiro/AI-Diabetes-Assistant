@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect, useContext, useCallback } from 'react'
 import type { AuthContextValue, AuthProviderProps } from '../types/auth'
-import type { LoginResponse, User } from '../types/api'
+import type { LoginResponse, User, Profile } from '../types/api'
+import { ProfileService } from '../services/ProfileService'
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
@@ -12,6 +13,7 @@ export function useAuth(): AuthContextValue {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null)
+  const [profile, setProfile] = useState<Profile | null>(null)
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('authToken'))
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
@@ -20,30 +22,49 @@ export function AuthProvider({ children }: AuthProviderProps) {
     localStorage.removeItem('authToken')
     setToken(null)
     setUser(null)
+    setProfile(null)
   }, [])
 
-  useEffect(() => {
+  const refreshProfile = useCallback(async () => {
     if (token) {
-      setLoading(true)
-      async function fetchMe() {
-        try {
-          const res = await fetch('/api/getUser', {
-            headers: { Authorization: `Bearer ${token}` },
-          })
-          if (!res.ok) {
-            logout()
-            throw new Error('Sessão expirada. Por favor inicie sessão novamente.')
-          }
-          const userData: User = await res.json()
-          setUser(userData)
-        } catch (e) {
-          const msg = e instanceof Error ? e.message : 'Unknown error'
-          setError(msg)
-        } finally {
-          setLoading(false)
-        }
+      try {
+        const profileService = new ProfileService(token);
+        const profileData = await profileService.getProfile();
+        setProfile(profileData);
+      } catch (e) {
+        console.error("Failed to refresh profile:", e);
       }
-      fetchMe()
+    }
+  }, [token]);
+
+  useEffect(() => {
+    async function fetchUserData(authToken: string) {
+      setLoading(true)
+      try {
+        const profileService = new ProfileService(authToken)
+        const [userRes, profileRes] = await Promise.all([
+          fetch('/api/getUser', { headers: { Authorization: `Bearer ${authToken}` } }),
+          profileService.getProfile(),
+        ])
+
+        if (!userRes.ok || !profileRes) {
+          logout()
+          throw new Error('Sessão expirada. Por favor inicie sessão novamente.')
+        }
+
+        const userData: User = await userRes.json()
+        setUser(userData)
+        setProfile(profileRes)
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : 'Unknown error'
+        setError(msg)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    if (token) {
+      fetchUserData(token)
     } else {
       setLoading(false)
     }
@@ -66,17 +87,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
         throw new Error(errorData || 'Falha no login')
       }
       const data: LoginResponse = await res.json()
-      // Backend returns only the token; store it, then fetch profile
       localStorage.setItem('authToken', data.access)
       setToken(data.access)
-
-      const meRes = await fetch('/api/getUser', {
-        headers: { Authorization: `Bearer ${data.access}` },
-      })
-      if (meRes.ok) {
-        const me = (await meRes.json()) as User
-        setUser(me)
-      }
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Unknown error'
       setError(msg)
@@ -111,12 +123,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const value: AuthContextValue = {
     user,
+    profile,
     token,
     loading,
     error,
     login,
     logout,
     register,
+    refreshProfile,
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
