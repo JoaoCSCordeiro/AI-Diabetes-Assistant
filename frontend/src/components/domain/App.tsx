@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useLocation 
 import Definitions from './Definitions';
 import Chat from './Chat';
 import Auth from './Auth';
+import ProfileSettings from './ProfileSettings';
 import BloodSugar from './BloodSugar';
 import ProtectedRoute from './ProtectedRoute';
 import { useAuth } from '../../context/AuthContext';
@@ -34,7 +35,7 @@ function AuthNav() {
 
   const handleLogout = () => {
     logout();
-    navigate('/'); 
+    navigate('/');
   };
 
   if (user) {
@@ -92,11 +93,17 @@ export default function App() {
                 >
                   Chat
                 </Link>
-                <Link
+                 <Link
                   to="/achievements"
                   className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
                 >
                   Achievements
+                </Link>
+                <Link
+                  to="/profile"
+                  className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
+                >
+                  Profile
                 </Link>
               </>
             )}
@@ -128,6 +135,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Chat />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfileSettings />
               </ProtectedRoute>
             }
           />
