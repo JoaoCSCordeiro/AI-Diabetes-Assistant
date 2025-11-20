@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import PasswordResetRequest from './PasswordResetRequest';
 
 export default function Auth() {
   const { user, login, register, logout, loading: authLoading } = useAuth();
-  const [mode, setMode] = useState('login'); // 'login' or 'register'
+  const [mode, setMode] = useState('login'); // 'login', 'register', or 'reset'
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -119,6 +120,11 @@ export default function Auth() {
     );
   }
 
+  // Show password reset form
+  if (mode === 'reset') {
+    return <PasswordResetRequest onBack={() => setMode('login')} />;
+  }
+
   // Show login/register form
   return (
     <div className="rounded-lg border bg-white p-6 shadow-sm">
@@ -197,7 +203,19 @@ export default function Auth() {
         </button>
       </form>
       {componentError && <div className="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{componentError}</div>}
-      <div className="mt-4 text-center">
+      
+      {mode === 'login' && (
+        <div className="mt-4 text-center">
+          <button
+            onClick={() => setMode('reset')}
+            className="text-sm text-slate-600 hover:underline"
+          >
+            Forgot your password?
+          </button>
+        </div>
+      )}
+      
+      <div className="mt-2 text-center">
         <button onClick={() => setMode(mode === 'login' ? 'register' : 'login')} className="text-sm text-slate-600 hover:underline">
           {mode === 'login' ? 'Need an account? Register' : 'Already have an account? Login'}
         </button>

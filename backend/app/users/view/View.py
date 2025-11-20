@@ -1,7 +1,16 @@
 from rest_framework import generics, status, permissions
 from rest_framework.response import Response
-from ..api.serializers import RegisterSerializer, UserSerializer, PasswordChangeSerializer
+from rest_framework.views import APIView
+from ..api.serializers import (
+    RegisterSerializer, 
+    UserSerializer, 
+    PasswordChangeSerializer,
+    PasswordResetRequestSerializer,
+    PasswordResetConfirmSerializer
+)
 from django.contrib.auth import get_user_model
+from ..service.Service import UserService
+from ..repository.Repository import UserRepository
 
 User = get_user_model()
 
@@ -27,3 +36,57 @@ class PasswordChangeView(generics.UpdateAPIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response({"detail": "Password has been changed."}, status=status.HTTP_200_OK)
+
+class PasswordResetRequestView(APIView):
+    permission_classes = (permissions.AllowAny,)
+    
+    def post(self, request):
+        """
+        Request a password reset email.
+        Always returns success to prevent user enumeration.
+        """
+        serializer = PasswordResetRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        
+        # Initialize service
+        user_service = UserService(UserRepository())
+        
+        # Send password reset email
+        user_service.request_password_reset(
+            email=serializer.validated_data['email'],
+            request=request
+        )
+        
+        return Response(
+            {"detail": "If an account exists with this email, a password reset link has been sent."},
+            status=status.HTTP_200_OK
+        )
+
+class PasswordResetConfirmView(APIView):
+    permission_classes = (permissions.AllowAny,)
+    
+    def post(self, request):
+        """
+        Confirm password reset with token and set new password.
+        """
+        serializer = PasswordResetConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        
+        # Initialize service
+        user_service = UserService(UserRepository())
+        
+        try:
+            user_service.confirm_password_reset(
+                uidb64=serializer.validated_data['uidb64'],
+                token=serializer.validated_data['token'],
+                new_password=serializer.validated_data['new_password']
+            )
+            return Response(
+                {"detail": "Password has been reset successfully."},
+                status=status.HTTP_200_OK
+            )
+        except ValueError as e:
+            return Response(
+                {"detail": str(e)},
+                status=status.HTTP_400_BAD_REQUEST
+            )

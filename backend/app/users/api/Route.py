@@ -4,7 +4,13 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
     TokenBlacklistView,
 )
-from ..view.View import RegisterView, UserDetailView, PasswordChangeView
+from ..view.View import (
+    RegisterView, 
+    UserDetailView, 
+    PasswordChangeView,
+    PasswordResetRequestView,
+    PasswordResetConfirmView
+)
 
 urlpatterns = [
     path('register', RegisterView.as_view(), name='users-register'),
@@ -12,5 +18,7 @@ urlpatterns = [
     path('token/refresh', TokenRefreshView.as_view(), name='token_refresh'),
     path('getUser', UserDetailView.as_view(), name='users-detail'),
     path('password/change', PasswordChangeView.as_view(), name='password_change'),
+    path('password/reset/request', PasswordResetRequestView.as_view(), name='password-reset-request'),
+    path('password/reset/confirm', PasswordResetConfirmView.as_view(), name='password-reset-confirm'),
     path('logout', TokenBlacklistView.as_view(), name='token_blacklist'),
 ]

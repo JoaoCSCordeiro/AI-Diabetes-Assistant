@@ -6,6 +6,11 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.contrib.auth.password_validation import validate_password as django_validate_password
 from django.contrib.auth.models import AbstractBaseUser
+from django.contrib.auth.forms import PasswordResetForm
+from django.contrib.auth.tokens import default_token_generator
+from django.utils.http import urlsafe_base64_decode
+from django.utils.encoding import force_str
+from django.conf import settings
 
 User = get_user_model()
 
@@ -38,3 +43,66 @@ class UserService:
 
     def get_user(self, user_id: int) -> Optional[AbstractBaseUser]:
         return self.repo.get_by_id(user_id)
+
+    def request_password_reset(self, email: str, request) -> bool:
+        """
+        Initiates password reset process by sending email with reset token.
+        Returns True if email was sent (or would be sent), False otherwise.
+        For security, always returns True even if email doesn't exist.
+        """
+        email = email.strip().lower()
+        
+        # Check if user exists (silently fail for security)
+        user = self.repo.get_by_email(email)
+        if not user:
+            # Return True to prevent user enumeration
+            return True
+        
+        # Use Django's PasswordResetForm to handle token generation and email
+        form = PasswordResetForm({'email': email})
+        if form.is_valid():
+            # Custom email template configuration
+            form.save(
+                request=request,
+                use_https=request.is_secure() if request else False,
+                email_template_name='users/email/password_reset_email.html',
+                subject_template_name='users/email/password_reset_subject.txt',
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                extra_email_context={
+                    'frontend_url': settings.FRONTEND_URL
+                }
+            )
+            return True
+        
+        return True  # Always return True for security
+
+    def confirm_password_reset(self, uidb64: str, token: str, new_password: str) -> bool:
+        """
+        Confirms password reset with token and sets new password.
+        Returns True if successful, raises ValueError if invalid.
+        """
+        try:
+            # Decode user ID from base64
+            uid = force_str(urlsafe_base64_decode(uidb64))
+            user = self.repo.get_by_id(int(uid))
+        except (TypeError, ValueError, OverflowError):
+            raise ValueError("Invalid reset link")
+        
+        if user is None:
+            raise ValueError("Invalid reset link")
+        
+        # Verify token
+        if not default_token_generator.check_token(user, token):
+            raise ValueError("Invalid or expired reset link")
+        
+        # Validate new password
+        try:
+            django_validate_password(new_password, user=user)
+        except DjangoValidationError as e:
+            raise ValueError("; ".join(e.messages))
+        
+        # Set new password
+        user.set_password(new_password)
+        user.save()
+        
+        return True

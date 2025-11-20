@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useLocation 
 import Definitions from './Definitions';
 import Chat from './Chat';
 import Auth from './Auth';
+import PasswordResetConfirm from './PasswordResetConfirm';
 import ProtectedRoute from './ProtectedRoute';
 import { useAuth } from '../../context/AuthContext';
 
@@ -98,6 +99,7 @@ export default function App() {
             }
           />
           <Route path="/login" element={<Auth />} />
+          <Route path="/reset-password/:uidb64/:token" element={<PasswordResetConfirm />} />
         </Routes>
         <div className="mt-10 text-center text-xs text-slate-400">Versão experimental – Tailwind + Django</div>
       </main>
