@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect, useContext, useCallback } from 'react';
+import { authService } from '../services/authService';
 
 const AuthContext = createContext(null);
 
@@ -19,14 +20,9 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(async () => {
-    // Attempt to blacklist refresh token on backend, but proceed to clear local state regardless
     try {
       if (refreshToken) {
-        await fetch('/api/logout', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refresh: refreshToken }),
-        });
+        await authService.logout(refreshToken);
       }
     } catch (e) {
       // ignore network errors during logout
@@ -51,15 +47,8 @@ export function AuthProvider({ children }) {
   const refreshAccess = useCallback(async () => {
     if (!refreshToken) return null;
     try {
-      const res = await fetch('/api/token/refresh', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh: refreshToken }),
-      });
-      if (!res.ok) return null;
-      const data = await res.json();
-      // `data` should contain `access` per SimpleJWT
-      if (data.access) {
+      const data = await authService.refreshToken(refreshToken);
+      if (data && data.access) {
         saveTokens({ access: data.access });
         return data.access;
       }
@@ -88,28 +77,18 @@ export function AuthProvider({ children }) {
       if (accessToken || localStorage.getItem('accessToken')) {
         const tokenToUse = accessToken || localStorage.getItem('accessToken');
         try {
-          const res = await fetch('/api/getUser', {
-            headers: { Authorization: `Bearer ${tokenToUse}` },
-          });
-          if (!res.ok) {
-            // Try refreshing once
-            const newAccess = await refreshAccess();
-            if (newAccess) {
-              const retry = await fetch('/api/getUser', {
-                headers: { Authorization: `Bearer ${newAccess}` },
-              });
-              if (retry.ok) {
-                const me = await retry.json();
-                if (mounted) setUser(me);
-              } else {
-                if (mounted) await logout();
-              }
-            } else {
-              if (mounted) await logout();
-            }
-          } else {
-            const me = await res.json();
-            if (mounted) setUser(me);
+          try {
+             const me = await authService.getUser(tokenToUse);
+             if (mounted) setUser(me);
+          } catch (err) {
+             // If failed, try refreshing
+             const newAccess = await refreshAccess();
+             if (newAccess) {
+               const me = await authService.getUser(newAccess);
+               if (mounted) setUser(me);
+             } else {
+               if (mounted) await logout();
+             }
           }
         } catch (e) {
           if (mounted) setError(e.message);
@@ -127,28 +106,11 @@ export function AuthProvider({ children }) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
-      if (!res.ok) {
-        if (res.status === 403) throw new Error('Credenciais erradas');
-        const errorText = await res.text();
-        throw new Error(errorText || 'Falha no login');
-      }
-      const data = await res.json();
-      // Expected { access, refresh }
+      const data = await authService.login(username, password);
       saveTokens({ access: data.access, refresh: data.refresh });
 
-      // Fetch user profile
-      const meRes = await fetch('/api/getUser', {
-        headers: { Authorization: `Bearer ${data.access}` },
-      });
-      if (meRes.ok) {
-        const me = await meRes.json();
-        setUser(me);
-      }
+      const me = await authService.getUser(data.access);
+      setUser(me);
     } catch (e) {
       setError(e.message);
       throw e;
@@ -161,16 +123,7 @@ export function AuthProvider({ children }) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password, password_confirm, email }),
-      });
-      if (!res.ok) {
-        const errorData = await res.text();
-        throw new Error(errorData || 'Registration failed');
-      }
-      return await res.json();
+      return await authService.register(username, password, email, password_confirm);
     } catch (e) {
       setError(e.message);
       throw e;
@@ -179,7 +132,6 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  // helper to perform authenticated fetch with automatic refresh
   const fetchWithAuth = useCallback(async (input, init = {}) => {
     const tokenToUse = localStorage.getItem('accessToken') || accessToken;
     const headers = Object.assign({}, init.headers || {}, {

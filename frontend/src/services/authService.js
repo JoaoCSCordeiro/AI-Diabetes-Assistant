@@ -1,0 +1,105 @@
+const API_BASE = "/api";
+
+export const authService = {
+  async login(username, password) {
+    const res = await fetch(`${API_BASE}/token`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password }),
+    });
+
+    if (!res.ok) {
+      if (res.status === 403) throw new Error("Credenciais erradas");
+      const errorText = await res.text();
+      throw new Error(errorText || "Falha no login");
+    }
+
+    return res.json();
+  },
+
+  async register(username, password, email, password_confirm) {
+    const res = await fetch(`${API_BASE}/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password, password_confirm, email }),
+    });
+
+    if (!res.ok) {
+      const errorData = await res.text();
+      throw new Error(errorData || "Registration failed");
+    }
+
+    return res.json();
+  },
+
+  async logout(refreshToken) {
+    if (!refreshToken) return;
+    try {
+      await fetch(`${API_BASE}/logout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh: refreshToken }),
+      });
+    } catch (e) {
+      // Ignore network errors during logout
+    }
+  },
+
+  async refreshToken(refreshToken) {
+    try {
+      const res = await fetch(`${API_BASE}/token/refresh`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh: refreshToken }),
+      });
+
+      if (!res.ok) return null;
+      return res.json();
+    } catch (e) {
+      return null;
+    }
+  },
+
+  async getUser(token) {
+    const res = await fetch(`${API_BASE}/getUser`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.ok) throw new Error("Failed to fetch user");
+    return res.json();
+  },
+
+  async requestPasswordReset(email) {
+    // Note: Standardizing on /api prefix. Ensure backend supports this or proxy is configured.
+    // Previous code used http://localhost:8000/api/password/reset/request
+    const res = await fetch(`${API_BASE}/password/reset/request`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.detail || "Failed to send reset email.");
+    }
+
+    return data;
+  },
+
+  async confirmPasswordReset(uidb64, token, newPassword) {
+    const res = await fetch(`${API_BASE}/password/reset/confirm`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ uidb64, token, new_password: newPassword }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.detail || "Failed to reset password.");
+    }
+
+    return data;
+  },
+};

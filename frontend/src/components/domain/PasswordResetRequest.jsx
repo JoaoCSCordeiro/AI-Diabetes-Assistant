@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { authService } from '../../services/authService';
+import { validateEmail } from '../../utils/validators';
 
 export default function PasswordResetRequest({ onBack }) {
   const [email, setEmail] = useState('');
@@ -6,17 +8,6 @@ export default function PasswordResetRequest({ onBack }) {
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
   const [touched, setTouched] = useState(false);
-
-  const validateEmail = (email) => {
-    const trimmed = email.trim();
-    if (!trimmed) {
-      return 'Email is required.';
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      return 'Please enter a valid email address.';
-    }
-    return null;
-  };
 
   const emailError = touched ? validateEmail(email) : null;
 
@@ -33,23 +24,10 @@ export default function PasswordResetRequest({ onBack }) {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:8000/api/password/reset/request', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email: email.trim() }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setSuccess(true);
-      } else {
-        setError(data.detail || 'Failed to send reset email. Please try again.');
-      }
+      await authService.requestPasswordReset(email);
+      setSuccess(true);
     } catch (err) {
-      setError('Network error. Please check your connection and try again.');
+      setError(err.message || 'Failed to send reset email. Please try again.');
     } finally {
       setLoading(false);
     }

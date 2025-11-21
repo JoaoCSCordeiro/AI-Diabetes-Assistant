@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { authService } from '../../services/authService';
+import { validatePassword, validateConfirmPassword } from '../../utils/validators';
 
 export default function PasswordResetConfirm() {
   const { uidb64, token } = useParams();
@@ -12,32 +14,8 @@ export default function PasswordResetConfirm() {
   const [success, setSuccess] = useState(false);
   const [touched, setTouched] = useState({ newPassword: false, confirmPassword: false });
 
-  const validatePassword = (password) => {
-    if (!password) {
-      return 'Password is required.';
-    }
-    if (password.length < 8) {
-      return 'Password must be at least 8 characters.';
-    }
-    // Check for complexity (at least one letter and one number)
-    if (!/[a-zA-Z]/.test(password) || !/[0-9]/.test(password)) {
-      return 'Password must contain both letters and numbers.';
-    }
-    return null;
-  };
-
-  const validateConfirmPassword = (confirm, original) => {
-    if (!confirm) {
-      return 'Please confirm your password.';
-    }
-    if (confirm !== original) {
-      return 'Passwords do not match.';
-    }
-    return null;
-  };
-
   const newPasswordError = touched.newPassword ? validatePassword(newPassword) : null;
-  const confirmPasswordError = touched.confirmPassword ? validateConfirmPassword(confirmPassword, newPassword) : null;
+  const confirmPasswordError = touched.confirmPassword ? validateConfirmPassword(newPassword, confirmPassword) : null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -45,7 +23,7 @@ export default function PasswordResetConfirm() {
     setTouched({ newPassword: true, confirmPassword: true });
 
     const newPasswordValidation = validatePassword(newPassword);
-    const confirmPasswordValidation = validateConfirmPassword(confirmPassword, newPassword);
+    const confirmPasswordValidation = validateConfirmPassword(newPassword, confirmPassword);
 
     if (newPasswordValidation || confirmPasswordValidation) {
       return;
@@ -54,31 +32,14 @@ export default function PasswordResetConfirm() {
     setLoading(true);
 
     try {
-      const response = await fetch('http://localhost:8000/api/password/reset/confirm', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          uidb64,
-          token,
-          new_password: newPassword,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setSuccess(true);
-        // Redirect to login after 3 seconds
-        setTimeout(() => {
-          navigate('/login');
-        }, 3000);
-      } else {
-        setError(data.detail || 'Failed to reset password. The link may be invalid or expired.');
-      }
+      await authService.confirmPasswordReset(uidb64, token, newPassword);
+      setSuccess(true);
+      // Redirect to login after 3 seconds
+      setTimeout(() => {
+        navigate('/login');
+      }, 3000);
     } catch (err) {
-      setError('Network error. Please check your connection and try again.');
+      setError(err.message || 'Failed to reset password. The link may be invalid or expired.');
     } finally {
       setLoading(false);
     }

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import PasswordResetRequest from './PasswordResetRequest';
+import { validateLogin, validateRegister } from '../../utils/validators';
 
 export default function Auth() {
   const { user, login, register, logout, loading: authLoading } = useAuth();
@@ -15,60 +16,19 @@ export default function Auth() {
 
   // Shared validator that can work for both modes
   const validate = (m, values) => {
-    const errs = {};
-    const u = (values.username || '').trim();
-    const p = values.password || '';
-    const cp = values.confirmPassword || '';
-    const e = (values.email || '').trim();
-
-    if (!u || u.length < 3) {
-      errs.username = 'Username must be at least 3 characters.';
-    }
-
     if (m === 'register') {
-      if (!e || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) {
-        errs.email = 'Please enter a valid email address.';
-      }
-      if (!p || p.length < 8) {
-        errs.password = 'Password must be at least 8 characters.';
-      }
-      if (p !== cp) {
-        errs.confirmPassword = 'Passwords do not match.';
-      }
-    } else {
-      // login mode: keep it simple and friendly
-      if (!p) {
-        errs.password = 'Password is required.';
-      }
+      return validateRegister(values);
     }
-
-    return errs;
+    return validateLogin(values);
   };
 
   // Live-validate as the user types or switches mode
   useEffect(() => {
     setFormErrors(validate(mode, { username, email, password, confirmPassword }));
-  }, [username, email, password, mode]);
+  }, [username, email, password, confirmPassword, mode]);
 
   const setFieldTouched = (field) =>
     setTouched((prev) => ({ ...prev, [field]: true }));
-
-  const validateRegister = () => {
-    const errs = {};
-    if (!username || username.length < 3) {
-      errs.username = 'Username must be at least 3 characters.';
-    }
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      errs.email = 'Please enter a valid email address.';
-    }
-    if (!password || password.length < 8) {
-      errs.password = 'Password must be at least 8 characters.';
-    }
-    if (password !== confirmPassword) {
-      errs.confirmPassword = 'Passwords do not match.';
-    }
-    return errs;
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
