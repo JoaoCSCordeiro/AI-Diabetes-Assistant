@@ -1,22 +1,14 @@
 import json
 from typing import Optional, List, Dict
-from django.http import JsonResponse, HttpResponseBadRequest, HttpResponseForbidden, HttpResponseServerError
-from django.views.decorators.csrf import csrf_exempt
-from django.conf import settings
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status, permissions
+from django.http import JsonResponse, HttpResponseBadRequest, HttpResponseServerError
 from pydantic import BaseModel, ValidationError
-import jwt
 
 from ..repository.Repository import DjangoProfileRepository
 from ..service.Service import ProfileService
 from ..mapper.Mapper import ProfileMapper
-from users.auth import (
-    extract_token,
-    blacklist_contains,
-    decode_token,
-    JWT_ALGO as AUTH_JWT_ALGO,
-)
-
-JWT_ALGO = AUTH_JWT_ALGO
 
 
 class HealthGoalRequest(BaseModel):
@@ -38,63 +30,45 @@ class UpdateProfileRequest(BaseModel):
     other_health_conditions: Optional[str] = None
 
 
-def _get_user_id_from_request(request):
-    token = extract_token(request)
-    if not token:
-        return None
-    if blacklist_contains(token):
-        return None
-    try:
-        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[JWT_ALGO])
-        return payload.get("user_id")
-    except (jwt.ExpiredSignatureError, jwt.InvalidTokenError):
-        return None
+class GetProfileView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        """Get the current user's profile."""
+        repo = DjangoProfileRepository()
+        service = ProfileService(repo)
+        profile = service.get_profile(request.user.id)
+
+        profile_dict = ProfileMapper.profile_to_dict(profile)
+        return Response(profile_dict, status=status.HTTP_200_OK)
 
 
-def get_profile(request):
-    """Get the current user's profile."""
-    if request.method != 'GET':
-        return HttpResponseBadRequest('Method not allowed')
-    
-    user_id = _get_user_id_from_request(request)
-    if not user_id:
-        return HttpResponseForbidden('Authentication required')
-    
-    repo = DjangoProfileRepository()
-    service = ProfileService(repo)
-    profile = service.get_profile(user_id)
-    
-    profile_dict = ProfileMapper.profile_to_dict(profile)
-    return JsonResponse(profile_dict)
+class UpdateProfileView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
 
+    def post(self, request):
+        """Update the current user's profile."""
+        try:
+            # request.data in DRF handles JSON parsing
+            req = UpdateProfileRequest(**request.data)
+        except ValidationError as e:
+            return Response(str(e), status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            return Response(str(e), status=status.HTTP_400_BAD_REQUEST)
 
-@csrf_exempt
-def update_profile(request):
-    """Update the current user's profile."""
-    if request.method != 'POST':
-        return HttpResponseBadRequest('Method not allowed')
-    
-    user_id = _get_user_id_from_request(request)
-    if not user_id:
-        return HttpResponseForbidden('Authentication required')
-    
-    try:
-        body = json.loads(request.body.decode('utf-8') or '{}')
-        req = UpdateProfileRequest(**body)
-    except (json.JSONDecodeError, ValidationError) as e:
-        return HttpResponseBadRequest(str(e))
-    
-    repo = DjangoProfileRepository()
-    service = ProfileService(repo)
-    
-    try:
-        # Map request to update data using mapper
-        update_data = ProfileMapper.request_to_update_data(req)
-        
-        profile, tip = service.update_profile(user_id, **update_data)
-        
-        # Map profile to response dictionary using mapper
-        profile_dict = ProfileMapper.profile_to_dict(profile, include_tip=True, tip=tip)
-        return JsonResponse(profile_dict)
-    except Exception as e:
-        return HttpResponseServerError(str(e))
+        repo = DjangoProfileRepository()
+        service = ProfileService(repo)
+
+        try:
+            # Map request to update data using mapper
+            update_data = ProfileMapper.request_to_update_data(req)
+
+            profile, tip = service.update_profile(request.user.id, **update_data)
+
+            # Map profile to response dictionary using mapper
+            profile_dict = ProfileMapper.profile_to_dict(
+                profile, include_tip=True, tip=tip
+            )
+            return Response(profile_dict, status=status.HTTP_200_OK)
+        except Exception as e:
+            return Response(str(e), status=status.HTTP_500_INTERNAL_SERVER_ERROR)

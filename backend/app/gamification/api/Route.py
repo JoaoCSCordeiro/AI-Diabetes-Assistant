@@ -1,11 +1,13 @@
 from django.urls import path
-from ..view.View import record_event, list_trophies, my_trophies, progress
+from ..view.View import RecordEventView, ListTrophiesView, MyTrophiesView, ProgressView
 
 
 urlpatterns = [
-    path('gamification/event', record_event, name='gami-record-event'),
-    path('gamification/trophies', list_trophies, name='gami-list-trophies'),
-    path('gamification/my-trophies', my_trophies, name='gami-my-trophies'),
-    path('gamification/progress', progress, name='gami-progress'),
+    path("gamification/event", RecordEventView.as_view(), name="gami-record-event"),
+    path(
+        "gamification/trophies", ListTrophiesView.as_view(), name="gami-list-trophies"
+    ),
+    path("gamification/my-trophies", MyTrophiesView.as_view(), name="gami-my-trophies"),
+    path("gamification/progress", ProgressView.as_view(), name="gami-progress"),
     # notifications path removed
 ]

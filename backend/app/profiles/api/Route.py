@@ -1,8 +1,7 @@
 from django.urls import path
-from ..view.View import get_profile, update_profile
+from ..view.View import GetProfileView, UpdateProfileView
 
 urlpatterns = [
-    path('getProfile', get_profile, name='profile-get'),
-    path('updateProfile', update_profile, name='profile-update'),
+    path("getProfile", GetProfileView.as_view(), name="profile-get"),
+    path("updateProfile", UpdateProfileView.as_view(), name="profile-update"),
 ]
-

@@ -1,96 +1,77 @@
 import json
 from typing import Any, Dict
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status, permissions
 from django.http import JsonResponse, HttpResponseBadRequest, HttpResponseForbidden
-from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth import get_user_model
 
 from ..service.Service import GamificationService
 from ..repository.Repository import GamificationRepository
-from users.auth import extract_token, blacklist_contains, decode_token
 
 User = get_user_model()
 
 
-def _get_user_from_request(request) -> User | None:
-    token = extract_token(request)
-    if not token:
-        return None
-    if blacklist_contains(token):
-        return None
-    payload = decode_token(token)
-    if not payload:
-        return None
-    user_id = payload.get("user_id")
-    try:
-        return User.objects.get(id=user_id)
-    except User.DoesNotExist:
-        return None
+class RecordEventView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        try:
+            # request.data in DRF handles JSON parsing
+            body: Dict[str, Any] = request.data
+            event = body.get("event")
+            if not event:
+                return Response("missing event", status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            return Response(str(e), status=status.HTTP_400_BAD_REQUEST)
+
+        service = GamificationService(GamificationRepository())
+        service.ensure_bootstrap()
+        result = service.record_event(request.user, event)
+        return Response(result, status=status.HTTP_200_OK)
 
 
-@csrf_exempt
-def record_event(request):
-    if request.method != "POST":
-        return HttpResponseBadRequest("Method not allowed")
-    user = _get_user_from_request(request)
-    if not user:
-        return HttpResponseForbidden("unauthorized")
-    try:
-        body: Dict[str, Any] = json.loads(request.body.decode("utf-8") or "{}")
-        event = body.get("event")
-        if not event:
-            return HttpResponseBadRequest("missing event")
-    except json.JSONDecodeError as e:
-        return HttpResponseBadRequest(str(e))
+class ListTrophiesView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
 
-    service = GamificationService(GamificationRepository())
-    service.ensure_bootstrap()
-    result = service.record_event(user, event)
-    return JsonResponse(result)
+    def get(self, request):
+        repo = GamificationRepository()
+        repo.ensure_default_trophies()
+        trophies = [
+            {
+                "code": t.code,
+                "name": t.name,
+                "description": t.description,
+                "requirement": t.requirement_type,
+                "threshold": t.threshold,
+            }
+            for t in repo.get_trophies()
+        ]
+        return Response({"trophies": trophies}, status=status.HTTP_200_OK)
 
 
-def list_trophies(request):
-    user = _get_user_from_request(request)
-    if not user:
-        return HttpResponseForbidden("unauthorized")
-    repo = GamificationRepository()
-    repo.ensure_default_trophies()
-    trophies = [
-        {
-            "code": t.code,
-            "name": t.name,
-            "description": t.description,
-            "requirement": t.requirement_type,
-            "threshold": t.threshold,
-        }
-        for t in repo.get_trophies()
-    ]
-    return JsonResponse({"trophies": trophies})
+class MyTrophiesView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        repo = GamificationRepository()
+        items = [
+            {
+                "code": ut.trophy.code,
+                "name": ut.trophy.name,
+                "description": ut.trophy.description,
+                "awarded_at": ut.awarded_at.isoformat(),
+            }
+            for ut in repo.get_user_trophies(request.user)
+        ]
+        return Response({"trophies": items}, status=status.HTTP_200_OK)
 
 
-def my_trophies(request):
-    user = _get_user_from_request(request)
-    if not user:
-        return HttpResponseForbidden("unauthorized")
-    repo = GamificationRepository()
-    items = [
-        {
-            "code": ut.trophy.code,
-            "name": ut.trophy.name,
-            "description": ut.trophy.description,
-            "awarded_at": ut.awarded_at.isoformat(),
-        }
-        for ut in repo.get_user_trophies(user)
-    ]
-    return JsonResponse({"trophies": items})
+class ProgressView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
 
-
-def progress(request):
-    user = _get_user_from_request(request)
-    if not user:
-        return HttpResponseForbidden("unauthorized")
-    service = GamificationService(GamificationRepository())
-    service.ensure_bootstrap()
-    items = service.get_progress_summary(user)
-    return JsonResponse({"progress": items})
-
-
+    def get(self, request):
+        service = GamificationService(GamificationRepository())
+        service.ensure_bootstrap()
+        items = service.get_progress_summary(request.user)
+        return Response({"progress": items}, status=status.HTTP_200_OK)

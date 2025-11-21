@@ -1,104 +1,93 @@
 import json
-import jwt
-from django.http import JsonResponse, HttpResponseBadRequest, HttpResponseForbidden, HttpResponseNotFound, HttpResponse, HttpResponseNotAllowed
-from django.views.decorators.csrf import csrf_exempt
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status, permissions
+from django.http import JsonResponse, HttpResponseBadRequest, HttpResponseNotFound
 from django.db.models import Avg, Min, Max
-from django.conf import settings
 from pydantic import BaseModel, ValidationError, validator
 from typing import Literal, Optional
 
 from ..model.Model import BloodSugarLog
-from users.repository.Repository import UserRepository
-from users.auth import extract_token, blacklist_contains, JWT_ALGO
 from gamification.service.Service import GamificationService
 from gamification.repository.Repository import GamificationRepository
 
-def _get_authenticated_user(request):
-    token = extract_token(request)
-    if not token or blacklist_contains(token):
-        return None
-    try:
-        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[JWT_ALGO])
-        user_id = payload.get("user_id")
-        repo = UserRepository()
-        return repo.get_by_id(user_id)
-    except (jwt.ExpiredSignatureError, jwt.InvalidTokenError):
-        return None
 
 class BloodSugarLogRequest(BaseModel):
     value: int
-    meal_type: Literal['breakfast', 'lunch', 'dinner', 'snack']
-    meal_time: Literal['before', 'after']
+    meal_type: Literal["breakfast", "lunch", "dinner", "snack"]
+    meal_time: Literal["before", "after"]
 
-  
+    @validator("value")
     def value_must_be_in_range(cls, v):
         if not 20 <= v <= 600:
-            raise ValueError('Blood sugar value must be between 20 and 600')
+            raise ValueError("Blood sugar value must be between 20 and 600")
         return v
+
 
 class BloodSugarLogUpdateRequest(BaseModel):
     value: Optional[int] = None
-    meal_type: Optional[Literal['breakfast', 'lunch', 'dinner', 'snack']] = None
-    meal_time: Optional[Literal['before', 'after']] = None
+    meal_type: Optional[Literal["breakfast", "lunch", "dinner", "snack"]] = None
+    meal_time: Optional[Literal["before", "after"]] = None
 
-   
+    @validator("value")
     def value_must_be_in_range(cls, v):
         if v is not None and not 20 <= v <= 600:
-            raise ValueError('Blood sugar value must be between 20 and 600')
+            raise ValueError("Blood sugar value must be between 20 and 600")
         return v
 
-@csrf_exempt
-def blood_sugar_logs(request):
-    user = _get_authenticated_user(request)
-    if not user:
-        return HttpResponse('Authentication required', status=401)
 
-    if request.method == 'POST':
+class BloodSugarLogListCreateView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        logs = BloodSugarLog.objects.filter(user=request.user)
+        data = [log.to_dict() for log in logs]
+        return Response(data, status=status.HTTP_200_OK)
+
+    def post(self, request):
         try:
-            body = json.loads(request.body.decode('utf-8'))
-            log_data = BloodSugarLogRequest(**body)
+            # request.data in DRF handles JSON parsing
+            log_data = BloodSugarLogRequest(**request.data)
 
             log = BloodSugarLog.objects.create(
-                user=user,
+                user=request.user,
                 value=log_data.value,
                 meal_type=log_data.meal_type,
                 meal_time=log_data.meal_time,
             )
 
-           
             awarded = []
             service = GamificationService(GamificationRepository())
             service.ensure_bootstrap()
-            result = service.record_event(user, "blood_sugar_logged")
+            result = service.record_event(request.user, "blood_sugar_logged")
             awarded = result.get("awarded", [])
-           
 
-            return JsonResponse({"log": log.to_dict(), "awarded": awarded}, status=201)
-        except (json.JSONDecodeError, ValidationError) as e:
-            return HttpResponseBadRequest(str(e))
+            return Response(
+                {"log": log.to_dict(), "awarded": awarded},
+                status=status.HTTP_201_CREATED,
+            )
+        except ValidationError as e:
+            return Response(str(e), status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            return Response(str(e), status=status.HTTP_400_BAD_REQUEST)
 
-    elif request.method == 'GET':
-        logs = BloodSugarLog.objects.filter(user=user)
-        data = [log.to_dict() for log in logs]
-        return JsonResponse(data, safe=False)
 
-    return HttpResponseNotAllowed(['GET', 'POST'])
+class BloodSugarLogDetailView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
 
-@csrf_exempt
-def blood_sugar_log_detail(request, log_id):
-    user = _get_authenticated_user(request)
-    if not user:
-        return HttpResponse('Authentication required', status=401)
-
-    try:
-        log = BloodSugarLog.objects.get(pk=log_id, user=user)
-    except BloodSugarLog.DoesNotExist:
-        return HttpResponseNotFound('Log not found')
-
-    if request.method == 'PUT':
+    def get_object(self, log_id, user):
         try:
-            body = json.loads(request.body.decode('utf-8'))
-            update_data = BloodSugarLogUpdateRequest(**body)
+            return BloodSugarLog.objects.get(pk=log_id, user=user)
+        except BloodSugarLog.DoesNotExist:
+            return None
+
+    def put(self, request, log_id):
+        log = self.get_object(log_id, request.user)
+        if not log:
+            return Response("Log not found", status=status.HTTP_404_NOT_FOUND)
+
+        try:
+            update_data = BloodSugarLogUpdateRequest(**request.data)
 
             if update_data.value is not None:
                 log.value = update_data.value
@@ -108,31 +97,32 @@ def blood_sugar_log_detail(request, log_id):
                 log.meal_time = update_data.meal_time
 
             log.save()
-            return JsonResponse(log.to_dict())
-        except (json.JSONDecodeError, ValidationError) as e:
-            return HttpResponseBadRequest(str(e))
+            return Response(log.to_dict(), status=status.HTTP_200_OK)
+        except ValidationError as e:
+            return Response(str(e), status=status.HTTP_400_BAD_REQUEST)
 
-    elif request.method == 'DELETE':
+    def delete(self, request, log_id):
+        log = self.get_object(log_id, request.user)
+        if not log:
+            return Response("Log not found", status=status.HTTP_404_NOT_FOUND)
+
         log.delete()
-        return HttpResponse(status=204)
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
-    return HttpResponseNotAllowed(['PUT', 'DELETE'])
 
-@csrf_exempt
-def blood_sugar_patterns(request):
-    user = _get_authenticated_user(request)
-    if not user:
-        return HttpResponse('Authentication required', status=401)
+class BloodSugarPatternView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
 
-    if request.method == 'GET':
-        patterns = BloodSugarLog.objects.filter(user=user) \
-            .values('meal_type', 'meal_time') \
+    def get(self, request):
+        patterns = (
+            BloodSugarLog.objects.filter(user=request.user)
+            .values("meal_type", "meal_time")
             .annotate(
-                avg_value=Avg('value'),
-                min_value=Min('value'),
-                max_value=Max('value'),
-            ).order_by('meal_type', 'meal_time')
+                avg_value=Avg("value"),
+                min_value=Min("value"),
+                max_value=Max("value"),
+            )
+            .order_by("meal_type", "meal_time")
+        )
 
-        return JsonResponse(list(patterns), safe=False)
-
-    return HttpResponseNotAllowed(['GET'])
+        return Response(list(patterns), status=status.HTTP_200_OK)

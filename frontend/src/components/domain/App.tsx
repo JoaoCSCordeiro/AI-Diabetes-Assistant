@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useLocation 
 import Definitions from './Definitions';
 import Chat from './Chat';
 import Auth from './Auth';
+import PasswordResetConfirm from './PasswordResetConfirm';
 import BloodSugar from './BloodSugar';
 import ProfileSettings from './ProfileSettings';
 import ProtectedRoute from './ProtectedRoute';
@@ -155,6 +156,7 @@ export default function App() {
             }
           />
           <Route path="/login" element={<Auth />} />
+          <Route path="/reset-password/:uidb64/:token" element={<PasswordResetConfirm />} />
         </Routes>
       </main>
     </Router>

@@ -1,24 +1,22 @@
-
-
 export interface User {
-  id: number
-  username: string
-  email: string
-  bio?: string
+  id: number;
+  username: string;
+  email: string;
+  bio?: string;
 }
 
 export interface Definition {
-  term: string
-  explanation: string
+  term: string;
+  explanation: string;
 }
 
 export interface LoginResponse {
-  access: string
-  user?: User
+  access: string;
+  user?: User;
 }
 
 export interface ChatResponse {
-  reply: string
+  reply: string;
 }
 
 export interface BloodSugarLog {
@@ -41,71 +39,69 @@ export interface BloodSugarPattern {
 export type BloodSugarLogInput = Pick<BloodSugarLog, 'value' | 'meal_type' | 'meal_time'>;
 
 export interface HealthGoal {
-  category: string
-  other_text: string | null
+  category: string;
+  other_text: string | null;
 }
 
 export interface Profile {
-  diabetes_type: string | null
-  insulin_routine: string | null
-  health_goals: HealthGoal[]
-  birth_date: string | null
-  age: number | null
-  gender: string | null
-  weight_kg: number | null
-  height_cm: number | null
-  date_of_diagnosis: string | null
-  activity_level: string | null
-  other_medications: string | null
-  other_health_conditions: string | null
-  diabetes_tip?: string | null
+  diabetes_type: string | null;
+  insulin_routine: string | null;
+  health_goals: HealthGoal[];
+  birth_date: string | null;
+  age: number | null;
+  gender: string | null;
+  weight_kg: number | null;
+  height_cm: number | null;
+  date_of_diagnosis: string | null;
+  activity_level: string | null;
+  other_medications: string | null;
+  other_health_conditions: string | null;
+  diabetes_tip?: string | null;
 }
 export interface Trophy {
-  code: string
-  name: string
-  description: string
-  requirement: string
-  threshold: number
+  code: string;
+  name: string;
+  description: string;
+  requirement: string;
+  threshold: number;
 }
 
 export interface UserTrophy {
-  code: string
-  name: string
-  description: string
-  awarded_at: string
+  code: string;
+  name: string;
+  description: string;
+  awarded_at: string;
 }
 
 export interface ProgressItem {
-  code: string
-  name: string
-  description: string
-  requirement: string
-  threshold: number
-  current: number
-  completed: boolean
+  code: string;
+  name: string;
+  description: string;
+  requirement: string;
+  threshold: number;
+  current: number;
+  completed: boolean;
 }
 
 export interface TrophyAward {
-  trophy: string
-  name: string
-  awarded_at: string
+  trophy: string;
+  name: string;
+  awarded_at: string;
 }
 
 export interface GamificationEventResponse {
-  awarded: TrophyAward[]
+  awarded: TrophyAward[];
 }
 
 export interface BloodSugarLogResponse {
-  log: BloodSugarLog
-  awarded: TrophyAward[]
+  log: BloodSugarLog;
+  awarded: TrophyAward[];
 }
-
-
 
 const API_BASE_URL = '/api'; // Adjust if your API is hosted elsewhere
 
 const getAuthHeaders = () => {
-  const token = localStorage.getItem('authToken');
+  const token = localStorage.getItem('accessToken');
   return {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -134,7 +130,10 @@ export const addBloodSugarLog = async (log: BloodSugarLogInput): Promise<BloodSu
   return response.json();
 };
 
-export const updateBloodSugarLog = async (id: number, log: Partial<BloodSugarLogInput>): Promise<BloodSugarLog> => {
+export const updateBloodSugarLog = async (
+  id: number,
+  log: Partial<BloodSugarLogInput>,
+): Promise<BloodSugarLog> => {
   const response = await fetch(`${API_BASE_URL}/blood-sugar-logs/${id}/`, {
     method: 'PUT',
     headers: getAuthHeaders(),
