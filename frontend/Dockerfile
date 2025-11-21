@@ -1,15 +1,11 @@
-FROM node:20-bullseye
+FROM node:20-bullseye AS deps
 WORKDIR /app
-
-# Copy dependency manifests first for better layer caching
 COPY package.json package-lock.json ./
+RUN rm -rf node_modules && npm ci
 
-# Install all dependencies including optional ones (needed for Rollup native bindings required by Vite)
-RUN npm install
-
-# Copy the rest of the source code
+FROM node:20-bullseye AS dev
+WORKDIR /app
+COPY --link --from=deps /app/node_modules ./node_modules
 COPY . .
-
-# For container networking to backend, run Vite dev server (supports proxy)
 EXPOSE 5173
 CMD ["npm", "run", "dev"]

@@ -25,6 +25,9 @@ INSTALLED_APPS = [
     'corsheaders',
     'definitions',
     'users',
+    'bloodsugar',
+    'gamification.configuration.configuration.GamificationConfig',
+    'profiles',
 ]
 
 MIDDLEWARE = [

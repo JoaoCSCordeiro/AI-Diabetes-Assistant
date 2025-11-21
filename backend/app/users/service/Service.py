@@ -15,9 +15,7 @@ from django.conf import settings
 User = get_user_model()
 
 class UserService:
-    """
-    Business logic layer for users. Uses repository for DB operations.
-    """
+    
 
     def __init__(self, repo: UserRepository):
         self.repo = repo

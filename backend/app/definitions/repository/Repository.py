@@ -1,10 +1,10 @@
 from typing import List
+from django.db import ProgrammingError
+
 from ..service.Service import DefinitionRepository
 from ..model.Model import Definition
-from django.db import connection
-from django.db.utils import ProgrammingError
 
-# Seed data migrated from deleted Django migration
+
 SEED_DEFINITIONS = [
     ("Diabetes Mellitus", "A group of metabolic disorders characterized by high blood sugar levels over a prolonged period."),
     ("Insulin", "A hormone produced by the pancreas that regulates the amount of glucose in the blood."),
@@ -25,31 +25,20 @@ SEED_DEFINITIONS = [
 
 
 class DjangoDefinitionRepository(DefinitionRepository):
-    """Repository implementation backed by Django ORM.
+    def __init__(self) -> None:
+        self._ensure_seeded()
 
-    If no definitions exist (fresh database with migrations removed), it will
-    automatically seed the initial set so the API does not return empty.
-    """
-
-    def _ensure_table(self) -> None:
-        # Create table if it doesn't exist (since we removed migrations)
-        table_name = Definition._meta.db_table
-        existing = connection.introspection.table_names()
-        if table_name not in existing:
-            with connection.schema_editor() as schema_editor:
-                schema_editor.create_model(Definition)
-
-    def _seed_if_empty(self) -> None:
+    def _ensure_seeded(self) -> None:
         try:
-            # Fast path if table exists
             if Definition.objects.exists():
                 return
+            Definition.objects.bulk_create(
+                [Definition(term=term, explanation=explanation) for term, explanation in SEED_DEFINITIONS],
+                ignore_conflicts=True,
+            )
         except ProgrammingError:
-            # Table doesn't exist yet; create it and continue
-            self._ensure_table()
-        for term, explanation in SEED_DEFINITIONS:
-            Definition.objects.get_or_create(term=term, defaults={"explanation": explanation})
+            # Table not ready yet (migration not run). Ignore seeding attempt.
+            pass
 
     def get_all(self) -> List[Definition]:
-        self._seed_if_empty()
         return list(Definition.objects.all())
