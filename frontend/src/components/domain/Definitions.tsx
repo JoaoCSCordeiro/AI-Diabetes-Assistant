@@ -58,19 +58,19 @@ export default function Definitions() {
   }
 
   if (error) {
-    return <div className="rounded-md border border-red-300 bg-red-50 p-3 text-red-800">Error fetching definitions: {error}</div>
+    return <div className="rounded-md border border-red-300 bg-red-50 p-3 text-red-800">Erro ao obter definições: {error}</div>
   }
 
   return (
     <div className="rounded-lg border bg-white p-6 shadow-sm">
-      <h1 className="mb-4 text-2xl font-semibold">Diabetes Terms</h1>
+      <h1 className="mb-4 text-2xl font-semibold">Termos sobre diabetes</h1>
       <p className="mb-4 text-sm text-slate-600">Expanda qualquer termo para o marcar como lido e ganhar progresso no módulo educativo.</p>
       {actionError && (
         <div className="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">{actionError}</div>
       )}
       <input
         type="text"
-        placeholder="Search Terms"
+        placeholder="Pesquisar termos"
         className="mb-4 w-full rounded-md border px-3 py-2"
         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchTerm(e.target.value)}
       />
@@ -92,7 +92,7 @@ export default function Definitions() {
           ))}
         </ul>
       ) : (
-        <p>No definitions found.</p>
+        <p>Não foram encontradas definições.</p>
       )}
     </div>
   )

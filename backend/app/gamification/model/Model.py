@@ -5,8 +5,8 @@ from django.utils import timezone
 
 class Trophy(models.Model):
     REQUIREMENT_CHOICES = [
-        ("blood_sugar_streak_7", "Log blood sugar 7 consecutive days"),
-        ("module_completion", "Complete an educational module"),
+        ("serie_glicemia_7_dias", "Registar glicemia 7 dias seguidos"),
+        ("modulo_concluido", "Concluir um módulo educativo"),
     ]
 
     code = models.CharField(max_length=64, unique=True)
@@ -41,4 +41,3 @@ class Progress(models.Model):
 
     class Meta:
         unique_together = ("user", "code")
-

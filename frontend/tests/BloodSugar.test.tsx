@@ -68,7 +68,7 @@ describe('BloodSugar component', () => {
 
     await waitFor(() => expect(logsMock).toHaveBeenCalled());
 
-    await userEvent.click(screen.getByRole('button', { name: /history/i }));
+    await userEvent.click(screen.getByRole('button', { name: /histórico/i }));
 
     expect(await screen.findByText(/120 mg\/dL/)).toBeInTheDocument();
     expect(screen.getByText(/breakfast \(before\)/i)).toBeInTheDocument();
@@ -93,14 +93,14 @@ describe('BloodSugar component', () => {
 
     await waitFor(() => expect(logsMock).toHaveBeenCalled());
 
-    const valueInput = screen.getByPlaceholderText('Blood Sugar (20-600 mg/dL)');
+    const valueInput = screen.getByPlaceholderText('Glicemia (20-600 mg/dL)');
     const [mealTypeSelect, mealTimeSelect] = screen.getAllByRole('combobox');
 
     await userEvent.clear(valueInput);
     await userEvent.type(valueInput, '150');
     await userEvent.selectOptions(mealTypeSelect, 'lunch');
     await userEvent.selectOptions(mealTimeSelect, 'after');
-    await userEvent.click(screen.getByRole('button', { name: /add log/i }));
+    await userEvent.click(screen.getByRole('button', { name: /adicionar registo/i }));
 
     await waitFor(() =>
       expect(addMock).toHaveBeenCalledWith({

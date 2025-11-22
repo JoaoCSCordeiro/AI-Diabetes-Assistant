@@ -37,9 +37,9 @@ describe('Definitions component', () => {
   it('filters definitions by search term', async () => {
     render(<Definitions />);
 
-    await waitFor(() => expect(screen.getByText(/diabetes terms/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/termos sobre diabetes/i)).toBeInTheDocument());
 
-    const search = screen.getByPlaceholderText(/search terms/i);
+    const search = screen.getByPlaceholderText(/pesquisar termos/i);
     await userEvent.type(search, 'gluc');
 
     expect(screen.getByText(/glucagon/i)).toBeInTheDocument();
@@ -64,8 +64,6 @@ describe('Definitions component', () => {
 
     render(<Definitions />);
 
-    expect(
-      await screen.findByText(/error fetching definitions: HTTP error/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/erro ao obter definições: HTTP error/i)).toBeInTheDocument();
   });
 });

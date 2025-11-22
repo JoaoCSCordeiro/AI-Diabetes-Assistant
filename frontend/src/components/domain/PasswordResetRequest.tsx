@@ -45,18 +45,18 @@ export default function PasswordResetRequest({ onBack }: PasswordResetRequestPro
           <svg className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <h1 className="text-2xl font-semibold text-green-900">Check Your Email</h1>
+          <h1 className="text-2xl font-semibold text-green-900">Verifique o seu email</h1>
         </div>
         
         <div className="mb-6 space-y-3 text-slate-700">
           <p>
-            If an account exists with the email <strong>{email}</strong>, we've sent a password reset link.
+            Se existir uma conta com o email <strong>{email}</strong>, enviámos um link para redefinir a palavra-passe.
           </p>
           <p className="text-sm text-slate-600">
-            Please check your inbox and follow the instructions to reset your password. The link will expire in 3 days.
+            Verifique a caixa de entrada e siga as instruções para redefinir a palavra-passe. O link expira em 3 dias.
           </p>
           <p className="text-sm text-slate-600">
-            If you don't receive an email within a few minutes, check your spam folder.
+            Se não receber o email em poucos minutos, confirme a pasta de spam.
           </p>
         </div>
 
@@ -64,7 +64,7 @@ export default function PasswordResetRequest({ onBack }: PasswordResetRequestPro
           onClick={onBack}
           className="w-full rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-800"
         >
-          Back to Login
+          Voltar ao login
         </button>
       </div>
     );
@@ -72,16 +72,16 @@ export default function PasswordResetRequest({ onBack }: PasswordResetRequestPro
 
   return (
     <div className="rounded-lg border bg-white p-6 shadow-sm">
-      <h1 className="mb-2 text-2xl font-semibold">Reset Password</h1>
+      <h1 className="mb-2 text-2xl font-semibold">Recuperar palavra-passe</h1>
       <p className="mb-6 text-sm text-slate-600">
-        Enter your email address and we'll send you a link to reset your password.
+        Introduza o seu email e enviaremos um link para redefinir a palavra-passe.
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <input
             type="email"
-            placeholder="Email address"
+            placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             onBlur={() => setTouched(true)}
@@ -105,7 +105,7 @@ export default function PasswordResetRequest({ onBack }: PasswordResetRequestPro
           disabled={loading || !!emailError}
           className="w-full rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-800 disabled:opacity-50"
         >
-          {loading ? 'Sending...' : 'Send Reset Link'}
+          {loading ? 'A enviar...' : 'Enviar link de recuperação'}
         </button>
       </form>
 
@@ -120,7 +120,7 @@ export default function PasswordResetRequest({ onBack }: PasswordResetRequestPro
           onClick={onBack}
           className="text-sm text-slate-600 hover:underline"
         >
-          Back to Login
+          Voltar ao login
         </button>
       </div>
     </div>

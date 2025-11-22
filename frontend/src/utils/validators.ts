@@ -2,9 +2,9 @@ import { ValidationErrors } from '../types/auth';
 
 export const validateEmail = (email: string): string | null => {
   const trimmed = (email || '').trim();
-  if (!trimmed) return 'Email is required.';
+  if (!trimmed) return 'Email é obrigatório.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-    return 'Please enter a valid email address.';
+    return 'Introduza um email válido.';
   }
   return null;
 };
@@ -12,27 +12,27 @@ export const validateEmail = (email: string): string | null => {
 export const validateUsername = (username: string): string | null => {
   const trimmed = (username || '').trim();
   if (!trimmed || trimmed.length < 3) {
-    return 'Username must be at least 3 characters.';
+    return 'Nome de utilizador deve ter pelo menos 3 caracteres.';
   }
   return null;
 };
 
 export const validatePassword = (password: string): string | null => {
-  if (!password) return 'Password is required.';
+  if (!password) return 'Palavra-passe é obrigatória.';
   if (password.length < 8) {
-    return 'Password must be at least 8 characters.';
+    return 'A palavra-passe deve ter pelo menos 8 caracteres.';
   }
   // Check for complexity (at least one letter and one number)
   if (!/[a-zA-Z]/.test(password) || !/[0-9]/.test(password)) {
-    return 'Password must contain both letters and numbers.';
+    return 'A palavra-passe deve conter letras e números.';
   }
   return null;
 };
 
 export const validateConfirmPassword = (password: string, confirmPassword: string): string | null => {
-  if (!confirmPassword) return 'Please confirm your password.';
+  if (!confirmPassword) return 'Confirme a palavra-passe.';
   if (password !== confirmPassword) {
-    return 'Passwords do not match.';
+    return 'As palavras-passe não coincidem.';
   }
   return null;
 };
@@ -40,8 +40,8 @@ export const validateConfirmPassword = (password: string, confirmPassword: strin
 export const validateLogin = ({ username, password }: { username?: string; password?: string }): ValidationErrors => {
   const errors: ValidationErrors = {};
   // Login validation can be less strict or just check for presence
-  if (!username) errors.username = 'Username is required.';
-  if (!password) errors.password = 'Password is required.';
+  if (!username) errors.username = 'Nome de utilizador é obrigatório.';
+  if (!password) errors.password = 'Palavra-passe é obrigatória.';
   return errors;
 };
 

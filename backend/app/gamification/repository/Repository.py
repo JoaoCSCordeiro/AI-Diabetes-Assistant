@@ -13,17 +13,17 @@ class GamificationRepository:
     def ensure_default_trophies(self) -> None:
         defaults: List[Tuple[str, str, str, str, int]] = [
             (
-                "blood_sugar_streak_7",
-                "7-Day Streak",
-                "Logged blood sugar for 7 consecutive days",
-                "blood_sugar_streak_7",
+                "serie_glicemia_7_dias",
+                "Série de 7 dias",
+                "Registou glicemia durante 7 dias consecutivos",
+                "serie_glicemia_7_dias",
                 7,
             ),
             (
-                "module_completion",
-                "Module Explorer",
-                "Completed an educational module",
-                "module_completion",
+                "modulo_concluido",
+                "Explorador de módulos",
+                "Completou um módulo educativo",
+                "modulo_concluido",
                 1,
             ),
         ]

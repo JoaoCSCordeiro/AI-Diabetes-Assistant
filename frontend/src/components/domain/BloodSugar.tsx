@@ -38,8 +38,8 @@ const BloodSugar = () => {
       setLogs(logsData);
       setPatterns(patternsData);
     } catch (error) {
-      console.error('Error fetching data:', error);
-      setError('Failed to fetch data. Please try again.');
+      console.error('Erro ao obter dados:', error);
+      setError('Não foi possível obter dados. Tente novamente.');
     } finally {
       setLoading(false);
     }
@@ -59,12 +59,12 @@ const BloodSugar = () => {
     if (logValue > highThreshold) {
       setAlert({
         type: 'high',
-        message: `Reading of ${logValue} mg/dL is above your critical high threshold of ${highThreshold} mg/dL.`,
+        message: `Leitura de ${logValue} mg/dL está acima do limite alto crítico (${highThreshold} mg/dL).`,
       });
     } else if (logValue < lowThreshold) {
       setAlert({
         type: 'low',
-        message: `Reading of ${logValue} mg/dL is below your critical low threshold of ${lowThreshold} mg/dL.`,
+        message: `Leitura de ${logValue} mg/dL está abaixo do limite baixo crítico (${lowThreshold} mg/dL).`,
       });
     }
   };
@@ -90,7 +90,7 @@ const BloodSugar = () => {
       setActiveTab('history'); // Switch to history view after submitting
     } catch (error) {
       console.error('Error saving log:', error);
-      setError('Failed to save log. Please check the values and try again.');
+      setError('Não foi possível guardar o registo. Verifique os valores e tente novamente.');
     }
   };
 
@@ -104,13 +104,13 @@ const BloodSugar = () => {
   };
 
   const handleDelete = async (id: number) => {
-    if (window.confirm('Are you sure you want to delete this log?')) {
+    if (window.confirm('Tem a certeza de que quer eliminar este registo?')) {
       try {
         await deleteBloodSugarLog(id);
         fetchData(); // Refresh data
       } catch (error) {
-        console.error('Error deleting log:', error);
-        setError('Failed to delete log. Please try again.');
+        console.error('Erro ao eliminar registo:', error);
+        setError('Não foi possível eliminar o registo. Tente novamente.');
       }
     }
   };
@@ -151,7 +151,7 @@ const BloodSugar = () => {
             <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-4 sm:space-y-0">
               <input
                 type="number"
-                placeholder="Blood Sugar (20-600 mg/dL)"
+                placeholder="Glicemia (20-600 mg/dL)"
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 className="w-full rounded-md border px-3 py-2"
@@ -160,23 +160,23 @@ const BloodSugar = () => {
                 max="600"
               />
               <select value={mealType} onChange={(e) => setMealType(e.target.value as any)} className="w-full rounded-md border px-3 py-2">
-                <option value="breakfast">Breakfast</option>
-                <option value="lunch">Lunch</option>
-                <option value="dinner">Dinner</option>
-                <option value="snack">Snack</option>
+                <option value="breakfast">Pequeno-almoço</option>
+                <option value="lunch">Almoço</option>
+                <option value="dinner">Jantar</option>
+                <option value="snack">Lanche</option>
               </select>
               <select value={mealTime} onChange={(e) => setMealTime(e.target.value as any)} className="w-full rounded-md border px-3 py-2">
-                <option value="before">Before Meal</option>
-                <option value="after">After Meal</option>
+                <option value="before">Antes da refeição</option>
+                <option value="after">Após refeição</option>
               </select>
             </div>
             <div className="flex space-x-4">
               <button type="submit" className="w-full rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-800 disabled:opacity-50">
-                {editingId ? 'Update Log' : 'Add Log'}
+                {editingId ? 'Atualizar registo' : 'Adicionar registo'}
               </button>
               {editingId && (
                 <button type="button" onClick={resetForm} className="w-full rounded-md bg-slate-200 px-4 py-2 text-slate-800 hover:bg-slate-300">
-                  Cancel Edit
+                  Cancelar edição
                 </button>
               )}
             </div>
@@ -192,8 +192,8 @@ const BloodSugar = () => {
                   <div className="text-xs text-slate-500">{new Date(log.timestamp).toLocaleString()}</div>
                 </div>
                 <div className="space-x-2">
-                  <button onClick={() => handleEdit(log)} className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200">Edit</button>
-                  <button onClick={() => handleDelete(log.id)} className="rounded-md bg-red-100 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-200">Delete</button>
+                  <button onClick={() => handleEdit(log)} className="rounded-md bg-slate-100 px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200">Editar</button>
+                  <button onClick={() => handleDelete(log.id)} className="rounded-md bg-red-100 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-200">Eliminar</button>
                 </div>
               </li>
             ))}
@@ -206,11 +206,11 @@ const BloodSugar = () => {
               <table className="min-w-full divide-y divide-slate-200">
                 <thead className="bg-slate-50">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">Meal</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">Time</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">Avg</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">Min</th>
-                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">Max</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">Refeição</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">Momento</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">Média</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">Mín</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-slate-500">Máx</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 bg-white">
@@ -230,7 +230,7 @@ const BloodSugar = () => {
               <div className="mt-6">
                 <PatternChart
                   logs={getChartData()}
-                  title={`Readings for ${selectedPattern.meal_type} (${selectedPattern.meal_time})`}
+                  title={`Registos para ${selectedPattern.meal_type} (${selectedPattern.meal_time})`}
                 />
               </div>
             )}
@@ -250,7 +250,7 @@ const BloodSugar = () => {
   return (
     <div className="space-y-6">
       {alert && <AlertNotification message={alert.message} type={alert.type} onClose={() => setAlert(null)} />}
-      <h1 className="text-3xl font-bold">Blood Sugar</h1>
+      <h1 className="text-3xl font-bold">Glicemia</h1>
 
       {error && (
         <div className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{error}</div>
@@ -259,13 +259,13 @@ const BloodSugar = () => {
       <div className="border-b border-slate-200">
         <nav className="-mb-px flex space-x-6">
           <button onClick={() => setActiveTab('log')} className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${getTabClass('log')}`}>
-            {editingId ? 'Edit Log' : 'New Log'}
+            {editingId ? 'Editar registo' : 'Novo registo'}
           </button>
           <button onClick={() => setActiveTab('history')} className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${getTabClass('history')}`}>
-            History
+            Histórico
           </button>
           <button onClick={() => setActiveTab('patterns')} className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${getTabClass('patterns')}`}>
-            Patterns
+            Padrões
           </button>
         </nav>
       </div>

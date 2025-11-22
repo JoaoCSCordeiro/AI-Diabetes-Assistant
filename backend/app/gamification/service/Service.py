@@ -23,7 +23,7 @@ class GamificationService:
         today = date.today()
         awarded: List[Dict[str, Any]] = []
         if event == "blood_sugar_logged":
-            prog = self.repo.get_or_create_progress(user, code="blood_sugar_streak_7")
+            prog = self.repo.get_or_create_progress(user, code="serie_glicemia_7_dias")
             if prog.last_event_date is None:
                 prog.streak = 1
             else:
@@ -38,7 +38,7 @@ class GamificationService:
             prog.last_event_date = today
             prog.last_event_at = now
             prog.save()
-            trophy = Trophy.objects.get(code="blood_sugar_streak_7")
+            trophy = Trophy.objects.get(code="serie_glicemia_7_dias")
             if prog.streak >= trophy.threshold:
                 ut = self.repo.award_trophy(user, trophy)
                 awarded.append({
@@ -48,8 +48,8 @@ class GamificationService:
                 })
 
         elif event == "module_completed":
-            trophy = Trophy.objects.get(code="module_completion")
-            prog = self.repo.get_or_create_progress(user, code="module_completion")
+            trophy = Trophy.objects.get(code="modulo_concluido")
+            prog = self.repo.get_or_create_progress(user, code="modulo_concluido")
             prog.count += 1
             prog.last_event_at = now
             prog.last_event_date = today
@@ -76,7 +76,7 @@ class GamificationService:
         for t in trophies:
             code = t.code
             prog = self.repo.get_or_create_progress(user, code=code)
-            current_raw = prog.streak if "streak" in t.requirement_type else prog.count
+            current_raw = prog.streak if ("streak" in t.requirement_type or "serie" in t.requirement_type) else prog.count
             current = min(current_raw, t.threshold)
             completed = code in user_trophies
             if completed and current >= t.threshold:

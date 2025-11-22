@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import PasswordResetRequest from './PasswordResetRequest';
 import { validateLogin, validateRegister } from '../../utils/validators';
 import { ValidationErrors } from '../../types/auth';
 
 export default function Auth() {
-  const { user, login, register, logout, loading: authLoading } = useAuth();
+  const navigate = useNavigate();
+  const { user, login, register, loading: authLoading } = useAuth();
   const [mode, setMode] = useState<'login' | 'register' | 'reset'>('login');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -48,11 +50,12 @@ export default function Auth() {
     try {
       if (mode === 'login') {
         await login(username, password);
+        navigate('/home', { replace: true });
       } else {
         await register(username, password, email, confirmPassword);
         setMode('login');
         setTouched({ username: false, email: false, password: false, confirmPassword: false });
-        alert('Registration successful! Please log in.');
+        alert('Registo efetuado com sucesso! Faça login.');
       }
     } catch (e: unknown) {
       if (e instanceof Error) setComponentError(e.message);
@@ -60,21 +63,7 @@ export default function Auth() {
     }
   };
 
-  // If user is logged in, show profile and logout button
-  if (user) {
-    return (
-      <div className="rounded-lg border bg-white p-6 shadow-sm">
-        <h1 className="mb-4 text-2xl font-semibold">Welcome, {user.username}!</h1>
-        <p className="text-slate-600">You are logged in as {user.email}.</p>
-        <button
-          onClick={logout}
-          className="mt-4 w-full rounded-md bg-slate-600 px-4 py-2 text-white hover:bg-slate-700"
-        >
-          Logout
-        </button>
-      </div>
-    );
-  }
+  // Se autenticado, a rota /home renderiza o Intro; aqui mantemos apenas formulários.
 
   // While checking for an existing token, show a loader
   if (authLoading && !user) {
@@ -93,12 +82,12 @@ export default function Auth() {
   // Show login/register form
   return (
     <div className="rounded-lg border bg-white p-6 shadow-sm">
-      <h1 className="mb-4 text-2xl font-semibold">{mode === 'login' ? 'Login' : 'Register'}</h1>
+      <h1 className="mb-4 text-2xl font-semibold">{mode === 'login' ? 'Iniciar sessão' : 'Criar conta'}</h1>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <input
             type="text"
-            placeholder="Username"
+            placeholder="Utilizador"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             onBlur={() => setFieldTouched('username')}
@@ -132,7 +121,7 @@ export default function Auth() {
         <div>
           <input
             type="password"
-            placeholder="Password"
+            placeholder="Palavra-passe"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             onBlur={() => setFieldTouched('password')}
@@ -149,7 +138,7 @@ export default function Auth() {
           <div>
             <input
               type="password"
-              placeholder="Confirm password"
+              placeholder="Confirmar palavra-passe"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               onBlur={() => setFieldTouched('confirmPassword')}
@@ -164,7 +153,7 @@ export default function Auth() {
           </div>
         )}
         <button type="submit" disabled={authLoading} className="w-full rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-800 disabled:opacity-50">
-          {authLoading ? 'Processing...' : (mode === 'login' ? 'Login' : 'Register')}
+          {authLoading ? 'A processar...' : (mode === 'login' ? 'Entrar' : 'Registar')}
         </button>
       </form>
       {componentError && <div className="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800">{componentError}</div>}
@@ -175,14 +164,14 @@ export default function Auth() {
             onClick={() => setMode('reset')}
             className="text-sm text-slate-600 hover:underline"
           >
-            Forgot your password?
+            Esqueceu-se da palavra-passe?
           </button>
         </div>
       )}
       
       <div className="mt-2 text-center">
         <button onClick={() => setMode(mode === 'login' ? 'register' : 'login')} className="text-sm text-slate-600 hover:underline">
-          {mode === 'login' ? 'Need an account? Register' : 'Already have an account? Login'}
+          {mode === 'login' ? 'Precisa de uma conta? Registar' : 'Já tem conta? Entrar'}
         </button>
       </div>
     </div>
