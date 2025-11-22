@@ -38,6 +38,7 @@ const buildAuthValue = (overrides: Partial<AuthContextValue>): AuthContextValue 
   register: vi.fn(),
   fetchWithAuth: vi.fn(),
   refreshAccess: vi.fn(),
+  refreshProfile: vi.fn(),
   ...overrides,
 });
 
@@ -66,7 +67,10 @@ describe('ProfileSettings', () => {
     };
     profileServiceMocks.getProfileMock.mockResolvedValue(profileData);
     profileServiceMocks.updateProfileMock.mockResolvedValue({ diabetes_tip: 'Keep hydrated.' });
-    useAuthMock.mockReturnValue(buildAuthValue({ token: 'token-abc' }));
+    const refreshProfileMock = vi.fn().mockResolvedValue(profileData);
+    useAuthMock.mockReturnValue(
+      buildAuthValue({ token: 'token-abc', refreshProfile: refreshProfileMock }),
+    );
 
     render(<ProfileSettings />);
 

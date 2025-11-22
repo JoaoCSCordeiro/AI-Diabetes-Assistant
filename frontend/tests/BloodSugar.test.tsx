@@ -11,6 +11,15 @@ import {
 } from '../src/types/api';
 import type { BloodSugarLog, BloodSugarPattern } from '../src/types/api';
 
+vi.mock('../src/context/AuthContext', () => ({
+  useAuth: () => ({
+    profile: {
+      critical_high_threshold: 240,
+      critical_low_threshold: 70,
+    },
+  }),
+}));
+
 vi.mock('../src/components/domain/PatternChart', () => ({
   default: ({ title }: { title: string }) => <div data-testid="pattern-chart">{title}</div>,
 }));
