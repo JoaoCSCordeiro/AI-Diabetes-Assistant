@@ -5,6 +5,10 @@ from django.db import migrations
 
 def remove_age_if_exists(apps, schema_editor):
     """Remove age field only if it exists in the database."""
+    # SQLite used in tests doesn't support DROP COLUMN IF EXISTS / CASCADE.
+    if schema_editor.connection.vendor == "sqlite":
+        return
+
     db_table = 'profiles_profile'
     with schema_editor.connection.cursor() as cursor:
         # Use IF EXISTS to safely remove the column (PostgreSQL supports this)
@@ -27,4 +31,3 @@ class Migration(migrations.Migration):
         # This is a no-op if age doesn't exist, which is fine
         migrations.RunPython(remove_age_if_exists, reverse_operations),
     ]
-

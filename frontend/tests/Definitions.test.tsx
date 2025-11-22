@@ -1,0 +1,71 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Mock } from 'vitest';
+import Definitions from '../src/components/domain/Definitions';
+import { recordGamificationEvent } from '../src/types/api';
+
+vi.mock('../src/types/api', async () => {
+  const actual = await vi.importActual<object>('../src/types/api');
+  return {
+    ...actual,
+    recordGamificationEvent: vi.fn(),
+  };
+});
+
+const recordMock = vi.mocked(recordGamificationEvent);
+const originalFetch = global.fetch;
+
+const sampleDefinitions = [
+  { term: 'Insulina', explanation: 'Hormona que reduz glicemia.' },
+  { term: 'Glucagon', explanation: 'Hormona que aumenta glicemia.' },
+];
+
+describe('Definitions component', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => sampleDefinitions,
+    }) as unknown as typeof fetch;
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('filters definitions by search term', async () => {
+    render(<Definitions />);
+
+    await waitFor(() => expect(screen.getByText(/diabetes terms/i)).toBeInTheDocument());
+
+    const search = screen.getByPlaceholderText(/search terms/i);
+    await userEvent.type(search, 'gluc');
+
+    expect(screen.getByText(/glucagon/i)).toBeInTheDocument();
+    expect(screen.queryByText(/insulina/i)).not.toBeInTheDocument();
+  });
+
+  it('marks module completion when expanding a definition', async () => {
+    render(<Definitions />);
+
+    const summary = await screen.findByText('Insulina');
+    await userEvent.click(summary);
+
+    expect(recordMock).toHaveBeenCalledWith('module_completed', { term: 'Insulina' });
+  });
+
+  it('shows error when fetch fails', async () => {
+    (global.fetch as Mock).mockResolvedValueOnce({
+      ok: false,
+      status: 500,
+      text: async () => 'boom',
+    });
+
+    render(<Definitions />);
+
+    expect(
+      await screen.findByText(/error fetching definitions: HTTP error/i),
+    ).toBeInTheDocument();
+  });
+});
