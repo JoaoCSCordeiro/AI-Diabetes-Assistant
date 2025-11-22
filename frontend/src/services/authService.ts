@@ -12,9 +12,31 @@ export const authService = {
     });
 
     if (!res.ok) {
-      if (res.status === 403) throw new Error('Credenciais erradas');
-      const errorText = await res.text();
-      throw new Error(errorText || 'Falha no login');
+      const rawText = await res.text();
+      let parsed: any = null;
+      try {
+        parsed = rawText ? JSON.parse(rawText) : null;
+      } catch {
+        // ignore JSON parsing errors
+      }
+
+      const detail = parsed && typeof parsed === 'object'
+        ? parsed.detail || parsed.error || parsed.message
+        : null;
+
+      const isAuthFailure = res.status === 401 || res.status === 403;
+      const fallbackMessage = isAuthFailure
+        ? 'Credenciais incorretas. Confirme o utilizador e a palavra-passe.'
+        : 'Falha no login. Tente novamente.';
+
+      const serverMessage =
+        typeof detail === 'string'
+          ? detail
+          : !parsed && rawText && !rawText.trim().startsWith('{')
+            ? rawText
+            : null;
+
+      throw new Error(serverMessage || fallbackMessage);
     }
 
     return res.json();

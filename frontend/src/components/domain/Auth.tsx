@@ -36,11 +36,21 @@ export default function Auth() {
   const setFieldTouched = (field: keyof typeof touched) =>
     setTouched((prev) => ({ ...prev, [field]: true }));
 
+  // Reset visual error state when switching between modes
+  useEffect(() => {
+    setTouched({ username: false, email: false, password: false, confirmPassword: false });
+    setComponentError(null);
+  }, [mode]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setComponentError(null);
     // Show all errors after submit attempt
-    setTouched({ username: true, email: true, password: true, confirmPassword: true });
+    setTouched(
+      mode === 'register'
+        ? { username: true, email: true, password: true, confirmPassword: true }
+        : { username: true, email: false, password: true, confirmPassword: false },
+    );
     const currentErrors = validate(mode, { username, email, password, confirmPassword });
     setFormErrors(currentErrors);
     if (Object.keys(currentErrors).length > 0) {
@@ -113,7 +123,7 @@ export default function Auth() {
               aria-describedby={touched.email && formErrors.email ? 'email-error' : undefined}
               required
             />
-            {formErrors.email && (
+            {touched.email && formErrors.email && (
               <p id="email-error" className="mt-1 text-sm text-red-600">{formErrors.email}</p>
             )}
           </div>
