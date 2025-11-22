@@ -15,22 +15,25 @@ const useAuthMock = vi.mocked(useAuth);
 const renderWithRouter = (ui: React.ReactElement) =>
   render(<MemoryRouter>{ui}</MemoryRouter>);
 
-const buildAuthValue = (overrides: Partial<AuthContextValue>): AuthContextValue => ({
-  user: null,
-  accessToken: null,
-  token: null,
-  refreshToken: null,
-  loading: false,
-  error: null,
-  login: vi.fn(),
-  logout: vi.fn(),
-  register: vi.fn(),
-  fetchWithAuth: vi.fn(),
-  refreshAccess: vi.fn(),
-  ...overrides,
-  profile: overrides.profile ?? null,
-  refreshProfile: overrides.refreshProfile ?? vi.fn(),
-});
+const buildAuthValue = (overrides: Partial<AuthContextValue>): AuthContextValue => {
+  const { profile, refreshProfile, ...rest } = overrides;
+  return {
+    user: null,
+    accessToken: null,
+    token: null,
+    refreshToken: null,
+    loading: false,
+    error: null,
+    login: vi.fn(),
+    logout: vi.fn(),
+    register: vi.fn(),
+    fetchWithAuth: vi.fn(),
+    refreshAccess: vi.fn(),
+    profile: profile ?? null,
+    refreshProfile: refreshProfile ?? vi.fn(),
+    ...rest,
+  };
+};
 
 describe('Auth component', () => {
   beforeEach(() => {
