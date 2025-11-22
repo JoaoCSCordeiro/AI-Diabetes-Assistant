@@ -49,17 +49,17 @@ class HealthGoal(models.Model):
     def clean(self):
         """Validate health goal."""
         super().clean()
-        
+
         if self.category:
             self.category = HealthGoalCategory.validate(self.category)
-        
+
         # Clear other_text if category is not 'other'
         if self.category and self.category != 'other':
             self.other_text = None
-        
+
         if self.other_text is not None:
             self.other_text = HealthGoalsOther.validate(self.other_text)
-        
+
         # Validate that other_text is provided when category is 'other'
         if self.category == 'other' and not self.other_text:
             raise ValidationError("other_text is required when category is 'other'")
@@ -117,6 +117,11 @@ class Profile(models.Model):
     )
     other_medications = models.TextField(blank=True, null=True, help_text="Other medications besides insulin")
     other_health_conditions = models.TextField(blank=True, null=True, help_text="Other health conditions or comorbidities")
+
+    # Notification settings
+    critical_high_threshold = models.PositiveIntegerField(default=240, help_text="Critical high blood sugar alert threshold (mg/dL)")
+    critical_low_threshold = models.PositiveIntegerField(default=70, help_text="Critical low blood sugar alert threshold (mg/dL)")
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -137,42 +142,41 @@ class Profile(models.Model):
     def clean(self):
         """Validate all profile attributes using their respective classes."""
         super().clean()
-        
+
         if self.diabetes_type is not None:
             self.diabetes_type = DiabetesType.validate(self.diabetes_type)
-        
+
         if self.insulin_routine is not None:
             self.insulin_routine = InsulinRoutine.validate(self.insulin_routine)
-        
+
         if self.birth_date is not None:
             self.birth_date = BirthDate.validate(self.birth_date)
-        
+
         if self.gender is not None:
             self.gender = Gender.validate(self.gender)
-        
+
         if self.weight_kg is not None:
             self.weight_kg = WeightKg.validate(self.weight_kg)
-        
+
         if self.height_cm is not None:
             self.height_cm = HeightCm.validate(self.height_cm)
-        
+
         if self.date_of_diagnosis is not None:
             self.date_of_diagnosis = DateOfDiagnosis.validate(self.date_of_diagnosis, birth_date=self.birth_date)
-        
+
         if self.activity_level is not None:
             self.activity_level = ActivityLevel.validate(self.activity_level)
-        
+
         if self.other_medications is not None:
             self.other_medications = OtherMedications.validate(self.other_medications)
-        
+
         if self.other_health_conditions is not None:
             self.other_health_conditions = OtherHealthConditions.validate(self.other_health_conditions)
 
     def save(self, *args, **kwargs):
         """Override save to call clean() for validation."""
-        self.full_clean()  
+        self.full_clean()
         super().save(*args, **kwargs)
 
     def __str__(self) -> str:
         return f"Profile for {self.user.username}"
-

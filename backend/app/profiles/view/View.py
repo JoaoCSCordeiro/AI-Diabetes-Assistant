@@ -1,9 +1,7 @@
-import json
-from typing import Optional, List, Dict
+from typing import Optional, List
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
-from django.http import JsonResponse, HttpResponseBadRequest, HttpResponseServerError
 from pydantic import BaseModel, ValidationError
 
 from ..repository.Repository import DjangoProfileRepository
@@ -28,6 +26,8 @@ class UpdateProfileRequest(BaseModel):
     activity_level: Optional[str] = None
     other_medications: Optional[str] = None
     other_health_conditions: Optional[str] = None
+    critical_high_threshold: Optional[int] = None
+    critical_low_threshold: Optional[int] = None
 
 
 class GetProfileView(APIView):
@@ -49,7 +49,6 @@ class UpdateProfileView(APIView):
     def post(self, request):
         """Update the current user's profile."""
         try:
-            # request.data in DRF handles JSON parsing
             req = UpdateProfileRequest(**request.data)
         except ValidationError as e:
             return Response(str(e), status=status.HTTP_400_BAD_REQUEST)
@@ -60,15 +59,9 @@ class UpdateProfileView(APIView):
         service = ProfileService(repo)
 
         try:
-            # Map request to update data using mapper
             update_data = ProfileMapper.request_to_update_data(req)
-
             profile, tip = service.update_profile(request.user.id, **update_data)
-
-            # Map profile to response dictionary using mapper
-            profile_dict = ProfileMapper.profile_to_dict(
-                profile, include_tip=True, tip=tip
-            )
+            profile_dict = ProfileMapper.profile_to_dict(profile, include_tip=True, tip=tip)
             return Response(profile_dict, status=status.HTTP_200_OK)
         except Exception as e:
             return Response(str(e), status=status.HTTP_500_INTERNAL_SERVER_ERROR)

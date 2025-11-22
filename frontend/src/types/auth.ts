@@ -1,4 +1,4 @@
-import type { User } from './api';
+import type { Profile, User } from './api';
 export type { User };
 
 export interface LoginCredentials {
@@ -20,6 +20,7 @@ export interface AuthResponse {
 
 export interface AuthContextValue {
   user: User | null;
+  profile: Profile | null;
   accessToken: string | null;
   token: string | null;
   refreshToken: string | null;
@@ -31,10 +32,11 @@ export interface AuthContextValue {
     username: string,
     password: string,
     email: string,
-    password_confirm: string,
+    password_confirm?: string,
   ) => Promise<User>;
   fetchWithAuth: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
   refreshAccess: () => Promise<string | null>;
+  refreshProfile: () => Promise<Profile>;
 }
 
 export interface AuthProviderProps {

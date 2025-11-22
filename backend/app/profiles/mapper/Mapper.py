@@ -22,8 +22,10 @@ class ProfileMapper:
                 "activity_level": None,
                 "other_medications": None,
                 "other_health_conditions": None,
+                "critical_high_threshold": 240,
+                "critical_low_threshold": 70,
             }
-        
+
         # Convert health goals to list of dicts
         health_goals = []
         for goal in profile.health_goals.all():
@@ -31,7 +33,7 @@ class ProfileMapper:
                 "category": goal.category,
                 "other_text": goal.other_text,
             })
-        
+
         result = {
             "diabetes_type": profile.diabetes_type,
             "insulin_routine": profile.insulin_routine,
@@ -45,19 +47,21 @@ class ProfileMapper:
             "activity_level": profile.activity_level,
             "other_medications": profile.other_medications,
             "other_health_conditions": profile.other_health_conditions,
+            "critical_high_threshold": profile.critical_high_threshold,
+            "critical_low_threshold": profile.critical_low_threshold,
         }
-        
+
         if include_tip and tip:
             result["diabetes_tip"] = tip
-        
+
         return result
-    
+
     @staticmethod
     def request_to_update_data(request: Any) -> Dict:
         birth_date = None
         if request.birth_date:
             birth_date = datetime.fromisoformat(request.birth_date).date()
-        
+
         # Convert health goals to list of dicts
         health_goals = []
         if hasattr(request, 'health_goals') and request.health_goals:
@@ -66,8 +70,8 @@ class ProfileMapper:
                 if goal.category == 'other' and goal.other_text:
                     goal_dict["other_text"] = goal.other_text
                 health_goals.append(goal_dict)
-        
-        return {
+
+        update_data = {
             "diabetes_type": request.diabetes_type,
             "insulin_routine": request.insulin_routine,
             "health_goals": health_goals,
@@ -81,3 +85,10 @@ class ProfileMapper:
             "other_health_conditions": request.other_health_conditions,
         }
 
+        if hasattr(request, 'critical_high_threshold') and request.critical_high_threshold is not None:
+            update_data['critical_high_threshold'] = request.critical_high_threshold
+
+        if hasattr(request, 'critical_low_threshold') and request.critical_low_threshold is not None:
+            update_data['critical_low_threshold'] = request.critical_low_threshold
+
+        return update_data
