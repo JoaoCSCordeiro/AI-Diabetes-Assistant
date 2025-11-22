@@ -13,6 +13,7 @@ const useAuthMock = vi.mocked(useAuth);
 
 const buildAuthValue = (overrides: Partial<AuthContextValue>): AuthContextValue => ({
   user: null,
+  profile: null,
   accessToken: null,
   token: null,
   refreshToken: null,
@@ -23,6 +24,7 @@ const buildAuthValue = (overrides: Partial<AuthContextValue>): AuthContextValue 
   register: vi.fn(),
   fetchWithAuth: vi.fn(),
   refreshAccess: vi.fn(),
+  refreshProfile: vi.fn(),
   ...overrides,
 });
 
