@@ -3,8 +3,8 @@ from django.db.models.signals import post_migrate
 
 
 class GamificationConfig(AppConfig):
-    default_auto_field = 'django.db.models.BigAutoField'
-    name = 'gamification'
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "gamification"
 
     def ready(self):
         from ..repository.Repository import GamificationRepository
@@ -16,3 +16,7 @@ class GamificationConfig(AppConfig):
                 pass
 
         post_migrate.connect(_ensure_trophies, sender=self)
+
+
+class TestGamificationConfig(GamificationConfig):
+    name = "app.gamification"
