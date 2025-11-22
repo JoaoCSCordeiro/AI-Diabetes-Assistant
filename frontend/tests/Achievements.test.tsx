@@ -24,6 +24,8 @@ const buildAuthValue = (overrides: Partial<AuthContextValue>): AuthContextValue 
   fetchWithAuth: vi.fn(),
   refreshAccess: vi.fn(),
   ...overrides,
+  profile: overrides.profile ?? null,
+  refreshProfile: overrides.refreshProfile ?? vi.fn(),
 });
 
 describe('Achievements component', () => {

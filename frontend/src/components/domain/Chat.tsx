@@ -5,7 +5,7 @@ export default function Chat() {
     {
       role: 'assistant',
       content:
-        'Hello! Ask me about terms related to diabetes (e.g., HbA1c, glycemic index, hypoglycemia, carbohydrate counting, types of insulin, or nutrition tips).',
+        'Olá! Pergunta-me sobre termos ligados à diabetes (ex.: HbA1c, índice glicémico, hipoglicemia, contagem de hidratos, tipos de insulina ou dicas de nutrição).',
     },
   ]);
   const [input, setInput] = useState('');

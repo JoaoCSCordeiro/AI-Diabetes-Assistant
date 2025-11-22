@@ -30,7 +30,7 @@ export default function PasswordResetConfirm() {
     }
 
     if (!uidb64 || !token) {
-      setError('Invalid password reset link.');
+      setError('Link de recuperação inválido.');
       return;
     }
 
@@ -45,7 +45,7 @@ export default function PasswordResetConfirm() {
       }, 3000);
     } catch (err: unknown) {
       if (err instanceof Error) setError(err.message);
-      else setError('Failed to reset password. The link may be invalid or expired.');
+      else setError('Falha ao redefinir palavra-passe. O link pode ser inválido ou ter expirado.');
     } finally {
       setLoading(false);
     }
@@ -58,13 +58,13 @@ export default function PasswordResetConfirm() {
           <svg className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <h1 className="text-2xl font-semibold text-green-900">Password Reset Successful!</h1>
+          <h1 className="text-2xl font-semibold text-green-900">Palavra-passe redefinida!</h1>
         </div>
         
         <div className="mb-6 space-y-3 text-slate-700">
-          <p>Your password has been reset successfully.</p>
+          <p>A sua palavra-passe foi redefinida com sucesso.</p>
           <p className="text-sm text-slate-600">
-            You will be redirected to the login page in a few seconds...
+            Vai ser redirecionado para o login em poucos segundos...
           </p>
         </div>
 
@@ -72,7 +72,7 @@ export default function PasswordResetConfirm() {
           onClick={() => navigate('/login')}
           className="w-full rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-800"
         >
-          Go to Login Now
+          Ir para o login agora
         </button>
       </div>
     );
@@ -80,16 +80,16 @@ export default function PasswordResetConfirm() {
 
   return (
     <div className="rounded-lg border bg-white p-6 shadow-sm">
-      <h1 className="mb-2 text-2xl font-semibold">Set New Password</h1>
+      <h1 className="mb-2 text-2xl font-semibold">Definir nova palavra-passe</h1>
       <p className="mb-6 text-sm text-slate-600">
-        Please enter your new password below.
+        Introduza a nova palavra-passe.
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <input
             type="password"
-            placeholder="New password"
+            placeholder="Nova palavra-passe"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             onBlur={() => setTouched(prev => ({ ...prev, newPassword: true }))}
@@ -107,14 +107,14 @@ export default function PasswordResetConfirm() {
             </p>
           )}
           <p className="mt-1 text-xs text-slate-500">
-            Must be at least 8 characters with letters and numbers
+            Deve ter pelo menos 8 caracteres com letras e números
           </p>
         </div>
 
         <div>
           <input
             type="password"
-            placeholder="Confirm new password"
+            placeholder="Confirmar nova palavra-passe"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             onBlur={() => setTouched(prev => ({ ...prev, confirmPassword: true }))}
@@ -138,7 +138,7 @@ export default function PasswordResetConfirm() {
           disabled={loading || !!newPasswordError || !!confirmPasswordError}
           className="w-full rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-800 disabled:opacity-50"
         >
-          {loading ? 'Resetting Password...' : 'Reset Password'}
+          {loading ? 'A redefinir...' : 'Redefinir palavra-passe'}
         </button>
       </form>
 
@@ -153,7 +153,7 @@ export default function PasswordResetConfirm() {
           onClick={() => navigate('/login')}
           className="text-sm text-slate-600 hover:underline"
         >
-          Back to Login
+          Voltar ao login
         </button>
       </div>
     </div>

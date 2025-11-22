@@ -96,7 +96,7 @@ export default function ProfileSettings() {
 
     try {
       const data = await profileService.updateProfile(profileDataToSend)
-      setSuccess('Profile updated successfully!')
+      setSuccess('Perfil atualizado com sucesso!')
       await refreshProfile(); // Refresh the profile in the context
 
       if (data.diabetes_tip) {
@@ -107,7 +107,7 @@ export default function ProfileSettings() {
         }, 7000)
       }
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Unknown error'
+      const msg = e instanceof Error ? e.message : 'Erro desconhecido'
       setError(msg)
     } finally {
       setSaving(false)
@@ -124,18 +124,18 @@ export default function ProfileSettings() {
 
   return (
     <div className="rounded-lg border bg-white p-6 shadow-sm">
-      <h1 className="mb-4 text-2xl font-semibold">Profile Settings</h1>
+      <h1 className="mb-4 text-2xl font-semibold">Configurações de Perfil</h1>
       <p className="mb-6 text-slate-600">
-        Complete your profile to receive personalized diabetes recommendations. All information is kept private and secure.
+        Complete o perfil para receber recomendações personalizadas. Toda a informação é mantida privada e segura.
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-4">
-          <h2 className="text-lg font-semibold text-slate-800 border-b pb-2">Personal Information</h2>
+          <h2 className="text-lg font-semibold text-slate-800 border-b pb-2">Informação pessoal</h2>
 
           <div>
             <label htmlFor="birthDate" className="block mb-2 text-sm font-medium text-slate-700">
-              Date of Birth
+              Data de nascimento
             </label>
             <input
               type="date"
@@ -149,7 +149,7 @@ export default function ProfileSettings() {
 
           <div>
             <label htmlFor="gender" className="block mb-2 text-sm font-medium text-slate-700">
-              Gender
+              Género
             </label>
             <select
               id="gender"
@@ -157,25 +157,25 @@ export default function ProfileSettings() {
               onChange={(e) => setGender(e.target.value)}
               className="w-full rounded-md border px-3 py-2"
             >
-              <option value="">Select gender...</option>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-              <option value="other">Other</option>
-              <option value="prefer_not_to_say">Prefer not to say</option>
+              <option value="">Selecionar...</option>
+              <option value="male">Masculino</option>
+              <option value="female">Feminino</option>
+              <option value="other">Outro</option>
+              <option value="prefer_not_to_say">Prefiro não dizer</option>
             </select>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label htmlFor="weightKg" className="block mb-2 text-sm font-medium text-slate-700">
-                Weight (kg)
+                Peso (kg)
               </label>
               <input
                 type="number"
                 id="weightKg"
                 value={weightKg}
                 onChange={(e) => setWeightKg(e.target.value)}
-                placeholder="Enter weight in kilograms"
+                placeholder="Peso em quilogramas"
                 min="0"
                 max="500"
                 step="0.1"
@@ -185,14 +185,14 @@ export default function ProfileSettings() {
 
             <div>
               <label htmlFor="heightCm" className="block mb-2 text-sm font-medium text-slate-700">
-                Height (cm)
+                Altura (cm)
               </label>
               <input
                 type="number"
                 id="heightCm"
                 value={heightCm}
                 onChange={(e) => setHeightCm(e.target.value)}
-                placeholder="Enter height in centimeters"
+                placeholder="Altura em centímetros"
                 min="0"
                 max="230"
                 step="0.1"
@@ -203,7 +203,7 @@ export default function ProfileSettings() {
 
           <div>
             <label htmlFor="dateOfDiagnosis" className="block mb-2 text-sm font-medium text-slate-700">
-              Date of Diagnosis
+              Data de diagnóstico
             </label>
             <input
               type="date"
@@ -215,17 +215,17 @@ export default function ProfileSettings() {
               className="w-full rounded-md border px-3 py-2"
             />
             <p className="mt-1 text-xs text-slate-500">
-              When were you first diagnosed with diabetes?
+              Quando foi diagnosticado com diabetes?
             </p>
           </div>
         </div>
 
         <div className="space-y-4">
-          <h2 className="text-lg font-semibold text-slate-800 border-b pb-2">Diabetes Information</h2>
+          <h2 className="text-lg font-semibold text-slate-800 border-b pb-2">Informação da diabetes</h2>
 
           <div>
             <label htmlFor="diabetesType" className="block mb-2 text-sm font-medium text-slate-700">
-              Diabetes Type
+              Tipo de diabetes
             </label>
             <select
               id="diabetesType"
@@ -233,23 +233,23 @@ export default function ProfileSettings() {
               onChange={(e) => setDiabetesType(e.target.value)}
               className="w-full rounded-md border px-3 py-2"
             >
-              <option value="">Select diabetes type...</option>
-              <option value="type1">Type 1 Diabetes</option>
-              <option value="type2">Type 2 Diabetes</option>
-              <option value="gestational">Gestational Diabetes</option>
-              <option value="other">Other</option>
+              <option value="">Selecionar...</option>
+              <option value="type1">Diabetes Tipo 1</option>
+              <option value="type2">Diabetes Tipo 2</option>
+              <option value="gestational">Diabetes gestacional</option>
+              <option value="other">Outro</option>
             </select>
           </div>
 
         <div>
           <label htmlFor="insulinRoutine" className="block mb-2 text-sm font-medium text-slate-700">
-            Insulin Routine
+            Rotina de insulina
           </label>
           <textarea
             id="insulinRoutine"
             value={insulinRoutine}
             onChange={(e) => setInsulinRoutine(e.target.value)}
-            placeholder="Describe your insulin routine and schedule (e.g., 'Take 10 units of long-acting insulin every morning at 8 AM, and 5 units of rapid-acting insulin before each meal')"
+            placeholder="Descreva a rotina e horários (ex.: 10 unidades de insulina de ação prolongada de manhã, 5 unidades de ação rápida antes de cada refeição)"
             rows={6}
             className="w-full rounded-md border px-3 py-2"
           />
@@ -258,7 +258,7 @@ export default function ProfileSettings() {
 
         <div>
           <label htmlFor="activityLevel" className="block mb-2 text-sm font-medium text-slate-700">
-            Activity Level
+            Nível de atividade
           </label>
           <select
             id="activityLevel"
@@ -266,24 +266,24 @@ export default function ProfileSettings() {
             onChange={(e) => setActivityLevel(e.target.value)}
             className="w-full rounded-md border px-3 py-2"
           >
-            <option value="">Select activity level...</option>
-            <option value="sedentary">Sedentary (little or no exercise)</option>
-            <option value="light">Light (exercise 1-3 days/week)</option>
-            <option value="moderate">Moderate (exercise 3-5 days/week)</option>
-            <option value="active">Active (exercise 6-7 days/week)</option>
-            <option value="very_active">Very Active (hard exercise daily)</option>
+            <option value="">Selecionar...</option>
+            <option value="sedentary">Sedentário (pouco ou nenhum exercício)</option>
+            <option value="light">Leve (1-3 dias/semana)</option>
+            <option value="moderate">Moderado (3-5 dias/semana)</option>
+            <option value="active">Ativo (6-7 dias/semana)</option>
+            <option value="very_active">Muito ativo (treino intenso diário)</option>
           </select>
         </div>
 
         <div>
           <label htmlFor="otherMedications" className="block mb-2 text-sm font-medium text-slate-700">
-            Other Medications
+            Outros medicamentos
           </label>
           <textarea
             id="otherMedications"
             value={otherMedications}
             onChange={(e) => setOtherMedications(e.target.value)}
-            placeholder="List any other medications you're taking (besides insulin), e.g., 'Metformin 500mg twice daily, Lisinopril 10mg once daily'"
+            placeholder="Liste outros medicamentos (ex.: Metformina 500 mg 2x/dia)"
             rows={4}
             className="w-full rounded-md border px-3 py-2"
           />
@@ -291,13 +291,13 @@ export default function ProfileSettings() {
 
         <div>
           <label htmlFor="otherHealthConditions" className="block mb-2 text-sm font-medium text-slate-700">
-            Other Health Conditions
+            Outras condições de saúde
           </label>
           <textarea
             id="otherHealthConditions"
             value={otherHealthConditions}
             onChange={(e) => setOtherHealthConditions(e.target.value)}
-            placeholder="List any other health conditions or comorbidities, e.g., 'Hypertension, High cholesterol, Sleep apnea'"
+            placeholder="Liste outras condições ou comorbilidades (ex.: Hipertensão, Apneia do sono)"
             rows={4}
             className="w-full rounded-md border px-3 py-2"
           />
@@ -305,19 +305,19 @@ export default function ProfileSettings() {
 
         <div>
           <label className="block mb-2 text-sm font-medium text-slate-700">
-            Health Goals
+            Objetivos de saúde
           </label>
           <p className="mb-3 text-xs text-slate-500">
-            Select one or more health goals by clicking on them. Click again to deselect.
+            Selecione um ou mais objetivos ao clicar. Clique novamente para remover.
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
             {[
-              { value: 'blood_sugar_control', label: 'Blood Sugar Control' },
-              { value: 'weight_management', label: 'Weight Management' },
-              { value: 'medication_adherence', label: 'Medication Adherence' },
-              { value: 'lifestyle_improvement', label: 'Lifestyle Improvement' },
-              { value: 'other', label: 'Other' },
+              { value: 'blood_sugar_control', label: 'Controlo da glicemia' },
+              { value: 'weight_management', label: 'Gestão de peso' },
+              { value: 'medication_adherence', label: 'Adesão à medicação' },
+              { value: 'lifestyle_improvement', label: 'Melhorar estilo de vida' },
+              { value: 'other', label: 'Outro' },
             ].map((option) => {
               const isSelected = healthGoals.some(goal => goal.category === option.value)
               return (
@@ -360,7 +360,7 @@ export default function ProfileSettings() {
           {healthGoals.some(goal => goal.category === 'other') && (
             <div className="mb-4">
               <label htmlFor="healthGoalOtherText" className="block mb-2 text-sm font-medium text-slate-700">
-                Describe Your "Other" Health Goal
+                Descreva o objetivo "Outro"
               </label>
               <textarea
                 id="healthGoalOtherText"
@@ -378,12 +378,12 @@ export default function ProfileSettings() {
                     setHealthGoals([...healthGoals, { category: 'other', other_text: e.target.value }])
                   }
                 }}
-                placeholder="Describe your personal health goal (e.g., 'Maintain blood sugar levels between 80-130 mg/dL, exercise 30 minutes daily, lose 10 pounds in 3 months')"
+                placeholder="Descreva o objetivo (ex.: manter glicemia 80-130 mg/dL, caminhar 30 min/dia)"
                 rows={4}
                 className="w-full rounded-md border px-3 py-2"
               />
               <p className="mt-1 text-xs text-slate-500">
-                Please describe your specific health goal in detail.
+                Descreva o objetivo com algum detalhe.
               </p>
             </div>
           )}
@@ -391,18 +391,18 @@ export default function ProfileSettings() {
         </div>
 
         <div className="space-y-4">
-          <h2 className="text-lg font-semibold text-slate-800 border-b pb-2">Alert Settings</h2>
+          <h2 className="text-lg font-semibold text-slate-800 border-b pb-2">Alertas</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label htmlFor="criticalLowThreshold" className="block mb-2 text-sm font-medium text-slate-700">
-                Critical Low Threshold (mg/dL)
+                Limite crítico baixo (mg/dL)
               </label>
               <input
                 type="number"
                 id="criticalLowThreshold"
                 value={criticalLowThreshold}
                 onChange={(e) => setCriticalLowThreshold(e.target.value)}
-                placeholder="e.g., 70"
+                placeholder="ex.: 70"
                 min="50"
                 max="100"
                 className="w-full rounded-md border px-3 py-2"
@@ -410,14 +410,14 @@ export default function ProfileSettings() {
             </div>
             <div>
               <label htmlFor="criticalHighThreshold" className="block mb-2 text-sm font-medium text-slate-700">
-                Critical High Threshold (mg/dL)
+                Limite crítico alto (mg/dL)
               </label>
               <input
                 type="number"
                 id="criticalHighThreshold"
                 value={criticalHighThreshold}
                 onChange={(e) => setCriticalHighThreshold(e.target.value)}
-                placeholder="e.g., 240"
+                placeholder="ex.: 240"
                 min="150"
                 max="400"
                 className="w-full rounded-md border px-3 py-2"
@@ -439,7 +439,7 @@ export default function ProfileSettings() {
           disabled={saving}
           className="w-full rounded-md bg-slate-900 px-4 py-2 text-white hover:bg-slate-800 disabled:opacity-50"
         >
-          {saving ? 'Saving...' : 'Save Profile'}
+          {saving ? 'A guardar...' : 'Guardar perfil'}
         </button>
       </form>
 
@@ -454,7 +454,7 @@ export default function ProfileSettings() {
               </svg>
             </div>
             <div className="ml-3 w-0 flex-1 pt-0.5">
-              <p className="text-sm font-medium text-green-800">Personalized Diabetes Tip!</p>
+              <p className="text-sm font-medium text-green-800">Dica personalizada!</p>
               <p className="mt-1 text-sm text-green-700">{diabetesTip}</p>
             </div>
             <div className="ml-4 flex flex-shrink-0">

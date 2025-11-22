@@ -77,11 +77,11 @@ describe('ProfileSettings', () => {
 
     expect(await screen.findByDisplayValue('80')).toBeInTheDocument();
 
-    const weightInput = screen.getByLabelText(/weight \(kg\)/i);
+    const weightInput = screen.getByLabelText(/peso \(kg\)/i);
     await userEvent.clear(weightInput);
     await userEvent.type(weightInput, '81.5');
 
-    await userEvent.click(screen.getByRole('button', { name: /save profile/i }));
+    await userEvent.click(screen.getByRole('button', { name: /guardar perfil/i }));
 
     await waitFor(() =>
       expect(profileServiceMocks.updateProfileMock).toHaveBeenCalledWith(
@@ -93,7 +93,7 @@ describe('ProfileSettings', () => {
       ),
     );
 
-    expect(await screen.findByText(/profile updated successfully/i)).toBeInTheDocument();
+    expect(await screen.findByText(/perfil atualizado com sucesso/i)).toBeInTheDocument();
     expect(screen.getByText(/keep hydrated/i)).toBeInTheDocument();
   });
 
@@ -102,8 +102,8 @@ describe('ProfileSettings', () => {
 
     render(<ProfileSettings />);
 
-    await userEvent.click(await screen.findByRole('button', { name: /save profile/i }));
+    await userEvent.click(await screen.findByRole('button', { name: /guardar perfil/i }));
 
-    expect(await screen.findByText(/authentication required/i)).toBeInTheDocument();
+    expect(await screen.findByText(/authentication required|autentic/i)).toBeInTheDocument();
   });
 });

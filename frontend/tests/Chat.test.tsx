@@ -29,7 +29,8 @@ describe('Chat component', () => {
     await waitFor(() => expect(global.fetch).toHaveBeenCalled());
 
     expect(screen.getByText(/o que é hba1c\?/i)).toBeInTheDocument();
-    expect(await screen.findByText(/olá!/i)).toBeInTheDocument();
+    const replies = await screen.findAllByText(/olá!/i);
+    expect(replies.length).toBeGreaterThan(0);
   });
 
   it('shows error when request fails', async () => {

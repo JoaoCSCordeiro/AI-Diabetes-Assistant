@@ -22,7 +22,7 @@ class Migration(migrations.Migration):
                 ('code', models.CharField(max_length=64, unique=True)),
                 ('name', models.CharField(max_length=128)),
                 ('description', models.TextField()),
-                ('requirement_type', models.CharField(choices=[('blood_sugar_streak_7', 'Log blood sugar 7 consecutive days'), ('module_completion', 'Complete an educational module'), ('reminder_streak_5', 'Respond to 5 reminders in a row')], max_length=64)),
+                ('requirement_type', models.CharField(choices=[('serie_glicemia_7_dias', 'Registar glicemia 7 dias seguidos'), ('modulo_concluido', 'Concluir um módulo educativo'), ('reminder_streak_5', 'Responder a 5 lembretes seguidos')], max_length=64)),
                 ('threshold', models.IntegerField(default=1)),
                 ('metadata', models.JSONField(blank=True, null=True)),
             ],

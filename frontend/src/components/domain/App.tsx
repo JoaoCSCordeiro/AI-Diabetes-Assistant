@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import Definitions from './Definitions';
 import Chat from './Chat';
 import Auth from './Auth';
@@ -9,25 +9,7 @@ import ProfileSettings from './ProfileSettings';
 import ProtectedRoute from './ProtectedRoute';
 import { useAuth } from '../../context/AuthContext';
 import Achievements from './Achievements';
-
-function Home() {
-  return (
-    <div className="rounded-md border bg-white p-6 shadow-sm">
-      <h1 className="mb-2 text-2xl font-semibold">Bem-vindo 👋</h1>
-      <p className="text-slate-700">
-        Esta é a aplicação <strong>Health Literacy Assistant</strong>. Use o
-        menu acima para navegar para
-        <code className="mx-1 rounded bg-slate-100 px-1 py-0.5 text-xs">
-          Definitions
-        </code>,{" "}
-        <code className="mx-1 rounded bg-slate-100 px-1 py-0.5 text-xs">
-          Blood Sugar
-        </code>{" "}
-        ou para o módulo de Chat.
-      </p>
-    </div>
-  );
-}
+import Intro from './Intro';
 
 function AuthNav() {
   const { user, logout } = useAuth();
@@ -36,7 +18,7 @@ function AuthNav() {
 
   const handleLogout = () => {
     logout();
-    navigate('/');
+    navigate('/login', { replace: true });
   };
 
   if (user) {
@@ -45,7 +27,7 @@ function AuthNav() {
         onClick={handleLogout}
         className="inline-flex h-9 items-center justify-center rounded-md bg-slate-600 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
       >
-        Logout ({user.username})
+        Terminar sessão
       </button>
     );
   }
@@ -59,20 +41,21 @@ function AuthNav() {
       to="/login"
       className="inline-flex h-9 items-center justify-center rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
     >
-      Login
+      Iniciar sessão
     </Link>
   );
 }
 
 export default function App() {
   const { user } = useAuth();
+
   return (
     <Router>
       <header className="sticky top-0 z-40 w-full border-b bg-white">
         <div className="container mx-auto flex h-14 items-center justify-between px-4">
-          <span className="text-lg font-semibold">
-            Health Literacy Assistant
-          </span>
+          <Link to="/login" className="text-lg font-semibold text-slate-900 hover:text-slate-700">
+            Assistente de Literacia em Saúde
+          </Link>
           <nav className="flex items-center gap-4">
             {user && (
               <>
@@ -80,13 +63,13 @@ export default function App() {
                   to="/definitions"
                   className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
                 >
-                  Definitions
+                  Definições
                 </Link>
                 <Link
                   to="/blood-sugar"
                   className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
                 >
-                  Blood Sugar
+                  Glicemia
                 </Link>
                 <Link
                   to="/chat"
@@ -94,23 +77,17 @@ export default function App() {
                 >
                   Chat
                 </Link>
-                 <Link
-                  to="/achievements"
-                  className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
-                >
-                  Achievements
-                </Link>
                 <Link
                   to="/profile"
                   className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
                 >
-                  Profile
+                  Perfil
                 </Link>
                 <Link
                   to="/achievements"
                   className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
                 >
-                  Achievements
+                  Troféus
                 </Link>
               </>
             )}
@@ -120,7 +97,15 @@ export default function App() {
       </header>
       <main className="container mx-auto px-4 py-6 max-w-2xl">
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<Navigate to="/home" replace />} />
+          <Route
+            path="/home"
+            element={
+              <ProtectedRoute>
+                {user ? <Intro user={user} /> : null}
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/definitions"
             element={
@@ -161,7 +146,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route path="/login" element={<Auth />} />
+          <Route path="/login" element={user ? <Navigate to="/home" replace /> : <Auth />} />
           <Route path="/reset-password/:uidb64/:token" element={<PasswordResetConfirm />} />
         </Routes>
       </main>

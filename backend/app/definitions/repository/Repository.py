@@ -6,21 +6,21 @@ from ..model.Model import Definition
 
 
 SEED_DEFINITIONS = [
-    ("Diabetes Mellitus", "A group of metabolic disorders characterized by high blood sugar levels over a prolonged period."),
-    ("Insulin", "A hormone produced by the pancreas that regulates the amount of glucose in the blood."),
-    ("Glycemic Index", "A relative ranking of carbohydrates in foods according to how they affect blood glucose levels."),
-    ("Hyperglycemia", "A condition in which an excessive amount of glucose circulates in the blood plasma."),
-    ("Hypoglycemia", "A condition in which your blood sugar (glucose) level is lower than normal."),
-    ("Type 1 Diabetes", "A chronic condition in which the pancreas produces little or no insulin."),
-    ("Type 2 Diabetes", "A chronic condition that affects the way your body processes blood sugar (glucose)."),
-    ("Gestational Diabetes", "A type of diabetes that can develop during pregnancy in women who don't already have diabetes."),
-    ("Diabetic Ketoacidosis (DKA)", "A serious complication of diabetes that occurs when your body produces high levels of blood acids called ketones."),
-    ("Neuropathy", "Damage to nerves outside of the brain and spinal cord (peripheral neuropathy) often caused by high blood sugar levels."),
-    ("Retinopathy", "A diabetes complication that affects eyes, caused by damage to the blood vessels of the light-sensitive tissue at the back of the eye (retina)."),
-    ("Nephropathy", "A progressive kidney disease caused by damage to the capillaries in your kidneys' glomeruli."),
-    ("A1C Test", "A blood test that provides information about a person's average levels of blood glucose over the past 3 months."),
-    ("Continuous Glucose Monitor (CGM)", "A device that tracks your glucose levels throughout the day and night."),
-    ("Insulin Pump", "A small device that delivers insulin continuously throughout the day through a catheter inserted under the skin."),
+    ("Diabetes Mellitus", "Grupo de distúrbios metabólicos caracterizados por níveis elevados de glicemia por período prolongado."),
+    ("Insulina", "Hormona produzida pelo pâncreas que regula a quantidade de glicose no sangue."),
+    ("Índice glicémico", "Classificação relativa de hidratos de carbono conforme o impacto na glicemia."),
+    ("Hiperglicemia", "Condição em que uma quantidade excessiva de glicose circula no sangue."),
+    ("Hipoglicemia", "Condição em que o nível de glicemia está abaixo do normal."),
+    ("Diabetes Tipo 1", "Condição crónica em que o pâncreas produz pouca ou nenhuma insulina."),
+    ("Diabetes Tipo 2", "Condição crónica que afeta a forma como o corpo processa a glicose."),
+    ("Diabetes gestacional", "Tipo de diabetes que pode surgir durante a gravidez em mulheres sem diabetes prévia."),
+    ("Cetoacidose diabética (CAD)", "Complicação grave em que o corpo produz níveis elevados de cetonas."),
+    ("Neuropatia", "Lesão dos nervos periféricos frequentemente causada por glicemia elevada."),
+    ("Retinopatia", "Complicação da diabetes que afeta os olhos, danificando vasos da retina."),
+    ("Nefropatia", "Doença renal progressiva causada por lesão dos glomérulos."),
+    ("Teste A1C", "Exame que informa a média da glicemia nos últimos ~3 meses."),
+    ("Monitor Contínuo de Glicose (CGM)", "Dispositivo que rastreia os níveis de glicose ao longo do dia e da noite."),
+    ("Bomba de insulina", "Dispositivo pequeno que fornece insulina continuamente através de um cateter sob a pele."),
 ]
 
 
