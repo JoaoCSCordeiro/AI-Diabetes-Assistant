@@ -23,11 +23,11 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
-    "app.definitions",
-    "app.users",
-    "app.bloodsugar",
-    "app.gamification.configuration.configuration.GamificationConfig",
-    "app.profiles",
+    "definitions",
+    "users",
+    "bloodsugar",
+    "gamification.configuration.configuration.GamificationConfig",
+    "profiles",
 ]
 
 MIDDLEWARE = [
