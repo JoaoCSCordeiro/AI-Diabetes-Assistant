@@ -1,75 +1,22 @@
-import random
 from datetime import date, timedelta
-from types import SimpleNamespace
 
-import pytest
-
-from app.profiles.service.Service import ProfileService
 from app.profiles.service.RepositoryInterface import ProfileRepository
+from app.profiles.service.Service import ProfileService
 
 
-class DummyGoals:
-    def __init__(self, goals):
-        self._goals = goals
-
-    def all(self):
-        return self._goals
-
-
-class DummyProfile:
-    def __init__(
-        self,
-        diabetes_type=None,
-        activity_level=None,
-        health_goals=None,
-        age=None,
-        weight_kg=None,
-        height_cm=None,
-        date_of_diagnosis=None,
-        insulin_routine=None,
-        other_medications=None,
-        other_health_conditions=None,
-    ):
-        self.diabetes_type = diabetes_type
-        self.activity_level = activity_level
-        self.health_goals = DummyGoals(health_goals or [])
-        self.age = age
-        self.weight_kg = weight_kg
-        self.height_cm = height_cm
-        self.date_of_diagnosis = date_of_diagnosis
-        self.insulin_routine = insulin_routine
-        self.other_medications = other_medications
-        self.other_health_conditions = other_health_conditions
-
-
-class DummyProfileRepository(ProfileRepository):
-    def __init__(self, profile):
-        self.profile = profile
-        self.get_or_create_called = False
-        self.called_with = None
-
-    def get_by_user_id(self, user_id: int):
-        return None
-
-    def create(self, user_id: int, **kwargs):
-        raise NotImplementedError
-
-    def update(self, user_id: int, **kwargs):
-        raise NotImplementedError
-
-    def get_or_create(self, user_id: int, **kwargs):
-        self.get_or_create_called = True
-        self.called_with = (user_id, kwargs)
-        return self.profile
-
-
-def test_generate_diabetes_tip_uses_profile_context(monkeypatch):
+def test_generate_diabetes_tip_uses_profile_context(mocker):
     today = date.today()
     diagnosis_date = today - timedelta(days=365 * 6)
-    profile = DummyProfile(
+
+    health_goals = mocker.Mock()
+    health_goals.all.return_value = [
+        mocker.Mock(category="blood_sugar_control", other_text=None),
+    ]
+
+    profile = mocker.Mock(
         diabetes_type="type2",
         activity_level="sedentary",
-        health_goals=[SimpleNamespace(category="blood_sugar_control", other_text=None)],
+        health_goals=health_goals,
         age=65,
         weight_kg=80,
         height_cm=170,
@@ -78,9 +25,10 @@ def test_generate_diabetes_tip_uses_profile_context(monkeypatch):
         other_medications="metformin",
         other_health_conditions="hypertension",
     )
-    service = ProfileService(repository=None)
+    repository = mocker.create_autospec(ProfileRepository, instance=True)
+    service = ProfileService(repository=repository)
 
-    monkeypatch.setattr(random, "choice", lambda seq: seq[-1])
+    mocker.patch("app.profiles.service.Service.random.choice", side_effect=lambda seq: seq[-1])
 
     tip = service._generate_diabetes_tip(profile)
 
@@ -91,17 +39,16 @@ def test_generate_diabetes_tip_uses_profile_context(monkeypatch):
     assert "Regular screenings" in tip
 
 
-def test_update_profile_returns_tip(monkeypatch):
-    profile = DummyProfile()
-    repo = DummyProfileRepository(profile)
-    service = ProfileService(repo)
+def test_update_profile_returns_tip(mocker):
+    profile = mocker.Mock()
+    repository = mocker.create_autospec(ProfileRepository, instance=True)
+    repository.get_or_create.return_value = profile
+    service = ProfileService(repository)
 
-    monkeypatch.setattr(random, "choice", lambda seq: "fixed tip")
+    mocker.patch.object(service, "_generate_diabetes_tip", return_value="fixed tip")
 
     result_profile, tip = service.update_profile(user_id=7, activity_level="active")
 
     assert result_profile is profile
     assert tip == "fixed tip"
-    assert repo.get_or_create_called is True
-    assert repo.called_with[0] == 7
-    assert repo.called_with[1]["activity_level"] == "active"
+    repository.get_or_create.assert_called_once_with(7, activity_level="active")
