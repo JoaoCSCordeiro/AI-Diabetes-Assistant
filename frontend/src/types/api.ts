@@ -56,8 +56,11 @@ export interface Profile {
   activity_level: string | null;
   other_medications: string | null;
   other_health_conditions: string | null;
+  critical_high_threshold: number;
+  critical_low_threshold: number;
   diabetes_tip?: string | null;
 }
+
 export interface Trophy {
   code: string;
   name: string;
@@ -98,7 +101,7 @@ export interface BloodSugarLogResponse {
   awarded: TrophyAward[];
 }
 
-const API_BASE_URL = '/api'; // Adjust if your API is hosted elsewhere
+const API_BASE_URL = '/api';
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem('accessToken');

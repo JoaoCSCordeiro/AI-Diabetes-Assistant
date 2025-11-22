@@ -36,7 +36,7 @@ function AuthNav() {
 
   const handleLogout = () => {
     logout();
-    navigate('/'); 
+    navigate('/');
   };
 
   if (user) {
@@ -93,6 +93,12 @@ export default function App() {
                   className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
                 >
                   Chat
+                </Link>
+                 <Link
+                  to="/achievements"
+                  className="inline-flex h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-100"
+                >
+                  Achievements
                 </Link>
                 <Link
                   to="/profile"

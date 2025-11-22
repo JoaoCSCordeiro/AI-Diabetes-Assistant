@@ -1,10 +1,12 @@
 import React, { createContext, useState, useEffect, useContext, useCallback } from 'react';
 import { authService } from '../services/authService';
-import { AuthContextValue, AuthProviderProps, User } from '../types/auth';
+import { ProfileService } from '../services/ProfileService';
+import type { AuthContextValue, AuthProviderProps, User } from '../types/auth';
+import type { Profile } from '../types/api';
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function useAuth() {
+export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
   if (!context) {
     throw new Error('useAuth must be used within an AuthProvider');
@@ -14,6 +16,7 @@ export function useAuth() {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(() =>
     localStorage.getItem('accessToken'),
   );
@@ -28,6 +31,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
     localStorage.removeItem('refreshToken');
   }, []);
 
+  const saveTokens = useCallback(({ access, refresh }: { access?: string; refresh?: string }) => {
+    if (access) {
+      localStorage.setItem('accessToken', access);
+      setAccessToken(access);
+    }
+    if (refresh) {
+      localStorage.setItem('refreshToken', refresh);
+      setRefreshToken(refresh);
+    }
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       if (refreshToken) {
@@ -40,18 +54,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setAccessToken(null);
     setRefreshToken(null);
     setUser(null);
+    setProfile(null);
   }, [refreshToken, clearStorage]);
-
-  const saveTokens = useCallback(({ access, refresh }: { access?: string; refresh?: string }) => {
-    if (access) {
-      localStorage.setItem('accessToken', access);
-      setAccessToken(access);
-    }
-    if (refresh) {
-      localStorage.setItem('refreshToken', refresh);
-      setRefreshToken(refresh);
-    }
-  }, []);
 
   const refreshAccess = useCallback(async () => {
     if (!refreshToken) return null;
@@ -61,57 +65,65 @@ export function AuthProvider({ children }: AuthProviderProps) {
         saveTokens({ access: data.access });
         return data.access;
       }
-      return null;
     } catch {
-      return null;
+      // Ignore refresh failures; caller will handle logout
     }
-  }, [refreshToken, saveTokens]);
+    await logout();
+    return null;
+  }, [refreshToken, saveTokens, logout]);
+
+  const loadUserAndProfile = useCallback(
+    async (tokenToUse: string) => {
+      const profileService = new ProfileService(tokenToUse);
+      const [me, prof] = await Promise.all([
+        authService.getUser(tokenToUse),
+        profileService.getProfile(),
+      ]);
+      setUser(me);
+      setProfile(prof);
+    },
+    [],
+  );
 
   useEffect(() => {
     let mounted = true;
     async function init() {
       setLoading(true);
       setError(null);
-      if (!accessToken && refreshToken) {
-        // Try to refresh access token silently
-        const newAccess = await refreshAccess();
-        if (!newAccess) {
-          // refresh failed => logout
-          if (mounted) await logout();
-          setLoading(false);
-          return;
-        }
+      let tokenToUse = accessToken || localStorage.getItem('accessToken');
+
+      if (!tokenToUse && refreshToken) {
+        tokenToUse = await refreshAccess();
       }
 
-      if (accessToken || localStorage.getItem('accessToken')) {
-        const tokenToUse = accessToken || localStorage.getItem('accessToken');
-        if (tokenToUse) {
-          try {
-            try {
-              const me = await authService.getUser(tokenToUse);
-              if (mounted) setUser(me);
-            } catch {
-              // If failed, try refreshing
-              const newAccess = await refreshAccess();
-              if (newAccess) {
-                const me = await authService.getUser(newAccess);
-                if (mounted) setUser(me);
-              } else {
-                if (mounted) await logout();
-              }
-            }
-          } catch (e) {
-            if (mounted && e instanceof Error) setError(e.message);
-          }
-        }
+      if (!tokenToUse) {
+        if (mounted) await logout();
+        if (mounted) setLoading(false);
+        return;
       }
-      if (mounted) setLoading(false);
+
+      try {
+        await loadUserAndProfile(tokenToUse);
+      } catch {
+        const newAccess = await refreshAccess();
+        if (newAccess) {
+          try {
+            await loadUserAndProfile(newAccess);
+          } catch (err) {
+            if (mounted && err instanceof Error) setError(err.message);
+          }
+        } else if (mounted) {
+          await logout();
+        }
+      } finally {
+        if (mounted) setLoading(false);
+      }
     }
     init();
     return () => {
       mounted = false;
     };
-  }, [accessToken, refreshToken, refreshAccess, logout]);
+  }, [accessToken, refreshToken, refreshAccess, logout, loadUserAndProfile]);
 
   const login = useCallback(
     async (username: string, password: string) => {
@@ -120,9 +132,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       try {
         const data = await authService.login(username, password);
         saveTokens({ access: data.access, refresh: data.refresh });
-
-        const me = await authService.getUser(data.access);
-        setUser(me);
+        await loadUserAndProfile(data.access);
       } catch (e) {
         if (e instanceof Error) setError(e.message);
         throw e;
@@ -130,15 +140,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setLoading(false);
       }
     },
-    [saveTokens],
+    [saveTokens, loadUserAndProfile],
   );
 
   const register = useCallback(
-    async (username: string, password: string, email: string, password_confirm: string) => {
+    async (username: string, password: string, email: string, password_confirm?: string) => {
       setLoading(true);
       setError(null);
       try {
-        return await authService.register(username, password, email, password_confirm);
+        return await authService.register(username, password, email, password_confirm || '');
       } catch (e) {
         if (e instanceof Error) setError(e.message);
         throw e;
@@ -151,18 +161,27 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const fetchWithAuth = useCallback(
     async (input: RequestInfo | URL, init: RequestInit = {}) => {
-      const tokenToUse = localStorage.getItem('accessToken') || accessToken;
-      const headers = Object.assign({}, init.headers || {}, {
-        Authorization: `Bearer ${tokenToUse}`,
-      });
-      let res = await fetch(input, Object.assign({}, init, { headers }));
+      let tokenToUse = localStorage.getItem('accessToken') || accessToken;
+      const withAuth = (tokenValue: string) =>
+        fetch(
+          input,
+          Object.assign({}, init, {
+            headers: Object.assign({}, init.headers || {}, {
+              Authorization: `Bearer ${tokenValue}`,
+            }),
+          }),
+        );
+
+      if (!tokenToUse) {
+        tokenToUse = await refreshAccess();
+        if (!tokenToUse) throw new Error('No authentication token available');
+      }
+
+      let res = await withAuth(tokenToUse);
       if (res.status === 401 || res.status === 403) {
         const newAccess = await refreshAccess();
         if (newAccess) {
-          const headers2 = Object.assign({}, init.headers || {}, {
-            Authorization: `Bearer ${newAccess}`,
-          });
-          res = await fetch(input, Object.assign({}, init, { headers: headers2 }));
+          res = await withAuth(newAccess);
         }
       }
       return res;
@@ -170,8 +189,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [accessToken, refreshAccess],
   );
 
+  const refreshProfile = useCallback(async () => {
+    const tokenToUse = accessToken || (await refreshAccess());
+    if (!tokenToUse) throw new Error('No authentication token available');
+    const service = new ProfileService(tokenToUse);
+    const data = await service.getProfile();
+    setProfile(data);
+    return data;
+  }, [accessToken, refreshAccess]);
+
   const value: AuthContextValue = {
     user,
+    profile,
     accessToken,
     token: accessToken,
     refreshToken,
@@ -182,6 +211,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     register,
     fetchWithAuth,
     refreshAccess,
+    refreshProfile,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

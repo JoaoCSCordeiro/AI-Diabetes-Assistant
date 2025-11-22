@@ -1,0 +1,56 @@
+@startuml
+actor User
+
+participant "BloodSugar.tsx (React)" as Frontend
+participant "api.ts (API Service)" as APIService
+participant "Django View" as DjangoView
+participant "Django ORM (Model)" as DjangoORM
+database "PostgreSQL DB" as DB
+
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+skinparam maxmessagesize 120
+
+title Sequence Diagram: User Creates a New Blood Sugar Log
+
+User -> Frontend: 1. Preenche o formulário e clica em "Add Log"
+
+activate Frontend
+Frontend -> Frontend: 2. Chama handleSubmit(event)
+
+Frontend -> APIService: 3. addBloodSugarLog(logData)
+activate APIService
+
+APIService -> DjangoView: 4. POST /api/blood-sugar-logs/
+note right: (com token de autenticação no cabeçalho)
+activate DjangoView
+
+DjangoView -> DjangoView: 5. _get_authenticated_user(request)
+note right: Valida o token JWT e obtém o utilizador
+
+DjangoView -> DjangoORM: 6. BloodSugarLog.objects.create(user, data)
+activate DjangoORM
+
+DjangoORM -> DB: 7. INSERT INTO bloodsugar_bloodsugarlog ...
+activate DB
+DB --> DjangoORM: 8. Retorna o novo registo com ID
+deactivate DB
+
+DjangoORM --> DjangoView: 9. Retorna o objeto BloodSugarLog
+deactivate DjangoORM
+
+DjangoView --> APIService: 11. Resposta HTTP 201 Created (com JSON do novo registo)
+deactivate DjangoView
+
+APIService --> Frontend: 12. Retorna o objeto do novo registo
+deactivate APIService
+
+Frontend -> Frontend: 13. Chama checkForAlerts(logValue)
+note right: Se o valor for crítico, define o estado 'alert'
+
+Frontend -> Frontend: 14. Chama fetchData() para atualizar a lista
+Frontend -> User: 15. Mostra a notificação "toast" e atualiza a UI
+
+deactivate Frontend
+
+@enduml
