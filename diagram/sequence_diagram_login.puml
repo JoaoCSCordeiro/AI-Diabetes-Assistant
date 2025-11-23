@@ -1,0 +1,121 @@
+@startuml
+!theme plain
+autonumber
+
+box "Frontend" #f9f9f9
+    participant "Auth.tsx" as View
+    participant "AuthContext.tsx" as Context
+    participant "authService.ts" as AuthService
+    participant "ProfileService.ts" as ProfileServiceFE
+end box
+
+box "Backend" #e9e9e9
+    participant "TokenObtainPairView" as LoginView
+    participant "UserDetailView" as UserView
+    participant "GetProfileView" as ProfileView
+    participant "ProfileService" as ProfileServiceBE
+    participant "DjangoProfileRepository" as ProfileRepo
+    participant "Django Auth System" as AuthSystem
+end box
+
+database "Database" as DB
+
+== User Login ==
+
+[-> View: User enters credentials & clicks Login
+activate View
+
+View -> Context: login(username, password)
+activate Context
+
+Context -> AuthService: login(username, password)
+activate AuthService
+
+AuthService -> LoginView: POST /api/token
+activate LoginView
+
+LoginView -> AuthSystem: authenticate(username, password)
+activate AuthSystem
+
+AuthSystem -> DB: Validate credentials
+activate DB
+DB --> AuthSystem: User valid
+deactivate DB
+
+AuthSystem --> LoginView: User authenticated
+deactivate AuthSystem
+
+LoginView -> LoginView: Generate Access & Refresh Tokens
+
+LoginView --> AuthService: 200 OK (Tokens)
+deactivate LoginView
+
+AuthService --> Context: Tokens
+deactivate AuthService
+
+Context -> Context: saveTokens(tokens)
+
+== Load User Data & Profile ==
+
+Context -> Context: loadUserAndProfile(accessToken)
+activate Context
+
+par Fetch User Data
+    Context -> AuthService: getUser(accessToken)
+    activate AuthService
+    
+    AuthService -> UserView: GET /api/getUser
+    activate UserView
+    
+    UserView -> DB: Retrieve User
+    activate DB
+    DB --> UserView: User Data
+    deactivate DB
+    
+    UserView --> AuthService: User JSON
+    deactivate UserView
+    
+    AuthService --> Context: User Data
+    deactivate AuthService
+else Fetch Profile Data
+    Context -> ProfileServiceFE: getProfile()
+    activate ProfileServiceFE
+    
+    ProfileServiceFE -> ProfileView: GET /api/getProfile
+    activate ProfileView
+    
+    ProfileView -> ProfileServiceBE: get_profile(userId)
+    activate ProfileServiceBE
+    
+    ProfileServiceBE -> ProfileRepo: get_profile(userId)
+    activate ProfileRepo
+    
+    ProfileRepo -> DB: Query Profile
+    activate DB
+    DB --> ProfileRepo: Profile Data
+    deactivate DB
+    
+    ProfileRepo --> ProfileServiceBE: Profile Model
+    deactivate ProfileRepo
+    
+    ProfileServiceBE --> ProfileView: Profile Model
+    deactivate ProfileServiceBE
+    
+    ProfileView --> ProfileServiceFE: Profile JSON
+    deactivate ProfileView
+    
+    ProfileServiceFE --> Context: Profile Data
+    deactivate ProfileServiceFE
+end
+
+Context -> Context: setUser(user)
+Context -> Context: setProfile(profile)
+deactivate Context
+
+Context --> View: Success
+deactivate Context
+
+View -> View: Navigate to /home
+deactivate View
+
+@enduml
