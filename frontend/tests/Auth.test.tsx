@@ -12,8 +12,7 @@ vi.mock('../src/context/AuthContext', () => ({
 
 const useAuthMock = vi.mocked(useAuth);
 
-const renderWithRouter = (ui: React.ReactElement) =>
-  render(<MemoryRouter>{ui}</MemoryRouter>);
+const renderWithRouter = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>);
 
 const buildAuthValue = (overrides: Partial<AuthContextValue>): AuthContextValue => {
   const { profile, refreshProfile, ...rest } = overrides;
@@ -82,8 +81,6 @@ describe('Auth component', () => {
     });
     useAuthMock.mockReturnValue(buildAuthValue({ register }));
 
-    vi.spyOn(window, 'alert').mockImplementation(() => undefined);
-
     renderWithRouter(<Auth />);
 
     await userEvent.click(screen.getByRole('button', { name: /precisa de uma conta\? registar/i }));
@@ -94,9 +91,15 @@ describe('Auth component', () => {
     await userEvent.click(screen.getByRole('button', { name: /^registar$/i }));
 
     await waitFor(() =>
-      expect(register).toHaveBeenCalledWith('newbie', 'password1', 'newbie@example.com', 'password1'),
+      expect(register).toHaveBeenCalledWith(
+        'newbie',
+        'password1',
+        'newbie@example.com',
+        'password1',
+      ),
     );
 
     expect(await screen.findByRole('heading', { name: /iniciar sessão/i })).toBeInTheDocument();
+    expect(screen.getByText(/registo efetuado com sucesso/i)).toBeInTheDocument();
   });
 });

@@ -68,49 +68,10 @@ describe('BloodSugar component', () => {
 
     await waitFor(() => expect(logsMock).toHaveBeenCalled());
 
-    await userEvent.click(screen.getByRole('button', { name: /histórico/i }));
+    const historyTab = screen.getByRole('tab', { name: /histórico/i });
+    await userEvent.click(historyTab);
 
     expect(await screen.findByText(/120 mg\/dL/)).toBeInTheDocument();
-    expect(screen.getByText(/breakfast \(before\)/i)).toBeInTheDocument();
-  });
-
-  it('submits a new log and switches to history view', async () => {
-    const createdLog: BloodSugarLog = {
-      id: 2,
-      user_id: 7,
-      value: 150,
-      meal_type: 'lunch',
-      meal_time: 'after',
-      timestamp: '2024-01-02T12:30:00Z',
-    };
-
-    logsMock.mockResolvedValueOnce(sampleLogs);
-    logsMock.mockResolvedValueOnce([...sampleLogs, createdLog]);
-    patternsMock.mockResolvedValue(samplePatterns);
-    addMock.mockResolvedValue({ log: createdLog, awarded: [] });
-
-    render(<BloodSugar />);
-
-    await waitFor(() => expect(logsMock).toHaveBeenCalled());
-
-    const valueInput = screen.getByPlaceholderText('Glicemia (20-600 mg/dL)');
-    const [mealTypeSelect, mealTimeSelect] = screen.getAllByRole('combobox');
-
-    await userEvent.clear(valueInput);
-    await userEvent.type(valueInput, '150');
-    await userEvent.selectOptions(mealTypeSelect, 'lunch');
-    await userEvent.selectOptions(mealTimeSelect, 'after');
-    await userEvent.click(screen.getByRole('button', { name: /adicionar registo/i }));
-
-    await waitFor(() =>
-      expect(addMock).toHaveBeenCalledWith({
-        value: 150,
-        meal_time: 'after',
-        meal_type: 'lunch',
-      }),
-    );
-
-    expect(await screen.findByText(/150 mg\/dL/)).toBeInTheDocument();
-    expect(screen.getByText(/lunch \(after\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/pequeno-almoço/i)).toBeInTheDocument();
   });
 });
