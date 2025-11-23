@@ -1,0 +1,58 @@
+@startuml
+actor User
+
+participant "BloodSugar.tsx (React)" as Frontend
+participant "API helper\n(addBloodSugarLog)" as APIService
+participant "BloodSugarLogListCreateView\n(DRF)" as BloodView
+participant "GamificationService" as GamiService
+participant "GamificationRepository\n(Django ORM)" as GamiRepo
+database "PostgreSQL DB" as DB
+
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+skinparam maxmessagesize 120
+
+title Sequence Diagram: Gamificacao (Registo -> Trofeus)
+
+User -> Frontend: 1. Introduz valor de glicemia e submete
+
+activate Frontend
+Frontend -> APIService: 2. addBloodSugarLog(logData)
+activate APIService
+
+APIService -> BloodView: 3. POST /api/blood-sugar-logs/ (Bearer token)
+activate BloodView
+BloodView -> BloodView: 4. Valida payload (BloodSugarLogRequest)
+BloodView -> DB: 5. INSERT BloodSugarLog (user, valor, refeicao)
+activate DB
+DB --> BloodView: 6. Log criado com ID
+deactivate DB
+
+BloodView -> GamiService: 7. record_event(user, "blood_sugar_logged")
+activate GamiService
+GamiService -> GamiRepo: 8. ensure_default_trophies()
+GamiRepo -> DB: 9. Criar trofeus se faltarem
+DB --> GamiRepo: 10. Trofeus existentes
+
+GamiService -> GamiRepo: 11. get_or_create_progress(user, "serie_glicemia_7_dias")
+GamiRepo -> DB: 12. SELECT/INSERT progress
+DB --> GamiRepo: 13. Progress atualizado
+
+GamiService -> GamiService: 14. Atualiza contagem/streak
+GamiService -> GamiRepo: 15. award_trophy se threshold atingido
+GamiRepo -> DB: 16. INSERT UserTrophy (quando aplicavel)
+DB --> GamiRepo: 17. Trofeu atribuido
+GamiRepo --> GamiService: 18. Dados de awarded (lista pode estar vazia)
+deactivate GamiRepo
+deactivate GamiService
+
+BloodView --> APIService: 19. HTTP 201 {log, awarded}
+deactivate BloodView
+APIService --> Frontend: 20. Retorna log + trofeus
+deactivate APIService
+
+Frontend -> Frontend: 21. Atualiza UI (historico, alertas, badges)
+Frontend -> User: 22. Mostra confirmacao e progresso
+deactivate Frontend
+
+@enduml

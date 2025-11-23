@@ -1,0 +1,46 @@
+@startuml
+actor User
+
+participant "Chat.tsx (React)" as ChatUI
+participant "fetch('/api/chat')" as HttpClient
+participant "Django view\nDefinitions.chat" as ChatView
+participant "GeminiChatAdapter" as Adapter
+participant "Gemini API" as Gemini
+
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+skinparam maxmessagesize 120
+
+title Sequence Diagram: Chatbot (Pergunta -> Resposta)
+
+User -> ChatUI: 1. Escreve pergunta e carrega "Enviar"
+
+activate ChatUI
+ChatUI -> HttpClient: 2. Chama postChat(message)
+activate HttpClient
+
+HttpClient -> ChatView: 3. POST /api/chat {message}
+activate ChatView
+ChatView -> ChatView: 4. Valida payload (ChatRequest) e metodo
+ChatView -> ChatView: 5. Lê variaveis GEMINI_* (chave, modelo, prompt)
+
+ChatView -> Adapter: 6. Cria Adapter e chama send_message(message)
+activate Adapter
+Adapter -> Gemini: 7. Envia prompt com instrucao de sistema
+activate Gemini
+Gemini --> Adapter: 8. Resposta gerada
+deactivate Gemini
+Adapter --> ChatView: 9. reply_text
+deactivate Adapter
+
+ChatView --> HttpClient: 10. HTTP 200 {reply}
+deactivate ChatView
+
+HttpClient --> ChatUI: 11. Retorna JSON
+deactivate HttpClient
+
+ChatUI -> ChatUI: 12. Atualiza lista de mensagens
+ChatUI -> User: 13. Mostra resposta do assistente
+deactivate ChatUI
+
+@enduml
