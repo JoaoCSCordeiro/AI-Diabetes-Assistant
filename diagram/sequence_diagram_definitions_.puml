@@ -1,0 +1,47 @@
+@startuml
+title: Sequência de Pedido de Definições
+
+actor User as "Utilizador"
+
+participant "Django URL Router" as Router
+participant "get_definitions View" as View
+participant "DefinitionService" as Service
+participant "DjangoDefinitionRepository" as Repository
+participant "Definition Model" as Model
+database "Base de Dados" as DB
+
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 5
+skinparam maxmessagesize 120
+skinparam sequenceParticipant bordercolor #4285F4
+skinparam sequenceParticipantBackgroundColor #CDE2FF
+
+User -> Router: GET /api/definitions
+Router -> View: Chama get_definitions(request)
+
+activate View #4285F4
+View -> Repository: Cria instância
+View -> Service: Cria instância com o repositório
+View -> Service: get_all_definitions()
+
+activate Service #4285F4
+Service -> Repository: get_all()
+
+activate Repository #4285F4
+Repository -> Model: objects.all()
+activate Model #4285F4
+Model -> DB: SELECT * FROM definitions_definition
+DB --> Model: Retorna registos de definições
+Model --> Repository: Retorna lista de objetos Definition
+deactivate Model
+Repository --> Service: Retorna lista de objetos Definition
+deactivate Repository
+
+Service --> View: Retorna lista de objetos Definition
+deactivate Service
+
+View -> View: Serializa os objetos para JSON
+View --> User: 200 OK: JsonResponse com os dados
+deactivate View
+
+@enduml
