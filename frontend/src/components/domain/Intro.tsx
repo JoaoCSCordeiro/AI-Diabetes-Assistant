@@ -17,7 +17,7 @@ export default function Intro({ user }: IntroProps) {
         <Card className="border-none shadow-none bg-transparent">
           <CardContent className="p-0 space-y-4">
             <p className="text-sm uppercase tracking-[0.2em] text-muted-foreground">
-              Health Literacy Assistant
+              Assistente de Literacia em Diabetes
             </p>
             <h1 className="text-4xl font-bold tracking-tight lg:text-5xl">
               <TextAnimate animation="blurInUp" by="character" once>
