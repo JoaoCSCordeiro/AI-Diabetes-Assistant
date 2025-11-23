@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ProfileService } from '../../services/ProfileService';
 import type { HealthGoal } from '../../types/api';
@@ -27,6 +28,7 @@ import { Check, X } from 'lucide-react';
 
 export default function ProfileSettings() {
   const { token, refreshProfile } = useAuth();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState<boolean>(true);
   const [saving, setSaving] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -100,17 +102,17 @@ export default function ProfileSettings() {
     }
 
     const profileDataToSend: any = {
-      diabetes_type: diabetesType || null,
-      insulin_routine: insulinRoutine || null,
+      diabetes_type: diabetesType || '',
+      insulin_routine: insulinRoutine || '',
       health_goals: healthGoals,
-      birth_date: birthDate || null,
-      gender: gender || null,
+      birth_date: birthDate || '',
+      gender: gender || '',
       weight_kg: weightKg ? parseFloat(weightKg) : null,
       height_cm: heightCm ? parseFloat(heightCm) : null,
-      date_of_diagnosis: dateOfDiagnosis || null,
-      activity_level: activityLevel || null,
-      other_medications: otherMedications || null,
-      other_health_conditions: otherHealthConditions || null,
+      date_of_diagnosis: dateOfDiagnosis || '',
+      activity_level: activityLevel || '',
+      other_medications: otherMedications || '',
+      other_health_conditions: otherHealthConditions || '',
       critical_high_threshold: criticalHighThreshold ? parseInt(criticalHighThreshold, 10) : null,
       critical_low_threshold: criticalLowThreshold ? parseInt(criticalLowThreshold, 10) : null,
     };
@@ -125,7 +127,12 @@ export default function ProfileSettings() {
         setShowTipPopup(true);
         setTimeout(() => {
           setShowTipPopup(false);
-        }, 7000);
+          navigate('/profile');
+        }, 3000); // Reduced time to redirect faster
+      } else {
+        setTimeout(() => {
+          navigate('/profile');
+        }, 1500);
       }
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Erro desconhecido';
@@ -422,9 +429,19 @@ export default function ProfileSettings() {
               <AlertDescription>{success}</AlertDescription>
             </Alert>
           )}
-          <Button type="submit" form="profile-form" className="w-full" disabled={saving}>
-            {saving ? 'A guardar...' : 'Guardar perfil'}
-          </Button>
+          <div className="flex gap-4 w-full">
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={() => navigate('/profile')}
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" form="profile-form" className="w-full" disabled={saving}>
+              {saving ? 'A guardar...' : 'Guardar perfil'}
+            </Button>
+          </div>
         </CardFooter>
       </Card>
 

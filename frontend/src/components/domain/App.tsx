@@ -15,6 +15,7 @@ import Auth from './Auth';
 import PasswordResetConfirm from './PasswordResetConfirm';
 import BloodSugar from './BloodSugar';
 import ProfileSettings from './ProfileSettings';
+import ProfileView from './ProfileView';
 import ProtectedRoute from './ProtectedRoute';
 import { useAuth } from '../../context/AuthContext';
 import Achievements from './Achievements';
@@ -87,7 +88,7 @@ export default function App() {
     <Router>
       <div className="min-h-screen bg-background font-sans antialiased">
         <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          <div className="container flex h-14 items-center justify-between px-4">
+          <div className="container flex h-14 items-center justify-between px-4 mx-auto">
             <div className="flex items-center gap-6">
               <Link to="/home" className="flex items-center space-x-2">
                 <span className="font-bold inline-block">ALS</span>
@@ -155,6 +156,14 @@ export default function App() {
             />
             <Route
               path="/profile"
+              element={
+                <ProtectedRoute>
+                  <ProfileView />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile/edit"
               element={
                 <ProtectedRoute>
                   <ProfileSettings />
