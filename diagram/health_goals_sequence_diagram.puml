@@ -1,0 +1,248 @@
+@startuml Health Goals User Story Sequence Diagram
+
+title User Story: Allow users to define and save personal health goals in profile settings
+
+actor User
+participant "ProfileSettings\n(React)" as Frontend
+participant "ProfileService\n(TypeScript)" as FrontendService
+participant "API Endpoint\n/api/profile" as API
+participant "View.update_profile()" as View
+participant "ProfileMapper" as Mapper
+participant "ProfileService" as Service
+participant "DjangoProfileRepository" as Repository
+participant "Profile Model" as ProfileModel
+participant "HealthGoal Model" as HealthGoalModel
+database "PostgreSQL" as DB
+
+== Initial Load: Fetch Existing Profile ==
+
+User -> Frontend: Access Profile Settings page
+activate Frontend
+
+Frontend -> FrontendService: getProfile()
+activate FrontendService
+FrontendService -> API: GET /api/profile (with JWT token)
+activate API
+
+API -> View: get_profile(request)
+activate View
+View -> Service: get_profile(user_id)
+activate Service
+Service -> Repository: get_by_user_id(user_id)
+activate Repository
+Repository -> ProfileModel: Profile.objects.get(user_id=user_id)
+activate ProfileModel
+ProfileModel -> DB: SELECT profile data
+activate DB
+DB --> ProfileModel: Profile data
+deactivate DB
+ProfileModel --> Repository: Profile instance
+deactivate ProfileModel
+Repository --> Service: Optional[Profile]
+deactivate Repository
+
+Service --> View: Optional[Profile]
+deactivate Service
+
+View -> Mapper: profile_to_dict(profile)
+activate Mapper
+Mapper -> ProfileModel: profile.health_goals.all()
+activate ProfileModel
+ProfileModel -> HealthGoalModel: Query related HealthGoals
+activate HealthGoalModel
+HealthGoalModel -> DB: SELECT health_goals WHERE profile_id=?
+activate DB
+DB --> HealthGoalModel: HealthGoal instances
+deactivate DB
+HealthGoalModel --> ProfileModel: QuerySet of HealthGoals
+deactivate HealthGoalModel
+ProfileModel --> Mapper: List of HealthGoal objects
+deactivate ProfileModel
+
+Mapper --> View: Dict with health_goals array
+deactivate Mapper
+
+View --> API: JsonResponse(profile_dict)
+deactivate View
+API --> FrontendService: JSON response with health_goals
+deactivate API
+
+FrontendService --> Frontend: Profile data
+deactivate FrontendService
+
+Frontend -> Frontend: setHealthGoals(data.health_goals || [])
+note right: Initialize state with existing goals
+
+Frontend --> User: Display profile form with existing health goals
+deactivate Frontend
+
+== User Interaction: Select/Deselect Health Goals ==
+
+User -> Frontend: Click on health goal button (e.g., "Blood Sugar Control")
+activate Frontend
+Frontend -> Frontend: Check if goal already selected
+alt Goal not selected
+    Frontend -> Frontend: Add goal to healthGoals array
+    note right: setHealthGoals([...healthGoals, {category: 'blood_sugar_control', other_text: null}])
+else Goal already selected
+    Frontend -> Frontend: Remove goal from healthGoals array
+    note right: setHealthGoals(healthGoals.filter(goal => goal.category !== 'blood_sugar_control'))
+end
+Frontend --> User: Update UI (highlight/unhighlight button)
+deactivate Frontend
+
+alt User selects "Other" goal
+    User -> Frontend: Click "Other" button
+    activate Frontend
+    Frontend -> Frontend: Show textarea for other_text
+    Frontend --> User: Display textarea field
+    
+    User -> Frontend: Enter description in textarea
+    activate Frontend
+    Frontend -> Frontend: Update other_text in healthGoals array
+    note right: Update goal with category='other' and other_text='...'
+    Frontend --> User: Display entered text
+    deactivate Frontend
+end
+
+== Submit Profile Update ==
+
+User -> Frontend: Click "Save Profile" button
+activate Frontend
+
+Frontend -> Frontend: handleSubmit(e)
+Frontend -> Frontend: setSaving(true)
+Frontend -> Frontend: Prepare profileDataToSend\n{health_goals: [...], ...}
+
+Frontend -> FrontendService: updateProfile(profileDataToSend)
+activate FrontendService
+
+FrontendService -> API: POST /api/profile\n{health_goals: [...], ...}\n(with JWT token)
+activate API
+
+API -> View: update_profile(request)
+activate View
+
+View -> View: Extract JWT token and get user_id
+View -> View: Parse JSON request body
+
+View -> View: UpdateProfileRequest(**body)
+note right: Validate request structure\nwith Pydantic
+
+View -> Mapper: request_to_update_data(req)
+activate Mapper
+Mapper -> Mapper: Convert health_goals to format:\n[{category: str, other_text: Optional[str]}]
+Mapper --> View: update_data dict
+deactivate Mapper
+
+View -> Service: update_profile(user_id, **update_data)
+activate Service
+
+Service -> Repository: get_or_create(user_id, health_goals=[...], ...)
+activate Repository
+
+Repository -> Repository: Extract health_goals_data from kwargs
+Repository -> Repository: health_goals_data = kwargs.pop('health_goals', None)
+
+Repository -> ProfileModel: get_by_user_id(user_id)
+activate ProfileModel
+ProfileModel -> DB: SELECT profile WHERE user_id=?
+activate DB
+DB --> ProfileModel: Profile instance
+deactivate DB
+ProfileModel --> Repository: Profile
+deactivate ProfileModel
+
+Repository -> ProfileModel: profile.health_goals.all().delete()
+activate ProfileModel
+ProfileModel -> HealthGoalModel: Delete related HealthGoals
+activate HealthGoalModel
+HealthGoalModel -> DB: DELETE FROM health_goals WHERE profile_id=?
+activate DB
+DB --> HealthGoalModel: Deleted rows
+deactivate DB
+HealthGoalModel --> ProfileModel: Success
+deactivate HealthGoalModel
+ProfileModel --> Repository: Success
+deactivate ProfileModel
+
+loop For each goal in health_goals_data
+    alt goal.category is not empty
+        Repository -> HealthGoalModel: HealthGoal.objects.create(\nprofile=profile,\ncategory=goal['category'],\nother_text=goal.get('other_text') if category=='other' else None)
+        activate HealthGoalModel
+        
+        HealthGoalModel -> HealthGoalModel: clean() method
+        note right: Validate category\nValidate other_text required if category='other'\nClear other_text if category != 'other'
+        
+        HealthGoalModel -> DB: INSERT INTO health_goals\n(profile_id, category, other_text, created_at, updated_at)
+        activate DB
+        DB --> HealthGoalModel: New HealthGoal instance
+        deactivate DB
+        
+        HealthGoalModel --> Repository: HealthGoal instance
+        deactivate HealthGoalModel
+    end
+end
+
+Repository -> ProfileModel: Refresh profile
+activate ProfileModel
+ProfileModel -> DB: Reload profile with related health_goals
+activate DB
+DB --> ProfileModel: Profile with related HealthGoals
+deactivate DB
+ProfileModel --> Repository: Profile with updated health_goals
+deactivate ProfileModel
+
+Repository --> Service: Profile instance
+deactivate Repository
+
+Service -> Service: _generate_diabetes_tip(profile)
+Service -> ProfileModel: profile.health_goals.all()
+activate ProfileModel
+ProfileModel --> Service: QuerySet of HealthGoals
+deactivate ProfileModel
+
+Service -> Service: Iterate through health_goals
+note right: Generate tips based on\ngoal categories
+alt goal.category == 'blood_sugar_control'
+    note right: Tip: "Focusing on blood sugar control..."
+else goal.category == 'other' and goal.other_text
+    note right: Tip: "Keep working towards your health goal: \"{other_text}\"..."
+end
+
+Service -> Service: random.choice(tips)
+Service --> Service: Tip string
+Service --> Repository: profile, tip
+deactivate Service
+
+View -> Mapper: profile_to_dict(profile, include_tip=True, tip=tip)
+activate Mapper
+Mapper -> ProfileModel: profile.health_goals.all()
+activate ProfileModel
+ProfileModel --> Mapper: QuerySet of HealthGoals
+deactivate ProfileModel
+
+Mapper -> Mapper: Convert HealthGoals to array:\n[{category: str, other_text?: str}]
+Mapper --> View: Dict with health_goals array and diabetes_tip
+deactivate Mapper
+
+View --> API: JsonResponse(profile_dict)
+deactivate View
+API --> FrontendService: JSON response\n{health_goals: [...], diabetes_tip: "..."}
+deactivate API
+
+FrontendService --> Frontend: Updated profile data with tip
+deactivate FrontendService
+
+Frontend -> Frontend: setSuccess('Profile updated successfully!')
+Frontend -> Frontend: setDiabetesTip(data.diabetes_tip)
+Frontend -> Frontend: setShowTipPopup(true)
+Frontend -> Frontend: setSaving(false)
+
+Frontend --> User: Show success message and diabetes tip popup
+deactivate Frontend
+
+@enduml
+
+
+
