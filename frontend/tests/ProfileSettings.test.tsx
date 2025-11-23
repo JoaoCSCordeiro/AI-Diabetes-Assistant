@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ProfileSettings from '../src/components/domain/ProfileSettings';
 import { useAuth } from '../src/context/AuthContext';
 import type { AuthContextValue } from '../src/types/auth';
+import { MemoryRouter } from 'react-router-dom';
 // ProfileService mocks live in this file to avoid hoisting issues
 const profileServiceMocks = {
   getProfileMock: vi.fn(),
@@ -73,7 +74,11 @@ describe('ProfileSettings', () => {
       buildAuthValue({ token: 'token-abc', refreshProfile: refreshProfileMock }),
     );
 
-    render(<ProfileSettings />);
+    render(
+      <MemoryRouter>
+        <ProfileSettings />
+      </MemoryRouter>,
+    );
 
     expect(await screen.findByDisplayValue('80')).toBeInTheDocument();
 
@@ -100,7 +105,11 @@ describe('ProfileSettings', () => {
   it('shows authentication error when token is missing', async () => {
     useAuthMock.mockReturnValue(buildAuthValue({ token: null }));
 
-    render(<ProfileSettings />);
+    render(
+      <MemoryRouter>
+        <ProfileSettings />
+      </MemoryRouter>,
+    );
 
     await userEvent.click(await screen.findByRole('button', { name: /guardar perfil/i }));
 
