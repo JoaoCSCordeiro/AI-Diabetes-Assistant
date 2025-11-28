@@ -2,15 +2,20 @@ from rest_framework import generics, status, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from ..api.serializers import (
-    RegisterSerializer, 
-    UserSerializer, 
+    RegisterSerializer,
+    UserSerializer,
     PasswordChangeSerializer,
     PasswordResetRequestSerializer,
-    PasswordResetConfirmSerializer
+    PasswordResetConfirmSerializer,
+    GoogleAuthSerializer,
 )
 from django.contrib.auth import get_user_model
 from ..service.Service import UserService
 from ..repository.Repository import UserRepository
+from django.conf import settings
+from rest_framework_simplejwt.tokens import RefreshToken
+from google.oauth2 import id_token as google_id_token
+from google.auth.transport import requests as google_requests
 
 User = get_user_model()
 
@@ -81,12 +86,44 @@ class PasswordResetConfirmView(APIView):
                 token=serializer.validated_data['token'],
                 new_password=serializer.validated_data['new_password']
             )
-            return Response(
-                {"detail": "Password has been reset successfully."},
-                status=status.HTTP_200_OK
-            )
+            return Response({"detail": "Password has been reset successfully."}, status=status.HTTP_200_OK)
         except ValueError as e:
-            return Response(
-                {"detail": str(e)},
-                status=status.HTTP_400_BAD_REQUEST
+            return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class GoogleLoginView(APIView):
+    permission_classes = (permissions.AllowAny,)
+
+    def post(self, request):
+        serializer = GoogleAuthSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        raw_id_token = serializer.validated_data["id_token"]
+
+        try:
+            idinfo = google_id_token.verify_oauth2_token(
+                raw_id_token,
+                google_requests.Request(),
+                getattr(settings, "GOOGLE_CLIENT_ID", None) or None,
             )
+        except Exception:
+            return Response({"detail": "Invalid Google token"}, status=status.HTTP_400_BAD_REQUEST)
+
+        email = idinfo.get("email")
+        if not email:
+            return Response({"detail": "Email not provided by Google"}, status=status.HTTP_400_BAD_REQUEST)
+
+        user, _ = User.objects.get_or_create(
+            email=email,
+            defaults={"username": email},
+        )
+
+        refresh = RefreshToken.for_user(user)
+
+        return Response(
+            {
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+            },
+            status=status.HTTP_200_OK,
+        )

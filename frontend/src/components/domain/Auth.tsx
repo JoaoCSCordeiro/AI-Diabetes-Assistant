@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import PasswordResetRequest from './PasswordResetRequest';
@@ -17,9 +17,27 @@ import {
 } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (options: unknown) => void;
+          renderButton: (element: HTMLElement, options: unknown) => void;
+          prompt: () => void;
+        };
+      };
+    };
+  }
+}
+
+const GOOGLE_CLIENT_ID =
+  import.meta.env.VITE_GOOGLE_CLIENT_ID ||
+  '619816574110-1gb2e4ao9ldhgnqm3nm0he9p7nricnld.apps.googleusercontent.com';
+
 export default function Auth() {
   const navigate = useNavigate();
-  const { user, login, register, loading: authLoading } = useAuth();
+  const { user, login, loginWithGoogle, register, loading: authLoading } = useAuth();
   const [mode, setMode] = useState<'login' | 'register' | 'reset'>('login');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -34,6 +52,7 @@ export default function Auth() {
     password: false,
     confirmPassword: false,
   });
+  const googleButtonRef = useRef<HTMLDivElement | null>(null);
 
   const validate = (
     m: 'login' | 'register' | 'reset',
@@ -59,6 +78,66 @@ export default function Auth() {
     setTouched({ username: false, email: false, password: false, confirmPassword: false });
     setComponentError(null);
   }, [mode]);
+
+  useEffect(() => {
+    if (mode !== 'login') return;
+    if (!GOOGLE_CLIENT_ID) return;
+
+    const initializeGoogleButton = () => {
+      if (!window.google || !googleButtonRef.current) return;
+
+      googleButtonRef.current.innerHTML = '';
+
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: async (response: any) => {
+          if (response.credential) {
+            try {
+              await loginWithGoogle(response.credential);
+              navigate('/home', { replace: true });
+            } catch (error) {
+              if (error instanceof Error) {
+                setComponentError(error.message);
+              } else {
+                setComponentError('Falha ao autenticar com Google.');
+              }
+            }
+          }
+        },
+      });
+
+      window.google.accounts.id.renderButton(googleButtonRef.current, {
+        theme: 'outline',
+        size: 'large',
+        width: '100%',
+      });
+    };
+
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      'script[data-google-identity="true"]',
+    );
+
+    if (existingScript) {
+      if (window.google) {
+        initializeGoogleButton();
+      } else {
+        existingScript.addEventListener('load', initializeGoogleButton);
+      }
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.dataset.googleIdentity = 'true';
+    script.onload = initializeGoogleButton;
+    document.body.appendChild(script);
+
+    return () => {
+      script.onload = null;
+    };
+  }, [mode, navigate, loginWithGoogle]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -210,6 +289,22 @@ export default function Auth() {
             <Button type="submit" className="w-full" disabled={authLoading}>
               {authLoading ? 'A processar...' : mode === 'login' ? 'Entrar' : 'Registar'}
             </Button>
+
+            {mode === 'login' && (
+              <>
+                <div className="relative my-4">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-background px-2 text-muted-foreground">
+                      ou continuar com
+                    </span>
+                  </div>
+                </div>
+                <div ref={googleButtonRef} className="flex justify-center" />
+              </>
+            )}
           </form>
         </CardContent>
         <CardFooter className="flex flex-col gap-2">

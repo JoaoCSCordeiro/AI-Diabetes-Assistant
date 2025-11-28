@@ -27,6 +27,7 @@ export interface AuthContextValue {
   loading: boolean;
   error: string | null;
   login: (username: string, password: string) => Promise<void>;
+   loginWithGoogle: (idToken: string) => Promise<void>;
   logout: () => Promise<void>;
   register: (
     username: string,
