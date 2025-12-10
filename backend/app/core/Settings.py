@@ -28,7 +28,7 @@ INSTALLED_APPS = [
     "bloodsugar",
     "gamification.configuration.configuration.GamificationConfig",
     "profiles",
-    "insulin",
+    "insulin.apps.InsulinConfig",
 ]
 
 MIDDLEWARE = [
