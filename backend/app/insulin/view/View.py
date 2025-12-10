@@ -7,8 +7,6 @@ from datetime import datetime
 
 from ..repository.Repository import InsulinRepository
 from ..service.Service import InsulinService
-from gamification.service.Service import GamificationService
-from gamification.repository.Repository import GamificationRepository
 
 
 class InsulinLogRequest(BaseModel):
@@ -148,6 +146,8 @@ class InsulinLogListCreateView(APIView):
 
             awarded = []
             try:
+                from gamification.service.Service import GamificationService
+                from gamification.repository.Repository import GamificationRepository
                 service = GamificationService(GamificationRepository())
                 service.ensure_bootstrap()
                 result = service.record_event(request.user, "insulin_logged")

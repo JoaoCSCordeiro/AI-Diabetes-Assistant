@@ -6,9 +6,6 @@ from decimal import Decimal
 
 
 class InsulinLog(models.Model):
-    class Meta:
-        app_label = 'app.insulin'
-    
     INSULIN_TYPE_CHOICES = [
         ('rapid_acting', 'Rapid Acting (e.g., Humalog, Novolog)'),
         ('short_acting', 'Short Acting (e.g., Regular)'),
