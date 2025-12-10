@@ -5,6 +5,14 @@ import type { Mock } from 'vitest';
 import Definitions from '../src/components/domain/Definitions';
 import { recordGamificationEvent } from '../src/types/api';
 
+vi.mock('../src/context/AuthContext', () => ({
+  useAuth: () => ({
+    user: { id: 1, username: 'TestUser' },
+    accessToken: 'fake-token',
+    fetchWithAuth: vi.fn(),
+  }),
+}));
+
 vi.mock('../src/types/api', async () => {
   const actual = await vi.importActual<object>('../src/types/api');
   return {

@@ -26,9 +26,6 @@ SEED_DEFINITIONS = [
 
 
 class DjangoDefinitionRepository(DefinitionRepository):
-    def __init__(self) -> None:
-        self._ensure_seeded()
-
     def _ensure_seeded(self) -> None:
         try:
             if Definition.objects.exists():
