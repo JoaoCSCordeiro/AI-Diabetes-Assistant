@@ -1,15 +1,56 @@
 from abc import ABC, abstractmethod
 from typing import List
-from ..model.Model import Definition
+from django.conf import settings
+from ..model.Model import Definition, Bookmark
+
+User = settings.AUTH_USER_MODEL
 
 class DefinitionRepository(ABC):
     @abstractmethod
     def get_all(self) -> List[Definition]:
         pass
 
+    @abstractmethod
+    def get_by_id(self, definition_id: int) -> Definition | None:
+        pass
+
+class BookmarkRepository(ABC):
+    @abstractmethod
+    def add_bookmark(self, user: User, definition: Definition) -> Bookmark:
+        pass
+
+    @abstractmethod
+    def remove_bookmark(self, user: User, definition: Definition) -> None:
+        pass
+
+    @abstractmethod
+    def get_user_bookmarks(self, user: User) -> List[Bookmark]:
+        pass
+
+    @abstractmethod
+    def get_bookmark(self, user: User, definition: Definition) -> Bookmark | None:
+        pass
+
 class DefinitionService:
-    def __init__(self, repository: DefinitionRepository):
-        self.repository = repository
+    def __init__(self, def_repository: DefinitionRepository, bookmark_repository: BookmarkRepository):
+        self.def_repository = def_repository
+        self.bookmark_repository = bookmark_repository
 
     def get_all_definitions(self) -> List[Definition]:
-        return self.repository.get_all()
+        return self.def_repository.get_all()
+
+    def get_user_bookmarks(self, user: User) -> List[Bookmark]:
+        return self.bookmark_repository.get_user_bookmarks(user)
+
+    def toggle_bookmark(self, user: User, definition_id: int) -> bool:
+        definition = self.def_repository.get_by_id(definition_id)
+        if not definition:
+            raise ValueError("Definition not found")
+
+        bookmark = self.bookmark_repository.get_bookmark(user, definition)
+        if bookmark:
+            self.bookmark_repository.remove_bookmark(user, definition)
+            return False  # Bookmark was removed
+        else:
+            self.bookmark_repository.add_bookmark(user, definition)
+            return True  # Bookmark was added

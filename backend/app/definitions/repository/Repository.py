@@ -1,9 +1,10 @@
 from typing import List
 from django.db import ProgrammingError
+from django.conf import settings
+from ..service.Service import DefinitionRepository, BookmarkRepository
+from ..model.Model import Definition, Bookmark
 
-from ..service.Service import DefinitionRepository
-from ..model.Model import Definition
-
+User = settings.AUTH_USER_MODEL
 
 SEED_DEFINITIONS = [
     ("Diabetes Mellitus", "Grupo de distúrbios metabólicos caracterizados por níveis elevados de glicemia por período prolongado."),
@@ -42,3 +43,27 @@ class DjangoDefinitionRepository(DefinitionRepository):
 
     def get_all(self) -> List[Definition]:
         return list(Definition.objects.all())
+
+    def get_by_id(self, definition_id: int) -> Definition | None:
+        try:
+            return Definition.objects.get(pk=definition_id)
+        except Definition.DoesNotExist:
+            return None
+
+
+class DjangoBookmarkRepository(BookmarkRepository):
+    def add_bookmark(self, user: User, definition: Definition) -> Bookmark:
+        bookmark, _ = Bookmark.objects.get_or_create(user=user, definition=definition)
+        return bookmark
+
+    def remove_bookmark(self, user: User, definition: Definition) -> None:
+        Bookmark.objects.filter(user=user, definition=definition).delete()
+
+    def get_user_bookmarks(self, user: User) -> List[Bookmark]:
+        return list(Bookmark.objects.filter(user=user).select_related('definition'))
+
+    def get_bookmark(self, user: User, definition: Definition) -> Bookmark | None:
+        try:
+            return Bookmark.objects.get(user=user, definition=definition)
+        except Bookmark.DoesNotExist:
+            return None

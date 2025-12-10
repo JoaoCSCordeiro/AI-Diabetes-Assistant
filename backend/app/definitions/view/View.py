@@ -1,62 +1,69 @@
-import os
-import json
-from typing import Any
-from django.http import JsonResponse, HttpResponseServerError, HttpRequest, HttpResponse
-from django.views.decorators.csrf import csrf_exempt
-from pydantic import BaseModel
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework import status
 
 from ..service.Service import DefinitionService
-from ..repository.Repository import DjangoDefinitionRepository
-from ..infraestructure.gemini_adapter import GeminiChatAdapter
 
+class DefinitionView(APIView):
+    """
+    View to list all definitions. Authentication is optional.
+    If the user is authenticated, it will also indicate which definitions are bookmarked.
+    """
+    permission_classes = [AllowAny]
+    service: DefinitionService = None
 
+    def get(self, request, *args, **kwargs):
+        definitions = self.service.get_all_definitions()
 
-def get_definitions(request: HttpRequest) -> JsonResponse:
-    repo = DjangoDefinitionRepository()
-    service = DefinitionService(repo)
-    defs = service.get_all_definitions()
-    data = [{"term": d.term, "explanation": d.explanation} for d in defs]
-    return JsonResponse(data, safe=False)
+        bookmarked_ids = set()
+        if request.user and request.user.is_authenticated:
+            bookmarks = self.service.get_user_bookmarks(request.user)
+            bookmarked_ids = {b.definition.id for b in bookmarks}
 
+        data = [
+            {
+                "id": d.id,
+                "term": d.term,
+                "explanation": d.explanation,
+                "is_bookmarked": d.id in bookmarked_ids,
+            }
+            for d in definitions
+        ]
+        return Response(data)
 
-class ChatRequest(BaseModel):
-    message: str
+class BookmarkToggleView(APIView):
+    """
+    Toggles a bookmark for a given definition. Requires authentication.
+    """
+    permission_classes = [IsAuthenticated]
+    service: DefinitionService = None
 
+    def post(self, request, definition_id, *args, **kwargs):
+        try:
+            was_added = self.service.toggle_bookmark(request.user, definition_id)
+            return Response({"status": "success", "bookmarked": was_added})
+        except ValueError as e:
+            return Response({"status": "error", "message": str(e)}, status=status.HTTP_404_NOT_FOUND)
+        except Exception as e:
+            return Response({"status": "error", "message": "An unexpected error occurred."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-@csrf_exempt
-def chat(request: HttpRequest) -> HttpResponse:
-    if request.method != "POST":
-        return HttpResponseServerError("Method not allowed")
-    try:
-        body: dict[str, Any] = json.loads(request.body.decode("utf-8")) if request.body else {}
-        req = ChatRequest(**body)
+class UserBookmarksView(APIView):
+    """
+    Lists all bookmarks for the authenticated user.
+    """
+    permission_classes = [IsAuthenticated]
+    service: DefinitionService = None
 
-        api_key = os.getenv("GEMINI_API_KEY")
-        model_name = os.getenv("GEMINI_MODEL")
-        if not api_key:
-            return HttpResponseServerError("Missing GEMINI_API_KEY environment variable.")
-        if not model_name:
-            return HttpResponseServerError("Missing GEMINI_MODEL environment variable.")
-
-        system_instruction =os.getenv("GEMINI_SYSTEM_PROMPT")
- 
-        thinking_budget_env = os.getenv("GEMINI_THINKING_BUDGET")
-        thinking_budget = None
-        if thinking_budget_env is not None and str(thinking_budget_env).strip() != "":
-            try:
-                thinking_budget = int(thinking_budget_env)
-            except ValueError:
-                thinking_budget = None
-
-        fallback_model = os.getenv("GEMINI_FALLBACK_MODEL")
-        adapter = GeminiChatAdapter(
-            api_key=api_key,
-            model_name=model_name,
-            system_instruction=system_instruction,
-            thinking_budget=thinking_budget,
-            fallback_model=fallback_model,
-        )
-        reply_text = adapter.send_message(req.message)
-        return JsonResponse({"reply": reply_text})
-    except Exception as e:
-        return HttpResponseServerError(str(e))
+    def get(self, request, *args, **kwargs):
+        bookmarks = self.service.get_user_bookmarks(request.user)
+        data = [
+            {
+                "id": b.definition.id,
+                "term": b.definition.term,
+                "explanation": b.definition.explanation,
+                "is_bookmarked": True,
+            }
+            for b in bookmarks
+        ]
+        return Response(data)

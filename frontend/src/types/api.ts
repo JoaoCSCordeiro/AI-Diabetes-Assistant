@@ -6,8 +6,10 @@ export interface User {
 }
 
 export interface Definition {
+  id: number;
   term: string;
   explanation: string;
+  is_bookmarked: boolean;
 }
 
 export interface LoginResponse {
@@ -102,6 +104,11 @@ export interface BloodSugarLogResponse {
 }
 
 const API_BASE_URL = '/api';
+
+export const getCsrfToken = (): string => {
+    const csrfCookie = document.cookie.split('; ').find(row => row.startsWith('csrftoken='));
+    return csrfCookie ? csrfCookie.split('=')[1] : '';
+};
 
 const getAuthHeaders = () => {
   const token = localStorage.getItem('accessToken');
