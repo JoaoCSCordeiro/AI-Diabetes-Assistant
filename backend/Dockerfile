@@ -12,8 +12,10 @@ RUN pip install --no-cache-dir -r Requirements.txt
 
 # Copy project source
 COPY ./app ./app
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
 
 EXPOSE 8000
-# Generate app migrations (for dev) and apply DB migrations before starting server
-CMD ["/bin/sh", "-c", "python app/Main.py makemigrations users profiles gamification bloodsugar --noinput && python app/Main.py migrate --noinput && python app/Main.py runserver 0.0.0.0:8000"]
+# Use entrypoint script to handle migrations properly
+ENTRYPOINT ["/docker-entrypoint.sh"]
 
