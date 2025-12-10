@@ -23,7 +23,7 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
-    "definitions",
+    "definitions.apps.DefinitionsConfig",
     "users",
     "bloodsugar",
     "gamification.configuration.configuration.GamificationConfig",
