@@ -1,40 +1,9 @@
 from typing import List
-from django.db import ProgrammingError
-from ..service.Service import DefinitionRepository
+from ..service.interfaces import DefinitionRepository
 from ..model.Model import Definition
-
-SEED_DEFINITIONS = [
-    ("Diabetes Mellitus", "Grupo de distúrbios metabólicos caracterizados por níveis elevados de glicemia por período prolongado."),
-    ("Insulina", "Hormona produzida pelo pâncreas que regula a quantidade de glicose no sangue."),
-    ("Índice glicémico", "Classificação relativa de hidratos de carbono conforme o impacto na glicemia."),
-    ("Hiperglicemia", "Condição em que uma quantidade excessiva de glicose circula no sangue."),
-    ("Hipoglicemia", "Condição em que o nível de glicemia está abaixo do normal."),
-    ("Diabetes Tipo 1", "Condição crónica em que o pâncreas produz pouca ou nenhuma insulina."),
-    ("Diabetes Tipo 2", "Condição crónica que afeta a forma como o corpo processa a glicose."),
-    ("Diabetes gestacional", "Tipo de diabetes que pode surgir durante a gravidez em mulheres sem diabetes prévia."),
-    ("Cetoacidose diabética (CAD)", "Complicação grave em que o corpo produz níveis elevados de cetonas."),
-    ("Neuropatia", "Lesão dos nervos periféricos frequentemente causada por glicemia elevada."),
-    ("Retinopatia", "Complicação da diabetes que afeta os olhos, danificando vasos da retina."),
-    ("Nefropatia", "Doença renal progressiva causada por lesão dos glomérulos."),
-    ("Teste A1C", "Exame que informa a média da glicemia nos últimos ~3 meses."),
-    ("Monitor Contínuo de Glicose (CGM)", "Dispositivo que rastreia os níveis de glicose ao longo do dia e da noite."),
-    ("Bomba de insulina", "Dispositivo pequeno que fornece insulina continuamente através de um cateter sob a pele."),
-]
 
 
 class DjangoDefinitionRepository(DefinitionRepository):
-    def _ensure_seeded(self) -> None:
-        try:
-            if Definition.objects.exists():
-                return
-            Definition.objects.bulk_create(
-                [Definition(term=term, explanation=explanation) for term, explanation in SEED_DEFINITIONS],
-                ignore_conflicts=True,
-            )
-        except ProgrammingError:
-            # Table not ready yet (migration not run). Ignore seeding attempt.
-            pass
-
     def get_all(self) -> List[Definition]:
         return list(Definition.objects.all())
 

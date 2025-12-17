@@ -1,21 +1,10 @@
-from abc import ABC, abstractmethod
 from typing import List
 from django.conf import settings
 from ..model.Model import Definition
 from ..model.Bookmark import Bookmark
-from ..repository.BookmarkRepository import BookmarkRepository
+from .interfaces import DefinitionRepository, BookmarkRepository
 
 User = settings.AUTH_USER_MODEL
-
-
-class DefinitionRepository(ABC):
-    @abstractmethod
-    def get_all(self) -> List[Definition]:
-        pass
-
-    @abstractmethod
-    def get_by_id(self, definition_id: int) -> Definition | None:
-        pass
 
 
 class DefinitionService:
