@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "bloodsugar",
     "gamification.configuration.configuration.GamificationConfig",
     "profiles",
+    "friends",
 ]
 
 MIDDLEWARE = [

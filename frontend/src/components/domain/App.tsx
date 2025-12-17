@@ -22,6 +22,8 @@ import Achievements from './Achievements';
 import Intro from './Intro';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import FriendsPage from '../friends/FriendsPage';
+import TrophyComparePage from '../friends/TrophyComparePage';
 
 function AuthNav() {
   const { user, logout } = useAuth();
@@ -63,6 +65,7 @@ function NavLinks({ className, onClick }: { className?: string; onClick?: () => 
     { to: '/chat', label: 'Chat' },
     { to: '/profile', label: 'Perfil' },
     { to: '/achievements', label: 'Troféus' },
+    { to: '/friends', label: 'Amigos' },
   ];
 
   return (
@@ -175,6 +178,22 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <Achievements />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/friends"
+              element={
+                <ProtectedRoute>
+                  <FriendsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/friends/compare/:username"
+              element={
+                <ProtectedRoute>
+                  <TrophyComparePage />
                 </ProtectedRoute>
               }
             />
