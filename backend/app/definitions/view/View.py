@@ -14,23 +14,21 @@ class DefinitionView(APIView):
     service: DefinitionService = None
 
     def get(self, request, *args, **kwargs):
-        definitions = self.service.get_all_definitions()
-
-        bookmarked_ids = set()
         if request.user and request.user.is_authenticated:
-            bookmarks = self.service.get_user_bookmarks(request.user)
-            bookmarked_ids = {b.definition.id for b in bookmarks}
-
-        data = [
-            {
-                "id": d.id,
-                "term": d.term,
-                "explanation": d.explanation,
-                "is_bookmarked": d.id in bookmarked_ids,
-            }
-            for d in definitions
-        ]
+            data = self.service.get_definitions_with_user_status(request.user)
+        else:
+            definitions = self.service.get_all_definitions()
+            data = [
+                {
+                    "id": d.id,
+                    "term": d.term,
+                    "explanation": d.explanation,
+                    "is_bookmarked": False,
+                }
+                for d in definitions
+            ]
         return Response(data)
+
 
 class BookmarkToggleView(APIView):
     """
@@ -47,6 +45,7 @@ class BookmarkToggleView(APIView):
             return Response({"status": "error", "message": str(e)}, status=status.HTTP_404_NOT_FOUND)
         except Exception as e:
             return Response({"status": "error", "message": "An unexpected error occurred."}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
 
 class UserBookmarksView(APIView):
     """

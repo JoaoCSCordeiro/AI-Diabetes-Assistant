@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import type { Definition } from '../../types/api';
 import { recordGamificationEvent } from '../../types/api';
-import { useAuth } from '../../context/AuthContext';
+import { useDefinitionService } from '../../services/definitionService';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -22,28 +22,23 @@ export default function Definitions() {
   const [searchTerm, setSearchTerm] = useState('');
   const [moduleMarked, setModuleMarked] = useState(false);
   const [showFavorites, setShowFavorites] = useState(false);
-  const { fetchWithAuth } = useAuth();
-
-  const loadDefinitions = useCallback(async () => {
-    try {
-      const res = await fetchWithAuth('/api/definitions/');
-      if (!res.ok) {
-        const errorData = await res.text();
-        throw new Error(`HTTP error! status: ${res.status}, message: ${errorData}`);
-      }
-      const data: Definition[] = await res.json();
-      setDefinitions(data);
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Unknown error';
-      setError(msg);
-    } finally {
-      setLoading(false);
-    }
-  }, [fetchWithAuth]);
+  const { fetchDefinitions, toggleBookmarkApi } = useDefinitionService();
 
   useEffect(() => {
+    const loadDefinitions = async () => {
+      try {
+        const data = await fetchDefinitions();
+        setDefinitions(data);
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : 'Unknown error';
+        setError(msg);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     void loadDefinitions();
-  }, [loadDefinitions]);
+  }, [fetchDefinitions]);
 
   const registerModuleCompletion = useCallback(
     async (term: string) => {
@@ -65,19 +60,7 @@ export default function Definitions() {
     e.stopPropagation();
     setActionError(null);
     try {
-      const res = await fetchWithAuth(`/api/definitions/${id}/bookmark/`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json().catch(() => ({ message: 'An unknown error occurred' }));
-        throw new Error(errorData.message || 'Failed to toggle bookmark');
-      }
-
-      const { bookmarked } = await res.json();
+      const { bookmarked } = await toggleBookmarkApi(id);
 
       setDefinitions((prev) =>
         prev.map((def) => (def.id === id ? { ...def, is_bookmarked: bookmarked } : def)),

@@ -1,9 +1,12 @@
 from abc import ABC, abstractmethod
 from typing import List
 from django.conf import settings
-from ..model.Model import Definition, Bookmark
+from ..model.Model import Definition
+from ..model.Bookmark import Bookmark
+from ..repository.BookmarkRepository import BookmarkRepository
 
 User = settings.AUTH_USER_MODEL
+
 
 class DefinitionRepository(ABC):
     @abstractmethod
@@ -14,22 +17,6 @@ class DefinitionRepository(ABC):
     def get_by_id(self, definition_id: int) -> Definition | None:
         pass
 
-class BookmarkRepository(ABC):
-    @abstractmethod
-    def add_bookmark(self, user: User, definition: Definition) -> Bookmark:
-        pass
-
-    @abstractmethod
-    def remove_bookmark(self, user: User, definition: Definition) -> None:
-        pass
-
-    @abstractmethod
-    def get_user_bookmarks(self, user: User) -> List[Bookmark]:
-        pass
-
-    @abstractmethod
-    def get_bookmark(self, user: User, definition: Definition) -> Bookmark | None:
-        pass
 
 class DefinitionService:
     def __init__(self, def_repository: DefinitionRepository, bookmark_repository: BookmarkRepository):
@@ -41,6 +28,21 @@ class DefinitionService:
 
     def get_user_bookmarks(self, user: User) -> List[Bookmark]:
         return self.bookmark_repository.get_user_bookmarks(user)
+
+    def get_definitions_with_user_status(self, user: User):
+        definitions = self.def_repository.get_all()
+        bookmarked_definitions = self.bookmark_repository.get_user_bookmarks(user)
+        bookmarked_ids = {b.definition.id for b in bookmarked_definitions}
+
+        return [
+            {
+                "id": d.id,
+                "term": d.term,
+                "explanation": d.explanation,
+                "bookmarked": d.id in bookmarked_ids,
+            }
+            for d in definitions
+        ]
 
     def toggle_bookmark(self, user: User, definition_id: int) -> bool:
         definition = self.def_repository.get_by_id(definition_id)

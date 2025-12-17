@@ -1,7 +1,8 @@
 from django.urls import path
 from ..view.View import DefinitionView, BookmarkToggleView, UserBookmarksView
 from ..service.Service import DefinitionService
-from ..repository.Repository import DjangoDefinitionRepository, DjangoBookmarkRepository
+from ..repository.Repository import DjangoDefinitionRepository
+from ..repository.BookmarkRepository import DjangoBookmarkRepository
 
 # Instantiate repositories and service
 def_repo = DjangoDefinitionRepository()
