@@ -22,8 +22,18 @@ class ReminderRepository(IReminderRepository):
         return Reminder.objects.create(user=user, **data)
 
     def update_reminder(self, reminder: Reminder, data: dict) -> Reminder:
+        allowed_fields = {
+            field.name
+            for field in reminder._meta.get_fields()
+            if getattr(field, "editable", False)
+            and not field.auto_created
+            and not getattr(field, "many_to_many", False)
+            and not getattr(field, "primary_key", False)
+        }
+
         for key, value in data.items():
-            setattr(reminder, key, value)
+            if key in allowed_fields:
+                setattr(reminder, key, value)
         reminder.save()
         return reminder
 
