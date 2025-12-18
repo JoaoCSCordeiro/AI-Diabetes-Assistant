@@ -1,5 +1,5 @@
 from typing import List
-from ..service.interfaces import DefinitionRepository
+from ..service.DefinitionRepository import DefinitionRepository
 from ..model.Model import Definition
 
 

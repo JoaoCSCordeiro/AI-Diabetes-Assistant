@@ -2,7 +2,7 @@ from typing import List
 from django.conf import settings
 from ..model.Model import Definition
 from ..model.Bookmark import Bookmark
-from ..service.interfaces import BookmarkRepository
+from ..service.BookmarkRepository import BookmarkRepository
 
 User = settings.AUTH_USER_MODEL
 
