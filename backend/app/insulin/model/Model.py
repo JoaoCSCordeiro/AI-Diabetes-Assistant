@@ -1,21 +1,19 @@
 from django.db import models
 from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.core.exceptions import ValidationError
 from django.utils import timezone
 from decimal import Decimal
 
+from .validators import (
+    INSULIN_TYPE_CHOICES,
+    InsulinType,
+    Dosage,
+    InsulinTypeOther,
+)
+
 
 class InsulinLog(models.Model):
-    INSULIN_TYPE_CHOICES = [
-        ('rapid_acting', 'Rapid Acting (e.g., Humalog, Novolog)'),
-        ('short_acting', 'Short Acting (e.g., Regular)'),
-        ('intermediate_acting', 'Intermediate Acting (e.g., NPH)'),
-        ('long_acting', 'Long Acting (e.g., Lantus, Levemir)'),
-        ('ultra_long_acting', 'Ultra Long Acting (e.g., Tresiba)'),
-        ('premixed', 'Premixed'),
-        ('other', 'Other'),
-    ]
-
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -53,16 +51,47 @@ class InsulinLog(models.Model):
         verbose_name = "Insulin Log"
         verbose_name_plural = "Insulin Logs"
 
-    def __str__(self):
-        if self.insulin_type == 'other' and self.insulin_type_other:
+    def clean(self):
+        """Validate all insulin log attributes using their respective value objects."""
+        super().clean()
+
+        if self.insulin_type is not None:
+            self.insulin_type = InsulinType.validate(self.insulin_type)
+
+        if self.dosage is not None:
+            self.dosage = Dosage.validate(self.dosage)
+
+        if self.insulin_type_other is not None:
+            self.insulin_type_other = InsulinTypeOther.validate(
+                self.insulin_type_other,
+                insulin_type=self.insulin_type
+            )
+
+        # Validate that insulin_type_other is provided when insulin_type is 'other'
+        if self.insulin_type == 'other' and not self.insulin_type_other:
+            raise ValidationError("insulin_type_other is required when insulin_type is 'other'")
+
+        # Clear insulin_type_other if insulin_type is not 'other'
+        if self.insulin_type and self.insulin_type != 'other':
+            self.insulin_type_other = None
+
+    def save(self, *args, **kwargs):
+        """Override save to call clean() for validation."""
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    def _str_(self):
+        if InsulinType.is_other(self.insulin_type) and self.insulin_type_other:
             return f'{self.user.username} - {self.dosage} units ({self.insulin_type_other}) at {self.timestamp}'
-        return f'{self.user.username} - {self.dosage} units ({self.get_insulin_type_display()}) at {self.timestamp}'
+        display_name = InsulinType.get_display_name(self.insulin_type)
+        return f'{self.user.username} - {self.dosage} units ({display_name}) at {self.timestamp}'
 
     def to_dict(self):
-        display = self.get_insulin_type_display()
-        if self.insulin_type == 'other' and self.insulin_type_other:
+        if InsulinType.is_other(self.insulin_type) and self.insulin_type_other:
             display = self.insulin_type_other
-        
+        else:
+            display = InsulinType.get_display_name(self.insulin_type)
+
         return {
             'id': self.id,
             'user_id': self.user.id,
@@ -74,4 +103,3 @@ class InsulinLog(models.Model):
             'created_at': self.created_at.isoformat(),
             'updated_at': self.updated_at.isoformat(),
         }
-

@@ -102,13 +102,13 @@ export interface BloodSugarLogResponse {
 }
 
 export type InsulinType =
-  | 'rapid_acting'
-  | 'short_acting'
-  | 'intermediate_acting'
-  | 'long_acting'
-  | 'ultra_long_acting'
-  | 'premixed'
-  | 'other';
+    | 'rapid_acting'
+    | 'short_acting'
+    | 'intermediate_acting'
+    | 'long_acting'
+    | 'ultra_long_acting'
+    | 'premixed'
+    | 'other';
 
 export interface InsulinLog {
   id: number;
@@ -168,28 +168,28 @@ export const addBloodSugarLog = async (log: BloodSugarLogInput): Promise<BloodSu
 };
 
 export const updateBloodSugarLog = async (
-  id: number,
-  log: Partial<BloodSugarLogInput>,
+    id: number,
+    log: Partial<BloodSugarLogInput>,
 ): Promise<BloodSugarLog> => {
   const response = await fetch(`${API_BASE_URL}/blood-sugar-logs/${id}/`, {
-    method: 'PUT',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(log),
-  });
-  if (!response.ok) {
-    throw new Error('Failed to update blood sugar log');
-  }
-  return response.json();
+  method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(log),
+});
+if (!response.ok) {
+  throw new Error('Failed to update blood sugar log');
+}
+return response.json();
 };
 
 export const deleteBloodSugarLog = async (id: number): Promise<void> => {
   const response = await fetch(`${API_BASE_URL}/blood-sugar-logs/${id}/`, {
-    method: 'DELETE',
-    headers: getAuthHeaders(),
-  });
-  if (!response.ok) {
-    throw new Error('Failed to delete blood sugar log');
-  }
+  method: 'DELETE',
+      headers: getAuthHeaders(),
+});
+if (!response.ok) {
+  throw new Error('Failed to delete blood sugar log');
+}
 };
 
 export const getBloodSugarPatterns = async (): Promise<BloodSugarPattern[]> => {
@@ -202,58 +202,11 @@ export const getBloodSugarPatterns = async (): Promise<BloodSugarPattern[]> => {
   return response.json();
 };
 
-export const getInsulinLogs = async (): Promise<InsulinLog[]> => {
-  const response = await fetch(`${API_BASE_URL}/insulin-logs/`, {
-    headers: getAuthHeaders(),
-  });
-  if (!response.ok) {
-    throw new Error('Failed to fetch insulin logs');
-  }
-  return response.json();
-};
 
-export const addInsulinLog = async (log: InsulinLogInput): Promise<InsulinLogResponse> => {
-  const response = await fetch(`${API_BASE_URL}/insulin-logs/`, {
-    method: 'POST',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(log),
-  });
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({ error: 'Failed to add insulin log' }));
-    throw new Error(errorData.error || 'Failed to add insulin log');
-  }
-  return response.json();
-};
-
-export const updateInsulinLog = async (
-  id: number,
-  log: Partial<InsulinLogInput>,
-): Promise<InsulinLogResponse> => {
-  const response = await fetch(`${API_BASE_URL}/insulin-logs/${id}/`, {
-    method: 'PUT',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(log),
-  });
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({ error: 'Failed to update insulin log' }));
-    throw new Error(errorData.error || 'Failed to update insulin log');
-  }
-  return response.json();
-};
-
-export const deleteInsulinLog = async (id: number): Promise<void> => {
-  const response = await fetch(`${API_BASE_URL}/insulin-logs/${id}/`, {
-    method: 'DELETE',
-    headers: getAuthHeaders(),
-  });
-  if (!response.ok) {
-    throw new Error('Failed to delete insulin log');
-  }
-};
 
 export const recordGamificationEvent = async (
-  event: string,
-  payload?: Record<string, unknown>,
+    event: string,
+    payload?: Record<string, unknown>,
 ): Promise<GamificationEventResponse> => {
   const response = await fetch(`${API_BASE_URL}/gamification/event`, {
     method: 'POST',

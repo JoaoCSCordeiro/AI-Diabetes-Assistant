@@ -26,13 +26,13 @@ class Migration(migrations.Migration):
                     "insulin_type",
                     models.CharField(
                         choices=[
-                            ("rapid_acting", "Rapid Acting (e.g., Humalog, Novolog)"),
-                            ("short_acting", "Short Acting (e.g., Regular)"),
-                            ("intermediate_acting", "Intermediate Acting (e.g., NPH)"),
-                            ("long_acting", "Long Acting (e.g., Lantus, Levemir)"),
-                            ("ultra_long_acting", "Ultra Long Acting (e.g., Tresiba)"),
-                            ("premixed", "Premixed"),
-                            ("other", "Other"),
+                            ("rapid_acting", "Ação Rápida (ex.: Humalog, Novolog)"),
+                            ("short_acting", "Ação Curta (ex.: Regular)"),
+                            ("intermediate_acting", "Ação Intermediária (ex.: NPH)"),
+                            ("long_acting", "Ação Longa (ex.: Lantus, Levemir)"),
+                            ("ultra_long_acting", "Ação Ultra Longa (ex.: Tresiba)"),
+                            ("premixed", "Pré-misturada"),
+                            ("other", "Outro"),
                         ],
                         help_text="Type of insulin administered",
                         max_length=30,
@@ -75,4 +75,3 @@ class Migration(migrations.Migration):
             },
         ),
     ]
-
