@@ -35,8 +35,8 @@ class ReminderService(IReminderService):
     def create_reminder(
         self, user: User, title: str, notification_time: str
     ) -> ReminderResponse:
-        n_time = self._parse_time(notification_time)
-        data = {"title": title, "notification_time": n_time}
+        parsed_time = self._parse_time(notification_time)
+        data = {"title": title, "notification_time": parsed_time}
         reminder = self.repo.create_reminder(user, data)
         return ReminderMapper.to_dto(reminder)
 
