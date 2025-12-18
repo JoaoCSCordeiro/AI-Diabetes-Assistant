@@ -61,13 +61,21 @@ class ReminderDetailView(APIView):
 
     def _update(self, request, pk):
         service = get_service()
-
-        updated = service.update_reminder(request.user, pk, request.data)
-        if updated is None:
+        try:
+            updated = service.update_reminder(request.user, pk, request.data)
+            if updated is None:
+                return Response(
+                    {"error": "Reminder not found"}, status=status.HTTP_404_NOT_FOUND
+                )
+            return Response(updated.dict(), status=status.HTTP_200_OK)
+        except ValidationError as e:
+            return Response(e.errors(), status=status.HTTP_400_BAD_REQUEST)
+        except ValueError as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
             return Response(
-                {"error": "Reminder not found"}, status=status.HTTP_404_NOT_FOUND
+                {"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
-        return Response(updated.dict(), status=status.HTTP_200_OK)
 
     def delete(self, request, pk):
         service = get_service()
