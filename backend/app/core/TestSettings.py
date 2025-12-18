@@ -37,4 +37,5 @@ INSTALLED_APPS = [
     "app.bloodsugar",
     "app.gamification.configuration.configuration.TestGamificationConfig",
     "app.profiles",
+    "reminders",
 ]
