@@ -6,4 +6,5 @@ urlpatterns = [
     path("api/", include("bloodsugar.api.Route")),
     path("api/", include("profiles.api.Route")),
     path("api/", include("gamification.api.Route")),
+    path("api/", include("reminders.api.Route")),
 ]
