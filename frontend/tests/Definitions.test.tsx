@@ -1,9 +1,16 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Mock } from 'vitest';
 import Definitions from '../src/components/domain/Definitions';
 import { recordGamificationEvent } from '../src/types/api';
+
+vi.mock('../src/context/AuthContext', () => ({
+  useAuth: () => ({
+    user: { id: 1, username: 'TestUser' },
+    accessToken: 'fake-token',
+    fetchWithAuth: vi.fn((url, options) => fetch(url, options)),
+  }),
+}));
 
 vi.mock('../src/types/api', async () => {
   const actual = await vi.importActual<object>('../src/types/api');
@@ -14,7 +21,6 @@ vi.mock('../src/types/api', async () => {
 });
 
 const recordMock = vi.mocked(recordGamificationEvent);
-const originalFetch = global.fetch;
 
 const sampleDefinitions = [
   { term: 'Insulina', explanation: 'Hormona que reduz glicemia.' },
@@ -24,14 +30,16 @@ const sampleDefinitions = [
 describe('Definitions component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    global.fetch = vi.fn().mockResolvedValue({
+    // Default fetch mock for success cases
+    vi.spyOn(global, 'fetch').mockResolvedValue({
       ok: true,
       json: async () => sampleDefinitions,
-    }) as unknown as typeof fetch;
+    } as Response);
   });
 
   afterEach(() => {
-    global.fetch = originalFetch;
+    // Restore all mocks after each test
+    vi.restoreAllMocks();
   });
 
   it('filters definitions by search term', async () => {
@@ -56,11 +64,12 @@ describe('Definitions component', () => {
   });
 
   it('shows error when fetch fails', async () => {
-    (global.fetch as Mock).mockResolvedValueOnce({
+    // Override the default mock for this specific test
+    vi.spyOn(global, 'fetch').mockResolvedValueOnce({
       ok: false,
       status: 500,
       text: async () => 'boom',
-    });
+    } as Response);
 
     render(<Definitions />);
 

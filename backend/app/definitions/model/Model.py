@@ -12,5 +12,5 @@ class Definition(models.Model):
         verbose_name = "Definition"
         verbose_name_plural = "Definitions"
 
-    def __str__(self) -> str:  
+    def __str__(self) -> str:
         return self.term
