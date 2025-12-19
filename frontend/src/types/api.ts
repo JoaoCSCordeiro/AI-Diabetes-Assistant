@@ -101,6 +101,40 @@ export interface BloodSugarLogResponse {
   awarded: TrophyAward[];
 }
 
+export type InsulinType =
+    | 'rapid_acting'
+    | 'short_acting'
+    | 'intermediate_acting'
+    | 'long_acting'
+    | 'ultra_long_acting'
+    | 'premixed'
+    | 'other';
+
+export interface InsulinLog {
+  id: number;
+  user_id: number;
+  insulin_type: InsulinType;
+  insulin_type_display: string;
+  insulin_type_other?: string | null;
+  dosage: number;
+  timestamp: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type InsulinLogInput = {
+  insulin_type: InsulinType;
+  dosage: number;
+  timestamp?: string;
+  insulin_type_other?: string;
+};
+
+export interface InsulinLogResponse {
+  message: string;
+  log: InsulinLog;
+  awarded: TrophyAward[];
+}
+
 const API_BASE_URL = '/api';
 
 const getAuthHeaders = () => {
@@ -134,28 +168,28 @@ export const addBloodSugarLog = async (log: BloodSugarLogInput): Promise<BloodSu
 };
 
 export const updateBloodSugarLog = async (
-  id: number,
-  log: Partial<BloodSugarLogInput>,
+    id: number,
+    log: Partial<BloodSugarLogInput>,
 ): Promise<BloodSugarLog> => {
   const response = await fetch(`${API_BASE_URL}/blood-sugar-logs/${id}/`, {
-    method: 'PUT',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(log),
-  });
-  if (!response.ok) {
-    throw new Error('Failed to update blood sugar log');
-  }
-  return response.json();
+  method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(log),
+});
+if (!response.ok) {
+  throw new Error('Failed to update blood sugar log');
+}
+return response.json();
 };
 
 export const deleteBloodSugarLog = async (id: number): Promise<void> => {
   const response = await fetch(`${API_BASE_URL}/blood-sugar-logs/${id}/`, {
-    method: 'DELETE',
-    headers: getAuthHeaders(),
-  });
-  if (!response.ok) {
-    throw new Error('Failed to delete blood sugar log');
-  }
+  method: 'DELETE',
+      headers: getAuthHeaders(),
+});
+if (!response.ok) {
+  throw new Error('Failed to delete blood sugar log');
+}
 };
 
 export const getBloodSugarPatterns = async (): Promise<BloodSugarPattern[]> => {
@@ -168,9 +202,11 @@ export const getBloodSugarPatterns = async (): Promise<BloodSugarPattern[]> => {
   return response.json();
 };
 
+
+
 export const recordGamificationEvent = async (
-  event: string,
-  payload?: Record<string, unknown>,
+    event: string,
+    payload?: Record<string, unknown>,
 ): Promise<GamificationEventResponse> => {
   const response = await fetch(`${API_BASE_URL}/gamification/event`, {
     method: 'POST',
