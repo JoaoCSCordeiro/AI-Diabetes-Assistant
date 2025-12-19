@@ -83,7 +83,10 @@ export default function Auth() {
     if (mode !== 'login') return;
     if (!GOOGLE_CLIENT_ID) return;
 
+    let cancelled = false;
+
     const initializeGoogleButton = () => {
+      if (cancelled) return;
       if (!window.google || !googleButtonRef.current) return;
 
       googleButtonRef.current.innerHTML = '';
@@ -113,29 +116,23 @@ export default function Auth() {
       });
     };
 
-    const existingScript = document.querySelector<HTMLScriptElement>(
-      'script[data-google-identity="true"]',
-    );
-
-    if (existingScript) {
-      if (window.google) {
-        initializeGoogleButton();
-      } else {
-        existingScript.addEventListener('load', initializeGoogleButton);
-      }
-      return;
-    }
-
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
     script.defer = true;
-    script.dataset.googleIdentity = 'true';
     script.onload = initializeGoogleButton;
+    script.onerror = () => {
+      // Silently ignore load errors; the rest of the form still works.
+    };
     document.body.appendChild(script);
 
     return () => {
+      cancelled = true;
       script.onload = null;
+      script.onerror = null;
+      if (script.parentNode) {
+        script.parentNode.removeChild(script);
+      }
     };
   }, [mode, navigate, loginWithGoogle]);
 

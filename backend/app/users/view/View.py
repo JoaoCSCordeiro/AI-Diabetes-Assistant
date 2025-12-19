@@ -11,8 +11,8 @@ from ..api.serializers import (
 )
 from django.contrib.auth import get_user_model
 from ..service.Service import UserService
-from ..service.oauth_providers import GoogleOAuthProvider
 from ..repository.Repository import UserRepository
+from .configuration import get_user_service, get_oauth_provider
 from rest_framework_simplejwt.tokens import RefreshToken
 
 User = get_user_model()
@@ -51,8 +51,8 @@ class PasswordResetRequestView(APIView):
         serializer = PasswordResetRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         
-        # Initialize service
-        user_service = UserService(UserRepository())
+        # Initialize service via configuration
+        user_service = get_user_service()
         
         # Send password reset email
         user_service.request_password_reset(
@@ -75,8 +75,8 @@ class PasswordResetConfirmView(APIView):
         serializer = PasswordResetConfirmSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         
-        # Initialize service
-        user_service = UserService(UserRepository())
+        # Initialize service via configuration
+        user_service = get_user_service()
         
         try:
             user_service.confirm_password_reset(
@@ -98,8 +98,8 @@ class GoogleLoginView(APIView):
 
         raw_id_token = serializer.validated_data["id_token"]
 
-        user_service = UserService(UserRepository())
-        provider = GoogleOAuthProvider()
+        user_service = get_user_service()
+        provider = get_oauth_provider()
 
         try:
             user = user_service.authenticate_with_oauth(provider, raw_id_token)
