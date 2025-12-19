@@ -11,6 +11,7 @@ from django.contrib.auth.tokens import default_token_generator
 from django.utils.http import urlsafe_base64_decode
 from django.utils.encoding import force_str
 from django.conf import settings
+from .oauth_providers import OAuthProvider
 
 User = get_user_model()
 
@@ -104,3 +105,18 @@ class UserService:
         user.save()
         
         return True
+
+    def authenticate_with_oauth(self, provider: OAuthProvider, id_token: str) -> AbstractBaseUser:
+        """
+        Authenticates or creates a user using an OAuth provider adapter.
+        Returns the authenticated user.
+        """
+        email = provider.get_email(id_token).strip().lower()
+        if not email:
+            raise ValueError("Email not provided by OAuth provider")
+
+        user = self.repo.get_by_email(email)
+        if user:
+            return user
+
+        return self.repo.create_user(username=email, password="", email=email)
