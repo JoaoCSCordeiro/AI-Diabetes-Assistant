@@ -42,6 +42,21 @@ export const authService = {
     return res.json();
   },
 
+  async loginWithGoogle(idToken: string): Promise<AuthResponse> {
+    const res = await fetch(`${API_BASE}/auth/google`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id_token: idToken }),
+    });
+
+    if (!res.ok) {
+      const rawText = await res.text();
+      throw new Error(rawText || 'Falha no login com Google');
+    }
+
+    return res.json();
+  },
+
   async register(
     username: string,
     password: string,
