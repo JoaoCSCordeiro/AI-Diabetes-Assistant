@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     "bloodsugar",
     "gamification.configuration.configuration.GamificationConfig",
     "profiles",
+    "reminders",
     "django.contrib.sites",
     "allauth",
     "allauth.account",
