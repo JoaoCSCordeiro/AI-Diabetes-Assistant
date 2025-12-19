@@ -62,5 +62,8 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     new_password = serializers.CharField(required=True, validators=[validate_password])
 
     def validate_new_password(self, value):
-        # Additional validation is done in the service layer
         return value
+
+
+class GoogleAuthSerializer(serializers.Serializer):
+    id_token = serializers.CharField(required=True)

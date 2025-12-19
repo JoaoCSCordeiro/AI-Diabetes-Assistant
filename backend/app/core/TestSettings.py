@@ -38,4 +38,5 @@ INSTALLED_APPS = [
     "app.gamification.configuration.configuration.TestGamificationConfig",
     "app.profiles",
     "app.insulin.apps.TestInsulinConfig",
+    "app.reminders",
 ]
