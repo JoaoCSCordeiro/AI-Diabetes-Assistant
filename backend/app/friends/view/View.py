@@ -2,10 +2,9 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
 from django.contrib.auth import get_user_model
-from django.db.models import Count
 from ..service.Service import FriendService
 from ..repository.Repository import DjangoFriendRepository
-from gamification.model.Model import UserTrophy
+from ..mapper.Mapper import FriendMapper
 
 User = get_user_model()
 
@@ -17,25 +16,8 @@ class FriendListView(APIView):
         repo = DjangoFriendRepository()
         service = FriendService(repo)
 
-        # Get friends and add the current user to the list
-        friends = list(service.get_friends(request.user))
-        all_users = friends + [request.user]
-
-        # Get trophy counts for all users in a single query
-        user_ids = [user.id for user in all_users]
-        trophy_counts = UserTrophy.objects.filter(user_id__in=user_ids).values('user_id').annotate(trophy_count=Count('id'))
-
-        # Create a dictionary for easy lookup
-        trophy_map = {item['user_id']: item['trophy_count'] for item in trophy_counts}
-
-        # Prepare the response data
-        response_data = [
-            {
-                "username": user.username,
-                "trophy_count": trophy_map.get(user.id, 0),
-            }
-            for user in all_users
-        ]
+        users, trophy_counts = service.get_friends_with_trophy_counts(request.user)
+        response_data = FriendMapper.to_friend_list_dto(users, trophy_counts)
 
         return Response(response_data, status=status.HTTP_200_OK)
 
@@ -97,20 +79,12 @@ class FriendTrophyView(APIView):
         repo = DjangoFriendRepository()
         service = FriendService(repo)
         try:
-            friend_user = User.objects.get(username=username)
-        except User.DoesNotExist:
-            return Response({"error": "User not found."}, status=status.HTTP_404_NOT_FOUND)
-
-        if not service.repository.are_friends(request.user, friend_user) and request.user != friend_user:
-            return Response({"error": "You are not friends with this user."}, status=status.HTTP_403_FORBIDDEN)
-
-        user_trophies = UserTrophy.objects.filter(user=friend_user).select_related('trophy')
-        trophies_data = [
-            {
-                "name": ut.trophy.name,
-                "description": ut.trophy.description,
-                "awarded_at": ut.awarded_at,
-            }
-            for ut in user_trophies
-        ]
-        return Response({"trophies": trophies_data}, status=status.HTTP_200_OK)
+            trophies = service.get_friend_trophies(request.user, username)
+            response_data = FriendMapper.to_trophy_list_dto(trophies)
+            return Response(response_data, status=status.HTTP_200_OK)
+        except Exception as e:
+            if "User not found" in str(e):
+                return Response({"error": str(e)}, status=status.HTTP_404_NOT_FOUND)
+            elif "not friends" in str(e):
+                return Response({"error": str(e)}, status=status.HTTP_403_FORBIDDEN)
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)

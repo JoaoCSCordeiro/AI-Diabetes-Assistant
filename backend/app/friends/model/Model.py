@@ -7,18 +7,29 @@ User = get_user_model()
 
 class Friendship(models.Model):
     """Represents a friendship between two users."""
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='friends')
-    friend = models.ForeignKey(User, on_delete=models.CASCADE, related_name='friend_of')
+    user1 = models.ForeignKey(User, on_delete=models.CASCADE, related_name='friendships1')
+    user2 = models.ForeignKey(User, on_delete=models.CASCADE, related_name='friendships2')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        unique_together = ('user', 'friend')
+        unique_together = ('user1', 'user2')
         ordering = ['-created_at']
         verbose_name = "Friendship"
         verbose_name_plural = "Friendships"
 
     def __str__(self):
-        return f"{self.user.username} is friends with {self.friend.username}"
+        return f"{self.user1.username} and {self.user2.username} are friends"
+
+    def clean(self):
+        if self.user1 == self.user2:
+            raise ValidationError("Users cannot be friends with themselves.")
+        if self.user1.id > self.user2.id:
+            # Ensure user1.id < user2.id to avoid duplicates (e.g. A-B and B-A)
+            self.user1, self.user2 = self.user2, self.user1
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
 
 
 class FriendRequest(models.Model):
