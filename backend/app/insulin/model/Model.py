@@ -5,11 +5,12 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 from decimal import Decimal
 
-from .validators import (
+from .values import (
     INSULIN_TYPE_CHOICES,
     InsulinType,
     Dosage,
     InsulinTypeOther,
+    InsulinLogTimestamp,
 )
 
 
@@ -67,11 +68,19 @@ class InsulinLog(models.Model):
                 insulin_type=self.insulin_type
             )
 
-        # Validate that insulin_type_other is provided when insulin_type is 'other'
+        if self.timestamp is not None:
+            birth_date = None
+            try:
+                if hasattr(self.user, 'profile') and self.user.profile.birth_date:
+                    birth_date = self.user.profile.birth_date
+            except AttributeError:
+                pass
+
+            self.timestamp = InsulinLogTimestamp.validate(self.timestamp, birth_date=birth_date)
+
         if self.insulin_type == 'other' and not self.insulin_type_other:
             raise ValidationError("insulin_type_other is required when insulin_type is 'other'")
 
-        # Clear insulin_type_other if insulin_type is not 'other'
         if self.insulin_type and self.insulin_type != 'other':
             self.insulin_type_other = None
 
@@ -80,7 +89,7 @@ class InsulinLog(models.Model):
         self.full_clean()
         super().save(*args, **kwargs)
 
-    def _str_(self):
+    def __str__(self):
         if InsulinType.is_other(self.insulin_type) and self.insulin_type_other:
             return f'{self.user.username} - {self.dosage} units ({self.insulin_type_other}) at {self.timestamp}'
         display_name = InsulinType.get_display_name(self.insulin_type)
@@ -101,5 +110,5 @@ class InsulinLog(models.Model):
             'dosage': float(self.dosage),
             'timestamp': self.timestamp.isoformat(),
             'created_at': self.created_at.isoformat(),
-            'updated_at': self.updated_at.isoformat(),
+            'updated_at': self.updated_at.isoformat()
         }

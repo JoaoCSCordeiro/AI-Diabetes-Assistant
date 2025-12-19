@@ -1,5 +1,5 @@
 from .Model import InsulinLog
-from .validators import (
+from .values import (
     INSULIN_TYPE_CHOICES,
     InsulinType,
     Dosage,

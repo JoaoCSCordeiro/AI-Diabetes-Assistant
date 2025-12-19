@@ -78,7 +78,6 @@ class InsulinService:
         if GAMIFICATION_AVAILABLE:
             try:
                 gamification_service = GamificationService(GamificationRepository())
-                gamification_service.ensure_bootstrap()
                 result = gamification_service.record_event(user, "insulin_logged")
                 awarded = result.get("awarded", [])
             except Exception:
