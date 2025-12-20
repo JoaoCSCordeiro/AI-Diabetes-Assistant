@@ -24,6 +24,7 @@ const buildAuthValue = (overrides: Partial<AuthContextValue>): AuthContextValue 
     loading: false,
     error: null,
     login: vi.fn(),
+    loginWithGoogle: vi.fn(),
     logout: vi.fn(),
     register: vi.fn(),
     fetchWithAuth: vi.fn(),

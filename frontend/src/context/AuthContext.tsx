@@ -143,6 +143,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [saveTokens, loadUserAndProfile],
   );
 
+  const loginWithGoogle = useCallback(
+    async (idToken: string) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await authService.loginWithGoogle(idToken);
+        saveTokens({ access: data.access, refresh: data.refresh });
+        await loadUserAndProfile(data.access);
+      } catch (e) {
+        if (e instanceof Error) setError(e.message);
+        throw e;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [saveTokens, loadUserAndProfile],
+  );
+
   const register = useCallback(
     async (username: string, password: string, email: string, password_confirm?: string) => {
       setLoading(true);
@@ -207,6 +225,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     loading,
     error,
     login,
+    loginWithGoogle,
     logout,
     register,
     fetchWithAuth,

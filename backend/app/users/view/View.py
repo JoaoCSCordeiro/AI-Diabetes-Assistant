@@ -2,15 +2,18 @@ from rest_framework import generics, status, permissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from ..api.serializers import (
-    RegisterSerializer, 
-    UserSerializer, 
+    RegisterSerializer,
+    UserSerializer,
     PasswordChangeSerializer,
     PasswordResetRequestSerializer,
-    PasswordResetConfirmSerializer
+    PasswordResetConfirmSerializer,
+    GoogleAuthSerializer,
 )
 from django.contrib.auth import get_user_model
 from ..service.Service import UserService
 from ..repository.Repository import UserRepository
+from .configuration import get_user_service, get_oauth_provider
+from rest_framework_simplejwt.tokens import RefreshToken
 
 User = get_user_model()
 
@@ -48,8 +51,8 @@ class PasswordResetRequestView(APIView):
         serializer = PasswordResetRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         
-        # Initialize service
-        user_service = UserService(UserRepository())
+        # Initialize service via configuration
+        user_service = get_user_service()
         
         # Send password reset email
         user_service.request_password_reset(
@@ -72,8 +75,8 @@ class PasswordResetConfirmView(APIView):
         serializer = PasswordResetConfirmSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         
-        # Initialize service
-        user_service = UserService(UserRepository())
+        # Initialize service via configuration
+        user_service = get_user_service()
         
         try:
             user_service.confirm_password_reset(
@@ -81,12 +84,34 @@ class PasswordResetConfirmView(APIView):
                 token=serializer.validated_data['token'],
                 new_password=serializer.validated_data['new_password']
             )
-            return Response(
-                {"detail": "Password has been reset successfully."},
-                status=status.HTTP_200_OK
-            )
+            return Response({"detail": "Password has been reset successfully."}, status=status.HTTP_200_OK)
         except ValueError as e:
-            return Response(
-                {"detail": str(e)},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+            return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class GoogleLoginView(APIView):
+    permission_classes = (permissions.AllowAny,)
+
+    def post(self, request):
+        serializer = GoogleAuthSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        raw_id_token = serializer.validated_data["id_token"]
+
+        user_service = get_user_service()
+        provider = get_oauth_provider()
+
+        try:
+            user = user_service.authenticate_with_oauth(provider, raw_id_token)
+        except ValueError as e:
+            return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+        refresh = RefreshToken.for_user(user)
+
+        return Response(
+            {
+                "access": str(refresh.access_token),
+                "refresh": str(refresh),
+            },
+            status=status.HTTP_200_OK,
+        )
