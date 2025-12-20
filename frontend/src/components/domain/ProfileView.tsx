@@ -18,6 +18,7 @@ import {
   Target,
   Edit2,
   HeartPulse,
+  FileText,
 } from 'lucide-react';
 
 export default function ProfileView() {
@@ -148,10 +149,16 @@ export default function ProfileView() {
           <h1 className="text-3xl font-bold tracking-tight">O Meu Perfil</h1>
           <p className="text-muted-foreground mt-1">Consulte os seus dados pessoais e de saúde.</p>
         </div>
-        <Button onClick={() => navigate('/profile/edit')} className="gap-2">
-          <Edit2 className="h-4 w-4" />
-          Editar Perfil
-        </Button>
+        <div className="flex gap-2">
+          <Button onClick={() => navigate('/profile/reports')} className="gap-2" variant="outline">
+            <FileText className="h-4 w-4" />
+            Relatórios
+          </Button>
+          <Button onClick={() => navigate('/profile/edit')} className="gap-2">
+            <Edit2 className="h-4 w-4" />
+            Editar Perfil
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
