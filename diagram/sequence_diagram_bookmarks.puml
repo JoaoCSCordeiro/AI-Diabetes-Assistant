@@ -1,0 +1,66 @@
+@startuml
+autonumber
+title Sequence Diagram: Manage Bookmarks
+
+actor "User" as User
+participant "Frontend (React)" as FE
+participant "BookmarkService" as Service
+participant "Backend API (Django)" as API
+database "Database" as DB
+
+== Scenario 1: Accessing Bookmarks ==
+
+User -> FE: Access "Definitions/Bookmarks" Page
+activate FE
+
+FE -> Service: getBookmarks()
+activate Service
+
+Service -> API: GET /api/bookmarks/
+activate API
+
+API -> DB: Query (Select * from bookmarks where user_id = X)
+activate DB
+DB --> API: Return Bookmark Records
+deactivate DB
+
+API --> Service: JSON Response (List of Bookmarks)
+deactivate API
+
+Service --> FE: Return Data
+deactivate Service
+
+FE -> FE: Render Bookmark List
+FE --> User: Display Bookmarks
+deactivate FE
+
+== Scenario 2: Adding a New Bookmark ==
+
+User -> FE: Click "Bookmark" Icon (on a Definition)
+activate FE
+
+FE -> Service: createBookmark(definitionId)
+activate Service
+
+Service -> API: POST /api/bookmarks/
+note right of Service: Body: { definition_id: 123 }
+activate API
+
+API -> API: Validate User & Definition
+
+API -> DB: Insert (user_id, definition_id)
+activate DB
+DB --> API: Success
+deactivate DB
+
+API --> Service: 201 Created (Bookmark Object)
+deactivate API
+
+Service --> FE: Return Success
+deactivate Service
+
+FE -> FE: Update UI (Toggle Icon State)
+FE --> User: Show "Bookmarked" Feedback
+deactivate FE
+
+@enduml
