@@ -8,6 +8,6 @@ urlpatterns = [
     path("api/", include("gamification.api.Route")),
     path("api/", include("insulin.api.Route")),
     path("api/", include("reminders.api.Route")),
-    path('accounts/', include('allauth.urls')),
-
+    path("api/reports/", include("reports.api.Route")),
+    path("accounts/", include("allauth.urls")),
 ]

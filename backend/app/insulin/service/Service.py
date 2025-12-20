@@ -1,5 +1,5 @@
 from typing import Optional, List, Dict, Any
-from datetime import datetime
+from datetime import datetime, date
 from django.contrib.auth import get_user_model
 from django.db.models import QuerySet
 from django.core.exceptions import ValidationError
@@ -12,6 +12,7 @@ User = get_user_model()
 try:
     from gamification.service.Service import GamificationService
     from gamification.repository.Repository import GamificationRepository
+
     GAMIFICATION_AVAILABLE = True
 except ImportError:
     GAMIFICATION_AVAILABLE = False
@@ -51,12 +52,12 @@ class InsulinService:
         return log.to_dict()
 
     def create_log(
-            self,
-            user: User,
-            insulin_type: str,
-            dosage: float,
-            timestamp: Optional[str] = None,
-            insulin_type_other: Optional[str] = None,
+        self,
+        user: User,
+        insulin_type: str,
+        dosage: float,
+        timestamp: Optional[str] = None,
+        insulin_type_other: Optional[str] = None,
     ) -> Dict[str, Any]:
         parsed_timestamp = self._parse_timestamp(timestamp)
 
@@ -84,19 +85,16 @@ class InsulinService:
                 # Silently fail if gamification fails - don't break the main flow
                 pass
 
-        return {
-            "log": log_dict,
-            "awarded": awarded
-        }
+        return {"log": log_dict, "awarded": awarded}
 
     def update_log(
-            self,
-            log_id: int,
-            user: User,
-            insulin_type: Optional[str] = None,
-            dosage: Optional[float] = None,
-            timestamp: Optional[str] = None,
-            insulin_type_other: Optional[str] = None,
+        self,
+        log_id: int,
+        user: User,
+        insulin_type: Optional[str] = None,
+        dosage: Optional[float] = None,
+        timestamp: Optional[str] = None,
+        insulin_type_other: Optional[str] = None,
     ) -> Optional[Dict[str, Any]]:
         parsed_timestamp = self._parse_timestamp(timestamp)
 
@@ -114,3 +112,9 @@ class InsulinService:
 
     def delete_log(self, log_id: int, user: User) -> bool:
         return self.repository.delete(log_id, user)
+
+    def get_total_injections(
+        self, user_id: int, start_date: date, end_date: date
+    ) -> int:
+        user = User.objects.get(pk=user_id)
+        return self.repository.count_by_user_and_date_range(user, start_date, end_date)
