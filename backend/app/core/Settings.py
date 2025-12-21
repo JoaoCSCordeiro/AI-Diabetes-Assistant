@@ -10,7 +10,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-insecure-key")
 DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"
 ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "*").split(",")
-GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID") or os.getenv("Google_OAuth_Client_ID", "")
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID") or os.getenv(
+    "Google_OAuth_Client_ID", ""
+)
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET") or os.getenv(
     "Google_OAuth_Client_Secret", ""
 )
@@ -36,6 +38,7 @@ INSTALLED_APPS = [
     "friends",
     "insulin.apps.InsulinConfig",
     "reminders",
+    "reports",
     "django.contrib.sites",
     "allauth",
     "allauth.account",
@@ -145,7 +148,6 @@ SIMPLE_JWT = {
     "BLACKLIST_AFTER_ROTATION": False,
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
-
 
 
 CORS_ALLOW_ALL_ORIGINS = True

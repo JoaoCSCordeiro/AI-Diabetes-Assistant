@@ -39,4 +39,5 @@ INSTALLED_APPS = [
     "app.profiles",
     "app.insulin.apps.TestInsulinConfig",
     "app.reminders",
+    "app.reports",
 ]

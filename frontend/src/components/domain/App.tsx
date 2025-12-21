@@ -25,6 +25,8 @@ import { RemindersView } from './RemindersView';
 import { GlobalNotificationManager } from './GlobalNotificationManager';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import ReportsPage from './ReportsPage';
+import { Toaster } from '@/components/ui/sonner';
 import FriendsPage from '../friends/FriendsPage';
 import TrophyComparePage from '../friends/TrophyComparePage';
 
@@ -190,6 +192,14 @@ export default function App() {
               }
             />
             <Route
+              path="/profile/reports"
+              element={
+                <ProtectedRoute>
+                  <ReportsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/achievements"
               element={
                 <ProtectedRoute>
@@ -225,6 +235,7 @@ export default function App() {
             <Route path="/reset-password/:uidb64/:token" element={<PasswordResetConfirm />} />
           </Routes>
         </main>
+        <Toaster />
       </div>
     </Router>
   );

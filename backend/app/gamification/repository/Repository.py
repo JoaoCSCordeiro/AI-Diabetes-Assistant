@@ -61,3 +61,20 @@ class GamificationRepository:
             ut.awarded_at = timezone.now()
             ut.save(update_fields=["awarded_at"])
         return ut
+
+    def get_modulo_concluido_count_in_range(
+        self, user_id: int, start_date: date, end_date: date
+    ) -> int:
+        from django.db.models import Sum
+
+        return (
+            Progress.objects.filter(
+                user_id=user_id,
+                code="modulo_concluido",
+                last_event_date__range=(start_date, end_date),
+            ).aggregate(Sum("count"))["count__sum"]
+            or 0
+        )
+
+    def get_trophy_by_code(self, code: str) -> Trophy:
+        return Trophy.objects.get(code=code)

@@ -74,17 +74,16 @@ class GamificationService:
             prog.last_event_date = today
             prog.last_event_at = now
             prog.save()
-            trophy = Trophy.objects.get(code="serie_glicemia_7_dias")
+            trophy = self.repo.get_trophy_by_code("serie_glicemia_7_dias")
             if prog.streak >= trophy.threshold:
                 ut = self.repo.award_trophy(user, trophy)
                 awarded.append({
-                    "trophy": trophy.code,
-                    "name": trophy.name,
-                    "awarded_at": ut.awarded_at.isoformat(),
+                        "trophy": trophy.code,
+                        "name": trophy.name,
+                        "awarded_at": ut.awarded_at.isoformat(),
                 })
-
         elif event == "module_completed":
-            trophy = Trophy.objects.get(code="modulo_concluido")
+            trophy = self.repo.get_trophy_by_code("modulo_concluido")
             prog = self.repo.get_or_create_progress(user, code="modulo_concluido")
             prog.count += 1
             prog.last_event_at = now
@@ -95,9 +94,9 @@ class GamificationService:
             if prev is None:
                 ut = self.repo.award_trophy(user, trophy)
                 awarded.append({
-                    "trophy": trophy.code,
-                    "name": trophy.name,
-                    "awarded_at": ut.awarded_at.isoformat(),
+                        "trophy": trophy.code,
+                        "name": trophy.name,
+                        "awarded_at": ut.awarded_at.isoformat(),
                 })
 
         else:
@@ -118,12 +117,25 @@ class GamificationService:
             if completed and current >= t.threshold:
                 continue
             items.append({
-                "code": code,
-                "name": t.name,
-                "description": t.description,
-                "requirement": t.requirement_type,
-                "threshold": t.threshold,
-                "current": current,
-                "completed": completed,
+                    "code": code,
+                    "name": t.name,
+                    "description": t.description,
+                    "requirement": t.requirement_type,
+                    "threshold": t.threshold,
+                    "current": current,
+                    "completed": completed,
             })
         return items
+
+    def get_learned_definitions_count(
+        self, user_id: int, start_date: date, end_date: date
+    ) -> int:
+        """
+        Returns the number of definitions learned.
+        Note: Currently relies on 'modulo_concluido' progress count.
+        Since Progress only stores total count and last_update, filtering by date strictly
+        returns the total IF it was last updated in range, which is an approximation.
+        """
+        return self.repo.get_modulo_concluido_count_in_range(
+            user_id, start_date, end_date
+        )
