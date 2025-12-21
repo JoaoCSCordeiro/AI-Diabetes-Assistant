@@ -4,10 +4,10 @@ from rest_framework import status, permissions
 from datetime import datetime
 from dataclasses import asdict
 
-from ..service.GenerateReportService import GenerateReportService
+from ..service.ReportService import ReportService
+from ..service.IReportService import IReportService
 from ..service.DataAggregationService import DataAggregationService
 from ..service.EmailReportService import EmailReportService
-from ..service.GetReportsService import GetReportsService
 
 from ..repository.Repository import ReportRepository
 from ..mapper.Mapper import ReportMapper
@@ -21,7 +21,7 @@ from gamification.service.Service import GamificationService
 from gamification.repository.Repository import GamificationRepository
 
 
-def get_generate_service() -> GenerateReportService:
+def get_report_service() -> IReportService:
     repo = ReportRepository()
 
     bs_repo = BloodSugarRepository()
@@ -38,22 +38,18 @@ def get_generate_service() -> GenerateReportService:
         ins_service,
         gam_service,
     )
-    return GenerateReportService(repo, agg_service)
+    return ReportService(repo, agg_service)
 
 
 def get_email_service() -> EmailReportService:
     return EmailReportService(ReportRepository())
 
 
-def get_reports_service() -> GetReportsService:
-    return GetReportsService(ReportRepository())
-
-
 class ReportListCreateView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
-        service = get_reports_service()
+        service = get_report_service()
         reports = service.get_user_reports(request.user.id)
         data = [asdict(ReportMapper.to_dto(r)) for r in reports]
         return Response(data, status=status.HTTP_200_OK)
@@ -83,7 +79,7 @@ class ReportListCreateView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        service = get_generate_service()
+        service = get_report_service()
         try:
             # End date is calculated by service
             report = service.generate_report(
@@ -103,7 +99,7 @@ class ReportDetailView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request, pk):
-        service = get_reports_service()
+        service = get_report_service()
         try:
             report = service.get_report_detail(pk, request.user.id)
             if not report:
@@ -116,13 +112,25 @@ class ReportDetailView(APIView):
         except PermissionError:
             return Response({"error": "Unauthorized"}, status=status.HTTP_403_FORBIDDEN)
 
+    def delete(self, request, pk):
+        service = get_report_service()
+        try:
+            service.delete_report(pk, request.user.id)
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        except ValueError:
+            return Response(
+                {"error": "Report not found"}, status=status.HTTP_404_NOT_FOUND
+            )
+        except PermissionError:
+            return Response({"error": "Unauthorized"}, status=status.HTTP_403_FORBIDDEN)
+
 
 class ReportEmailView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request, pk):
         # Check ownership first
-        reports_service = get_reports_service()
+        reports_service = get_report_service()
         try:
             report = reports_service.get_report_detail(pk, request.user.id)
             if not report:
@@ -133,7 +141,11 @@ class ReportEmailView(APIView):
             return Response({"error": "Unauthorized"}, status=status.HTTP_403_FORBIDDEN)
 
         email_service = get_email_service()
-        success = email_service.send_report_email(pk, request.user.email)
+        destination_email = request.data.get("email")
+
+        success = email_service.send_report_email(
+            pk, request.user.email, destination_email
+        )
         if success:
             return Response({"message": "Email sent"}, status=status.HTTP_200_OK)
         else:

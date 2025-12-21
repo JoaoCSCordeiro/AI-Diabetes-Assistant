@@ -3,9 +3,10 @@ from ..model.ReportSummary import ReportSummary
 from bloodsugar.service.Service import BloodSugarService
 from insulin.service.Service import InsulinService
 from gamification.service.Service import GamificationService
+from .IDataAggregationService import IDataAggregationService
 
 
-class DataAggregationService:
+class DataAggregationService(IDataAggregationService):
     def __init__(
         self,
         bloodsugar_service: BloodSugarService,

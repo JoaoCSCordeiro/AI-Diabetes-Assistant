@@ -2,11 +2,11 @@ import pytest
 from datetime import date, timedelta
 from unittest.mock import Mock
 
-from app.reports.service.GenerateReportService import GenerateReportService
+from app.reports.service.ReportService import ReportService
 from app.reports.service.DataAggregationService import DataAggregationService
-from app.reports.service.repository_interface import ReportRepositoryInterface
+from app.reports.service.IReportRepository import IReportRepository
 from app.reports.model.Model import Report, ReportPeriodType
-from app.reports.model.value_objects import ReportSummary
+from app.reports.model.ReportSummary import ReportSummary
 
 # External Services
 from app.bloodsugar.service.Service import BloodSugarService
@@ -18,7 +18,7 @@ from django.contrib.auth import get_user_model
 
 @pytest.fixture
 def mock_repo():
-    return Mock(spec=ReportRepositoryInterface)
+    return Mock(spec=IReportRepository)
 
 
 @pytest.fixture
@@ -42,8 +42,8 @@ def aggregation_service(mock_bs_service, mock_ins_service, mock_gam_service):
 
 
 @pytest.fixture
-def generate_service(mock_repo, aggregation_service):
-    return GenerateReportService(mock_repo, aggregation_service)
+def report_service(mock_repo, aggregation_service):
+    return ReportService(mock_repo, aggregation_service)
 
 
 def test_data_aggregation(
@@ -71,7 +71,7 @@ def test_data_aggregation(
 
 @pytest.mark.django_db
 def test_generate_report_weekly(
-    generate_service, mock_repo, mock_bs_service, mock_ins_service, mock_gam_service
+    report_service, mock_repo, mock_bs_service, mock_ins_service, mock_gam_service
 ):
     # Setup Data
     mock_bs_service.get_avg_glucose.return_value = 100
@@ -84,16 +84,11 @@ def test_generate_report_weekly(
     User = get_user_model()
     # Create user with date_joined significantly in past
     user = User.objects.create_user(username="testuser", password="password")
-    # Use update to force date_joined if needed, but auto_now_add usually sets to now.
-    # Start date must be >= date_joined.
-    # So start_date = today is fine if user created today? No, == is fine.
 
     start_date = date.today()
     expected_end = start_date + timedelta(days=7)
 
-    # Execute
-    # Method signature: generate_report(user_id, period_type, start_date)
-    report = generate_service.generate_report(
+    report = report_service.generate_report(
         user.id, ReportPeriodType.WEEKLY, start_date=start_date
     )
 

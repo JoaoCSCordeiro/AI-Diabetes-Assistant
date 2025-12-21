@@ -13,5 +13,9 @@ class IReportRepository(ABC):
         pass
 
     @abstractmethod
-    def get_by_id(self, report_id: int, user_id: int) -> Optional[Report]:
+    def get_by_id(self, report_id: int) -> Optional[Report]:
+        pass
+
+    @abstractmethod
+    def delete(self, report: Report) -> None:
         pass

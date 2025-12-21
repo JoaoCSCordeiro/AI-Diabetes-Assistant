@@ -21,3 +21,6 @@ class ReportRepository(IReportRepository):
 
     def get_by_user(self, user_id: int) -> List[Report]:
         return list(Report.objects.filter(user_id=user_id))
+
+    def delete(self, report: Report) -> None:
+        report.delete()
