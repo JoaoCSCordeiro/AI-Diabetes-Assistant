@@ -202,6 +202,10 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <RemindersView />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/friends"
               element={
                 <ProtectedRoute>
