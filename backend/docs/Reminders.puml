@@ -1,0 +1,173 @@
+@startuml
+!theme plain
+autonumber
+
+box "Frontend" #f9f9f9
+    participant "ReminderList.tsx" as View
+    participant "reminderService.ts" as ServiceFE
+end box
+
+box "Backend" #e9e9e9
+    participant "Route.py" as Router
+    participant "View.py" as Controller
+    participant "Service.py" as ServiceBE
+    participant "Repository.py" as Repo
+end box
+
+database "Database" as DB
+
+== List Reminders ==
+
+[-> View: User visits /reminders (useEffect)
+activate View
+View -> ServiceFE: getAll()
+activate ServiceFE
+ServiceFE -> Router: GET /api/reminders
+activate Router
+Router -> Controller: get(request)
+activate Controller
+Controller -> ServiceBE: list_reminders(user)
+activate ServiceBE
+ServiceBE -> Repo: get_user_reminders(user)
+activate Repo
+Repo -> DB: SELECT * FROM reminders WHERE user_id
+activate DB
+DB --> Repo: List<Reminder>
+deactivate DB
+Repo --> ServiceBE: List<Reminder>
+deactivate Repo
+ServiceBE -> ServiceBE: Map to DTO
+ServiceBE --> Controller: List<ReminderDTO>
+deactivate ServiceBE
+Controller --> Router: JSON Response
+deactivate Controller
+Router --> ServiceFE: 200 OK
+deactivate Router
+ServiceFE --> View: List<Reminder>
+deactivate ServiceFE
+View -> View: Render Reminder List
+deactivate View
+
+== Create Reminder ==
+
+[-> View: User clicks Save (in Form)
+activate View
+View -> ServiceFE: create(payload)
+activate ServiceFE
+ServiceFE -> Router: POST /api/reminders
+activate Router
+Router -> Controller: post(request)
+activate Controller
+Controller -> ServiceBE: create_reminder(user, title, time)
+activate ServiceBE
+ServiceBE -> ServiceBE: _parse_time(time)
+ServiceBE -> Repo: create_reminder(user, data)
+activate Repo
+Repo -> DB: INSERT INTO reminders
+activate DB
+DB --> Repo: Saved Reminder
+deactivate DB
+Repo --> ServiceBE: Saved Reminder
+deactivate Repo
+ServiceBE -> ServiceBE: Map to DTO
+ServiceBE --> Controller: ReminderDTO
+deactivate ServiceBE
+Controller --> Router: 201 Created
+deactivate Controller
+Router --> ServiceFE: New Reminder
+deactivate Router
+ServiceFE --> View: Success
+deactivate ServiceFE
+View -> View: Update List
+deactivate View
+
+== Update Reminder ==
+
+[-> View: User saves edits
+activate View
+View -> ServiceFE: update(id, payload)
+activate ServiceFE
+ServiceFE -> Router: PATCH /api/reminders/{id}
+activate Router
+Router -> Controller: patch(request, pk)
+activate Controller
+Controller -> ServiceBE: update_reminder(user, id, data)
+activate ServiceBE
+ServiceBE -> Repo: get_reminder(user, id)
+activate Repo
+Repo -> DB: SELECT * FROM reminders WHERE id
+activate DB
+DB --> Repo: Reminder
+deactivate DB
+Repo --> ServiceBE: Reminder (or None)
+deactivate Repo
+alt Reminder exists
+    ServiceBE -> ServiceBE: _parse_time(time) (if present)
+    ServiceBE -> Repo: update_reminder(reminder, data)
+    activate Repo
+    Repo -> DB: UPDATE reminders SET ...
+    activate DB
+    DB --> Repo: Updated Reminder
+    deactivate DB
+    Repo --> ServiceBE: Updated Reminder
+    deactivate Repo
+    ServiceBE -> ServiceBE: Map to DTO
+    ServiceBE --> Controller: ReminderDTO
+    Controller --> Router: 200 OK
+else Reminder not found
+    ServiceBE --> Controller: None
+    Controller --> Router: 404 Not Found
+end
+deactivate ServiceBE
+deactivate Controller
+Router --> ServiceFE: Response
+deactivate Router
+ServiceFE --> View: Result
+deactivate ServiceFE
+View -> View: Update List
+deactivate View
+
+== Delete Reminder ==
+
+[-> View: User clicks Delete
+activate View
+View -> ServiceFE: delete(id)
+activate ServiceFE
+ServiceFE -> Router: DELETE /api/reminders/{id}
+activate Router
+Router -> Controller: delete(request, pk)
+activate Controller
+Controller -> ServiceBE: delete_reminder(user, id)
+activate ServiceBE
+ServiceBE -> Repo: get_reminder(user, id)
+activate Repo
+Repo -> DB: SELECT * FROM reminders WHERE id
+activate DB
+DB --> Repo: Reminder
+deactivate DB
+Repo --> ServiceBE: Reminder
+deactivate Repo
+alt Reminder exists
+    ServiceBE -> Repo: delete_reminder(reminder)
+    activate Repo
+    Repo -> DB: DELETE FROM reminders
+    activate DB
+    DB --> Repo: Success
+    deactivate DB
+    Repo --> ServiceBE: Success
+    deactivate Repo
+    ServiceBE --> Controller: True
+    Controller --> Router: 204 No Content
+else Reminder not found
+    ServiceBE --> Controller: False
+    Controller --> Router: 404 Not Found
+end
+deactivate ServiceBE
+deactivate Controller
+Router --> ServiceFE: Success
+deactivate Router
+ServiceFE --> View: Remove from List
+deactivate ServiceFE
+deactivate View
+
+@enduml
