@@ -54,7 +54,7 @@ export default function ReportsPage() {
     try {
       await reportsService.sendEmail(id, email);
       toast.success('Email enviado com sucesso!');
-    } catch (_) {
+    } catch {
       toast.error('Erro ao enviar email.');
     } finally {
       setSharing(false);
@@ -67,7 +67,7 @@ export default function ReportsPage() {
       await reportsService.deleteReport(id);
       setReports(reports.filter((r) => r.id !== id));
       toast.success('Relatório apagado com sucesso!');
-    } catch (_) {
+    } catch {
       toast.error('Erro ao apagar relatório.');
     }
   };
