@@ -21,6 +21,8 @@ import ProtectedRoute from './ProtectedRoute';
 import { useAuth } from '../../context/AuthContext';
 import Achievements from './Achievements';
 import Intro from './Intro';
+import { RemindersView } from './RemindersView';
+import { GlobalNotificationManager } from './GlobalNotificationManager';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import FriendsPage from '../friends/FriendsPage';
@@ -67,6 +69,7 @@ function NavLinks({ className, onClick }: { className?: string; onClick?: () => 
     { to: '/chat', label: 'Chat' },
     { to: '/profile', label: 'Perfil' },
     { to: '/achievements', label: 'Troféus' },
+    { to: '/reminders', label: 'Lembretes' },
     { to: '/friends', label: 'Amigos' },
   ];
 
@@ -92,6 +95,9 @@ export default function App() {
   return (
     <Router>
       <div className="min-h-screen bg-background font-sans antialiased">
+        {/* Gestor Global de Notificações - Ativo em toda a aplicação */}
+        <GlobalNotificationManager />
+
         <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
           <div className="container flex h-14 items-center justify-between px-4 mx-auto">
             <div className="flex items-center gap-6">
@@ -188,6 +194,14 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <Achievements />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/reminders"
+              element={
+                <ProtectedRoute>
+                  <RemindersView />
                 </ProtectedRoute>
               }
             />
