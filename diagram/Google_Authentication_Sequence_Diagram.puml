@@ -1,0 +1,31 @@
+@startuml
+title Google OAuth2 Authentication Flow
+
+actor User
+participant "Web App" as Web
+participant "Backend" as Api
+participant "Google OAuth2" as Google
+
+User -> Web: Click "Login with Google"
+Web -> Google: Redirect to /authorize
+User -> Google: Enter credentials\nand grant access
+Google --> Web: Redirect back\nwith authorization code
+
+Web -> Api: Send authorization code
+Api -> Google: POST /token\n(code, client_id, client_secret)
+Google --> Api: access_token, id_token
+
+Api -> Google: GET /userinfo\n(with access_token)
+Google --> Api: User profile
+
+alt Existing user
+  Api -> Api: Update user data
+else New user
+  Api -> Api: Create user with Google ID
+end
+
+Api -> Api: Create session / JWT
+Api --> Web: Return session / JWT
+Web --> User: User authenticated in application
+
+@enduml
