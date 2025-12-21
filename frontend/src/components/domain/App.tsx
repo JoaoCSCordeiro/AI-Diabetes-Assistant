@@ -23,7 +23,7 @@ import Achievements from './Achievements';
 import Intro from './Intro';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import ReportsPage from '../../features/reports/ReportsPage';
+import ReportsPage from './ReportsPage';
 import { Toaster } from '@/components/ui/sonner';
 
 function AuthNav() {

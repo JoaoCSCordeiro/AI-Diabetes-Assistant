@@ -28,8 +28,8 @@ import {
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { ReportsService } from '../api/reports.service';
-import { Report } from '../types';
+import { ReportsService } from '../../../services/reportService';
+import { Report } from '../../../types/report';
 import { toast } from 'sonner';
 
 // NOTE: I am guessing the path for use-toast based on search results I will see.

@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ReportsService } from './api/reports.service';
-import { Report } from './types';
+import { ReportsService } from '../../services/reportService';
+import { Report } from '../../types/report';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import {
@@ -12,8 +12,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { GenerateReportDialog } from './components/GenerateReportDialog';
-import { ReportDetailDialog } from './components/ReportDetailDialog';
+import { GenerateReportDialog } from '../../features/reports/components/GenerateReportDialog';
+import { ReportDetailDialog } from '../../features/reports/components/ReportDetailDialog';
 import { ArrowLeft, Mail, Eye, Plus } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';

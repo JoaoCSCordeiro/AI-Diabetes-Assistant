@@ -6,7 +6,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Report } from '../types';
+import { Report } from '../../../types/report';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Activity, Droplet, GraduationCap } from 'lucide-react';
 import { Line } from 'react-chartjs-2';
