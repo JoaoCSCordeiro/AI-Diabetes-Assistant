@@ -1,0 +1,132 @@
+@startuml
+actor User
+
+participant "Insulin.tsx (React)" as Frontend
+participant "InsulinService.ts" as APIService
+participant "InsulinView" as DjangoView
+participant "InsulinService" as Service
+participant "InsulinRepository" as Repository
+participant "InsulinModel" as Model
+participant "Values" as ValueObjects
+participant "GamificationService" as Gamification
+database "PostgreSQL DB" as DB
+
+skinparam sequenceArrowThickness 2
+skinparam roundcorner 10
+skinparam maxmessagesize 120
+
+title Sequence Diagram: User Creates a New Insulin Log
+
+User -> Frontend: 1. Fills the form (type, dosage, timestamp) and clicks "Save"
+
+activate Frontend
+Frontend -> Frontend: 2. Validates form data
+
+Frontend -> APIService: 3. addInsulinLog(logData)
+activate APIService
+
+APIService -> DjangoView: 4. POST /api/insulin-logs/\n(with JWT token in header)
+note right: InsulinLogRequest validates:\n- insulin_type (required)\n- dosage (required)\n- timestamp (optional)\n- insulin_type_other (optional)
+activate DjangoView
+
+DjangoView -> DjangoView: 5. Checks authentication\n(permissions.IsAuthenticated)
+
+DjangoView -> Service: 6. create_log(user, insulin_type, dosage, timestamp, insulin_type_other)
+activate Service
+
+Service -> Service: 7. _parse_timestamp(timestamp)
+note right: Converts string to datetime\nand ensures timezone-aware (UTC)
+
+Service -> Repository: 8. create(user, insulin_type, dosage, timestamp, insulin_type_other)
+activate Repository
+
+Repository -> Model: 9. InsulinLog.objects.create(**create_kwargs)
+activate Model
+
+Model -> Model: 10. save() → full_clean() → clean()
+note right: Validates all attributes\nusing value objects
+
+Model -> ValueObjects: 11. InsulinType.validate(insulin_type)
+activate ValueObjects
+ValueObjects --> Model: 12. Validated insulin_type
+deactivate ValueObjects
+
+Model -> ValueObjects: 13. Dosage.validate(dosage)
+activate ValueObjects
+ValueObjects --> Model: 14. Validated dosage
+deactivate ValueObjects
+
+Model -> ValueObjects: 15. InsulinLogTimestamp.validate(timestamp, birth_date)
+activate ValueObjects
+note right: Validates:\n- Not in the future\n- Not before birth date
+ValueObjects --> Model: 16. Validated timestamp
+deactivate ValueObjects
+
+alt insulin_type == 'other'
+    Model -> ValueObjects: 17. InsulinTypeOther.validate(insulin_type_other, insulin_type)
+    activate ValueObjects
+    ValueObjects --> Model: 18. Validated insulin_type_other
+    deactivate ValueObjects
+end
+
+Model -> DB: 19. INSERT INTO insulin_insulinlog ...
+activate DB
+DB --> Model: 20. Returns new record with ID
+deactivate DB
+
+Model --> Repository: 21. InsulinLog object
+deactivate Model
+
+Repository --> Service: 22. InsulinLog object
+deactivate Repository
+
+Service -> Service: 23. log.to_dict()
+note right: Converts model to dict\nwith all formatted fields
+
+Service -> Gamification: 24. record_event(user, "insulin_logged")
+activate Gamification
+note right: Optional — if gamification\napp is available
+Gamification --> Service: 25. awarded trophies (if any)
+deactivate Gamification
+
+Service --> DjangoView: 26. {log: dict, awarded: []}
+deactivate Service
+
+DjangoView --> APIService: 27. HTTP 201 Created\n{message, log, awarded}
+deactivate DjangoView
+
+APIService --> Frontend: 28. Returns response with created log
+deactivate APIService
+
+Frontend -> Frontend: 29. resetForm() and fetchData()\nsetActiveTab('history')
+Frontend -> User: 30. Displays message "Insulin log saved successfully!"
+deactivate Frontend
+
+== Error Scenarios ==
+
+alt Validation Error
+    note over DjangoView,ValueObjects
+        *Validation Failed:*
+        - Pydantic validation error → HTTP 400
+        - Django validation error → HTTP 400
+        - Timestamp in the future → ValidationError → HTTP 400
+        - Timestamp before birth date → ValidationError → HTTP 400
+        - insulin_type_other required when insulin_type == 'other' → HTTP 400
+    end note
+    DjangoView --> APIService: HTTP 400 Bad Request\n{error: "Validation failed..."}
+    APIService --> Frontend: Returns validation error
+    Frontend -> User: Displays error message
+end
+
+alt Server Error
+    note over DjangoView,DB
+        *Server Error:*
+        - Database error → HTTP 500
+        - Network error → HTTP 500
+    end note
+    DjangoView --> APIService: HTTP 500 Internal Server Error\n{error: "An error occurred..."}
+    APIService --> Frontend: Returns server error
+    Frontend -> User: Displays appropriate error message
+end
+
+@enduml

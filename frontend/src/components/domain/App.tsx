@@ -25,6 +25,8 @@ import { RemindersView } from './RemindersView';
 import { GlobalNotificationManager } from './GlobalNotificationManager';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import FriendsPage from '../friends/FriendsPage';
+import TrophyComparePage from '../friends/TrophyComparePage';
 
 function AuthNav() {
   const { user, logout } = useAuth();
@@ -68,6 +70,7 @@ function NavLinks({ className, onClick }: { className?: string; onClick?: () => 
     { to: '/profile', label: 'Perfil' },
     { to: '/achievements', label: 'Troféus' },
     { to: '/reminders', label: 'Lembretes' },
+    { to: '/friends', label: 'Amigos' },
   ];
 
   return (
@@ -199,6 +202,18 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <RemindersView />
+              path="/friends"
+              element={
+                <ProtectedRoute>
+                  <FriendsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/friends/compare/:username"
+              element={
+                <ProtectedRoute>
+                  <TrophyComparePage />
                 </ProtectedRoute>
               }
             />

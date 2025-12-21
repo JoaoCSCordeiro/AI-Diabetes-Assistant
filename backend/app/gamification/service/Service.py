@@ -17,6 +17,18 @@ class GamificationService:
     def ensure_bootstrap(self) -> None:
         self.repo.ensure_default_trophies()
 
+    def get_user_trophies(self, user: User) -> List[Dict[str, Any]]:
+        """Returns a list of trophies awarded to the user."""
+        user_trophies = self.repo.get_user_trophies(user)
+        return [
+            {
+                "name": ut.trophy.name,
+                "description": ut.trophy.description,
+                "awarded_at": ut.awarded_at,
+            }
+            for ut in user_trophies
+        ]
+
     @transaction.atomic
     def record_event(self, user: User, event: str) -> Dict[str, Any]:
         now = timezone.now()

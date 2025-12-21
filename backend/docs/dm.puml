@@ -1,0 +1,149 @@
+@startuml
+
+!theme plain
+hide circle
+skinparam linetype ortho
+
+' --- Core Entities ---
+
+entity User {
+    * id : Integer
+    * username : String
+    * email : String
+    * bio : String
+}
+
+entity Profile {
+    * id : Integer
+    * diabetes_type : String
+    * insulin_routine : String
+    * birth_date : Date
+    * gender : String
+    * weight_kg : Decimal
+    * height_cm : Decimal
+    * date_of_diagnosis : Date
+    * activity_level : String
+    * other_medications : String
+    * other_health_conditions : String
+    * critical_high_threshold : Integer
+    * critical_low_threshold : Integer
+    * created_at : DateTime
+    * updated_at : DateTime
+}
+
+' --- Tracking & Health ---
+
+entity InsulinLog {
+    * id : Integer
+    * insulin_type : String
+    * dosage : Decimal
+    * insulin_type_other : String
+    * timestamp : DateTime
+    * created_at : DateTime
+    * updated_at : DateTime
+}
+
+entity BloodSugarLog {
+    * id : Integer
+    * value : Integer
+    * meal_type : String
+    * meal_time : String
+    * timestamp : DateTime
+}
+
+entity HealthGoal {
+    * id : Integer
+    * category : String
+    * other_text : String
+    * created_at : DateTime
+    * updated_at : DateTime
+}
+
+entity Reminder {
+    * id : Integer
+    * title : String
+    * notification_time : Time
+    * created_at : DateTime
+    * updated_at : DateTime
+}
+
+' --- Education & Library ---
+
+entity Definition {
+    * id : Integer
+    * term : String
+    * explanation : String
+    * created_at : DateTime
+    * updated_at : DateTime
+}
+
+entity Bookmark {
+    * id : Integer
+    * created_at : DateTime
+}
+
+' --- Gamification ---
+
+entity Trophy {
+    * id : Integer
+    * code : String
+    * name : String
+    * description : String
+    * requirement_type : String
+    * threshold : Integer
+    * metadata : JSON
+}
+
+entity UserTrophy {
+    * id : Integer
+    * awarded_at : DateTime
+}
+
+entity Progress {
+    * id : Integer
+    * code : String
+    * count : Integer
+    * streak : Integer
+    * last_event_date : Date
+    * last_event_at : DateTime
+}
+
+' --- Social / Friends (New Features) ---
+
+entity FriendRequest {
+    * id : Integer
+    * status : String (Pending, Accepted, Declined)
+    * created_at : DateTime
+    * updated_at : DateTime
+}
+
+entity Friendship {
+    * id : Integer
+    * created_at : DateTime
+}
+
+' --- Relationships ---
+
+' Profile Management
+User "1" *-- "1" Profile : maintains
+Profile "1" o-- "many" HealthGoal : defines
+
+' Health Tracking
+User "1" --> "many" InsulinLog : logs
+User "1" --> "many" BloodSugarLog : records
+User "1" --> "many" Reminder : schedules
+
+' Knowledge Base
+User "1" --> "many" Bookmark : saves
+Definition "1" --> "many" Bookmark : is referenced by
+
+' Gamification
+User "1" --> "many" UserTrophy : earns
+Trophy "1" --> "many" UserTrophy : awarded as
+User "1" --> "many" Progress : tracks
+
+' Social Connections
+User "1" --> "many" FriendRequest : sends / receives
+User "1" --> "many" Friendship : participates in
+
+@enduml
