@@ -14,6 +14,7 @@ import Chat from './Chat';
 import Auth from './Auth';
 import PasswordResetConfirm from './PasswordResetConfirm';
 import BloodSugar from './BloodSugar';
+import Insulin from './Insulin';
 import ProfileSettings from './ProfileSettings';
 import ProfileView from './ProfileView';
 import ProtectedRoute from './ProtectedRoute';
@@ -62,6 +63,7 @@ function NavLinks({ className, onClick }: { className?: string; onClick?: () => 
   const links = [
     { to: '/definitions', label: 'Definições' },
     { to: '/blood-sugar', label: 'Glicemia' },
+    { to: '/insulin', label: 'Insulina' },
     { to: '/chat', label: 'Chat' },
     { to: '/profile', label: 'Perfil' },
     { to: '/achievements', label: 'Troféus' },
@@ -146,6 +148,14 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <BloodSugar />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/insulin"
+              element={
+                <ProtectedRoute>
+                  <Insulin />
                 </ProtectedRoute>
               }
             />

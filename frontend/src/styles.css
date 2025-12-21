@@ -141,3 +141,48 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Heart and Sparkle Animations */
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-heart-pop {
+  animation: heart-pop 300ms ease-out;
+}
+
+@keyframes sparkle-burst {
+  0% {
+    transform: scale(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.sparkle {
+  position: absolute;
+  background: #ef4444; /* red-500 */
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  animation: sparkle-burst 400ms ease-out forwards;
+}
+
+/* Position each sparkle around the heart */
+.sparkle-1 { top: -10px; left: 0; }
+.sparkle-2 { top: -5px; left: 15px; animation-delay: 50ms; }
+.sparkle-3 { top: 10px; left: 20px; animation-delay: 100ms; }
+.sparkle-4 { top: 20px; left: 10px; animation-delay: 150ms; }
+.sparkle-5 { top: 20px; left: -5px; animation-delay: 200ms; }
+.sparkle-6 { top: 10px; left: -10px; animation-delay: 250ms; }
