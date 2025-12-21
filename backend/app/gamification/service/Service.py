@@ -17,12 +17,48 @@ class GamificationService:
     def ensure_bootstrap(self) -> None:
         self.repo.ensure_default_trophies()
 
+    def get_user_trophies(self, user: User) -> List[Dict[str, Any]]:
+        """Returns a list of trophies awarded to the user."""
+        user_trophies = self.repo.get_user_trophies(user)
+        return [
+            {
+                "name": ut.trophy.name,
+                "description": ut.trophy.description,
+                "awarded_at": ut.awarded_at,
+            }
+            for ut in user_trophies
+        ]
+
     @transaction.atomic
     def record_event(self, user: User, event: str) -> Dict[str, Any]:
         now = timezone.now()
         today = date.today()
         awarded: List[Dict[str, Any]] = []
         if event == "blood_sugar_logged":
+            # Handle "First Blood Sugar Log" trophy
+            try:
+                first_log_trophy = Trophy.objects.get(code="primeiro_registo_glicemia")
+
+                # Update progress for this trophy
+                prog_first = self.repo.get_or_create_progress(user, code="primeiro_registo_glicemia")
+                prog_first.count += 1
+                prog_first.last_event_at = now
+                prog_first.last_event_date = today
+                prog_first.save()
+
+                # Check if user already has this trophy
+                if not self.repo.get_user_trophies(user).filter(trophy=first_log_trophy).exists():
+                    if prog_first.count >= first_log_trophy.threshold:
+                        ut = self.repo.award_trophy(user, first_log_trophy)
+                        awarded.append({
+                            "trophy": first_log_trophy.code,
+                            "name": first_log_trophy.name,
+                            "awarded_at": ut.awarded_at.isoformat(),
+                        })
+            except Trophy.DoesNotExist:
+                pass # Trophy might not be initialized yet
+
+            # Handle "7 Day Streak" trophy
             prog = self.repo.get_or_create_progress(user, code="serie_glicemia_7_dias")
             if prog.last_event_date is None:
                 prog.streak = 1

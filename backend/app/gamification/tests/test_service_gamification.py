@@ -34,7 +34,13 @@ def test_record_event_blood_sugar_awards_on_streak():
     assert progress.streak == 7
     assert progress.last_event_date == date.today()
 
-    assert response["awarded"][0]["trophy"] == "serie_glicemia_7_dias"
+    # Check that the streak trophy is in the awarded list
+    awarded_codes = [item["trophy"] for item in response["awarded"]]
+    assert "serie_glicemia_7_dias" in awarded_codes
+
+    # Also check that the first log trophy is awarded since it's the first time
+    assert "primeiro_registo_glicemia" in awarded_codes
+
     assert UserTrophy.objects.filter(
         user=user, trophy__code="serie_glicemia_7_dias"
     ).exists()

@@ -1,0 +1,101 @@
+@startuml Friend Request Sequence Diagram
+
+title User Story: Friend Request Lifecycle (Send & Accept)
+
+actor "User A\n(Sender)" as Sender
+actor "User B\n(Receiver)" as Receiver
+participant "Frontend\n(React)" as FE
+participant "FriendRequestView\n(Django)" as View
+participant "FriendService" as Service
+participant "FriendRepository" as Repo
+participant "FriendRequest\nModel" as RequestModel
+participant "Friendship\nModel" as FriendshipModel
+database "PostgreSQL" as DB
+
+== Scenario 1: Sending a Friend Request ==
+
+Sender -> FE: Enters username "User B" & Clicks "Send"
+activate FE
+
+FE -> View: POST /api/friends/request/UserB
+activate View
+
+View -> Service: send_friend_request(userA, userB)
+activate Service
+
+Service -> Repo: are_friends(userA, userB)
+activate Repo
+Repo -> DB: Check Friendship table
+Repo --> Service: False
+deactivate Repo
+
+Service -> Repo: get_friend_request(userA, userB)
+activate Repo
+Repo -> DB: Check FriendRequest table
+Repo --> Service: None
+deactivate Repo
+
+Service -> Repo: create_friend_request(userA, userB)
+activate Repo
+Repo -> RequestModel: create(from=userA, to=userB, status='pending')
+activate RequestModel
+RequestModel -> DB: INSERT INTO friend_request
+DB --> RequestModel: Success
+deactivate RequestModel
+Repo --> Service: FriendRequest Instance
+deactivate Repo
+
+Service --> View: Success
+deactivate Service
+
+View --> FE: HTTP 201 Created
+deactivate View
+
+FE --> Sender: Show "Request Sent" message
+deactivate FE
+
+== Scenario 2: Accepting a Friend Request ==
+
+Receiver -> FE: Views Friend Requests Tab
+activate FE
+FE -> FE: Click "Accept" on User A's request
+
+FE -> View: POST /api/friends/request/respond/UserA\n{action: 'accept'}
+activate View
+
+View -> Service: accept_friend_request(from=UserA, to=UserB)
+activate Service
+
+Service -> Repo: get_friend_request(UserA, UserB)
+activate Repo
+Repo -> DB: SELECT * FROM friend_request
+Repo --> Service: FriendRequest Instance
+deactivate Repo
+
+Service -> Repo: accept_friend_request(request)
+activate Repo
+
+Repo -> FriendshipModel: create(user1=UserA, user2=UserB)
+note right: Logic ensures user1.id < user2.id\nfor bidirectional consistency
+activate FriendshipModel
+FriendshipModel -> DB: INSERT INTO friendship
+deactivate FriendshipModel
+
+Repo -> RequestModel: request.status = 'accepted'
+activate RequestModel
+RequestModel -> DB: UPDATE friend_request
+deactivate RequestModel
+
+Repo --> Service: Success
+deactivate Repo
+
+Service --> View: Success
+deactivate Service
+
+View --> FE: HTTP 200 OK
+deactivate View
+
+FE --> Receiver: Update UI (Request removed, Friend added)
+deactivate FE
+
+@enduml

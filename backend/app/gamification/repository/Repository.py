@@ -26,6 +26,13 @@ class GamificationRepository:
                 "modulo_concluido",
                 1,
             ),
+            (
+                "primeiro_registo_glicemia",
+                "Primeiro Passo",
+                "Fez o primeiro registo de glicemia",
+                "primeiro_registo_glicemia",
+                1,
+            ),
         ]
         for code, name, desc, req_type, thr in defaults:
             Trophy.objects.get_or_create(
