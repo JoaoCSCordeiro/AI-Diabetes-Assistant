@@ -32,10 +32,19 @@ export class ReportsService {
     return response.json();
   }
 
-  async sendEmail(id: number): Promise<void> {
+  async sendEmail(id: number, email?: string): Promise<void> {
     const response = await this.fetchWithAuth(`${API_BASE}/reports/${id}/email/`, {
       method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
     });
     if (!response.ok) throw new Error('Failed to send email');
+  }
+
+  async deleteReport(id: number): Promise<void> {
+    const response = await this.fetchWithAuth(`${API_BASE}/reports/${id}/`, {
+      method: 'DELETE',
+    });
+    if (!response.ok) throw new Error('Failed to delete report');
   }
 }

@@ -14,7 +14,8 @@ import {
 } from '@/components/ui/table';
 import { GenerateReportDialog } from '../../features/reports/components/GenerateReportDialog';
 import { ReportDetailDialog } from '../../features/reports/components/ReportDetailDialog';
-import { ArrowLeft, Mail, Eye, Plus } from 'lucide-react';
+import { ShareReportDialog } from '../../features/reports/components/ShareReportDialog';
+import { ArrowLeft, Mail, Eye, Plus, Trash } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
 
@@ -28,6 +29,9 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(true);
   const [selectedReport, setSelectedReport] = useState<Report | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareReportId, setShareReportId] = useState<number | null>(null);
+  const [sharing, setSharing] = useState(false);
 
   const loadReports = useCallback(async () => {
     try {
@@ -45,12 +49,26 @@ export default function ReportsPage() {
     loadReports();
   }, [loadReports]);
 
-  const handleEmail = async (id: number) => {
+  const handleEmail = async (id: number, email: string) => {
+    setSharing(true);
     try {
-      await reportsService.sendEmail(id);
+      await reportsService.sendEmail(id, email);
       toast.success('Email enviado com sucesso!');
     } catch (_) {
       toast.error('Erro ao enviar email.');
+    } finally {
+      setSharing(false);
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    if (!confirm('Tem certeza que deseja apagar este relatório?')) return;
+    try {
+      await reportsService.deleteReport(id);
+      setReports(reports.filter((r) => r.id !== id));
+      toast.success('Relatório apagado com sucesso!');
+    } catch (_) {
+      toast.error('Erro ao apagar relatório.');
     }
   };
 
@@ -119,8 +137,23 @@ export default function ReportsPage() {
                       >
                         <Eye className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => handleEmail(report.id)}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => {
+                          setShareReportId(report.id);
+                          setShareOpen(true);
+                        }}
+                      >
                         <Mail className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => handleDelete(report.id)}
+                        className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                      >
+                        <Trash className="h-4 w-4" />
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -132,6 +165,13 @@ export default function ReportsPage() {
       </Card>
 
       <ReportDetailDialog report={selectedReport} open={detailOpen} onOpenChange={setDetailOpen} />
+
+      <ShareReportDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        onShare={(email) => handleEmail(shareReportId!, email)}
+        loading={sharing}
+      />
     </div>
   );
 }
