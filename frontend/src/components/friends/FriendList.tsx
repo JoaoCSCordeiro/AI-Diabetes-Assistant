@@ -24,7 +24,7 @@ const FriendList: React.FC = () => {
         data.sort((a: FriendData, b: FriendData) => b.trophy_count - a.trophy_count);
         setFriends(data);
       } catch {
-        setError('Failed to fetch friends.');
+        setError('Falha ao obter lista de amigos.');
       } finally {
         setLoading(false);
       }
@@ -34,7 +34,7 @@ const FriendList: React.FC = () => {
   }, []);
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <div>A carregar...</div>;
   }
 
   if (error) {
@@ -44,7 +44,7 @@ const FriendList: React.FC = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Leaderboard</CardTitle>
+        <CardTitle>Classificação</CardTitle>
       </CardHeader>
       <CardContent>
         {friends.length > 0 ? (
@@ -63,7 +63,7 @@ const FriendList: React.FC = () => {
                   </div>
                   {friend.username !== user?.username && (
                     <Button asChild>
-                      <Link to={`/friends/compare/${friend.username}`}>Compare</Link>
+                      <Link to={`/friends/compare/${friend.username}`}>Comparar</Link>
                     </Button>
                   )}
                 </div>
@@ -71,7 +71,7 @@ const FriendList: React.FC = () => {
             ))}
           </ul>
         ) : (
-          <p>You have no friends to compare with yet.</p>
+          <p>Ainda não tem amigos para comparar.</p>
         )}
       </CardContent>
     </Card>

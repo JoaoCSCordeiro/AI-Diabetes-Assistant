@@ -55,3 +55,8 @@ class DjangoFriendRepository(FriendRepository):
         """Declines a friend request."""
         friend_request.status = 'declined'
         friend_request.save()
+
+    def update_friend_request_status(self, friend_request: FriendRequest, status: str) -> None:
+        """Updates the status of a friend request."""
+        friend_request.status = status
+        friend_request.save()

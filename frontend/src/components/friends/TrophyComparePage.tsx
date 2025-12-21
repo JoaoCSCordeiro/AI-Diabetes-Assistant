@@ -30,7 +30,7 @@ const TrophyComparePage: React.FC = () => {
         const myData: TrophyResponse = await getAchievements();
         setMyTrophies(myData.trophies);
       } catch {
-        setError('Failed to fetch trophies.');
+        setError('Falha ao obter troféus.');
       } finally {
         setLoading(false);
       }
@@ -40,7 +40,7 @@ const TrophyComparePage: React.FC = () => {
   }, [username]);
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <div>A carregar...</div>;
   }
 
   if (error) {
@@ -53,10 +53,10 @@ const TrophyComparePage: React.FC = () => {
 
   return (
     <div className="container mx-auto p-4">
-      <h1 className="text-4xl font-bold mb-8">Trophy Comparison with {username}</h1>
+      <h1 className="text-4xl font-bold mb-8">Comparação de Troféus com {username}</h1>
       <div className="grid grid-cols-3 gap-4 text-center">
-        <h2 className="text-2xl font-bold">Trophy</h2>
-        <h2 className="text-2xl font-bold">You</h2>
+        <h2 className="text-2xl font-bold">Troféu</h2>
+        <h2 className="text-2xl font-bold">Tu</h2>
         <h2 className="text-2xl font-bold">{username}</h2>
       </div>
       {allTrophyNames.map((name) => (

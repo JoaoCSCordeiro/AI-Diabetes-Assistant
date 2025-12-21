@@ -16,19 +16,19 @@ const SendFriendRequest: React.FC = () => {
     setSuccess(null);
 
     if (!username) {
-      setError('Please enter a username.');
+      setError('Por favor, introduza um nome de utilizador.');
       return;
     }
 
     try {
       await sendFriendRequest(username);
-      setSuccess(`Friend request sent to ${username}.`);
+      setSuccess(`Pedido de amizade enviado para ${username}.`);
       setUsername('');
     } catch (err: any) {
       if (err.response && err.response.data && err.response.data.error) {
         setError(err.response.data.error);
       } else {
-        setError('Failed to send friend request.');
+        setError('Falha ao enviar pedido de amizade.');
       }
     }
   };
@@ -36,7 +36,7 @@ const SendFriendRequest: React.FC = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Add a Friend</CardTitle>
+        <CardTitle>Adicionar Amigo</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -45,9 +45,9 @@ const SendFriendRequest: React.FC = () => {
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Enter username"
+              placeholder="Introduza o nome de utilizador"
             />
-            <Button type="submit">Send Request</Button>
+            <Button type="submit">Enviar Pedido</Button>
           </div>
           {error && (
             <Alert variant="destructive">

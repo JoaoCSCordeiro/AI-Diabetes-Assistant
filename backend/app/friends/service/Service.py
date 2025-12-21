@@ -34,10 +34,23 @@ class FriendService:
     def send_friend_request(self, from_user: User, to_user: User):
         if self.repository.are_friends(from_user, to_user):
             raise Exception("You are already friends with this user.")
-        if self.repository.get_friend_request(from_user, to_user):
-            raise Exception("You have already sent a friend request to this user.")
-        if self.repository.get_friend_request(to_user, from_user):
-            raise Exception("This user has already sent you a friend request.")
+
+        # Check if the other user has already sent a request
+        incoming_request = self.repository.get_friend_request(to_user, from_user)
+        if incoming_request and incoming_request.status == 'pending':
+            raise Exception("This user has already sent you a friend request. Please accept it.")
+
+        existing_request = self.repository.get_friend_request(from_user, to_user)
+        if existing_request:
+            if existing_request.status == 'pending':
+                raise Exception("You have already sent a friend request to this user.")
+            elif existing_request.status == 'accepted':
+                raise Exception("You are already friends with this user.")
+            elif existing_request.status == 'declined':
+                # Resend request by updating status to pending
+                self.repository.update_friend_request_status(existing_request, 'pending')
+                return
+
         self.repository.create_friend_request(from_user, to_user)
 
     def get_received_friend_requests(self, user: User):

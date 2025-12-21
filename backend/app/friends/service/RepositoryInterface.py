@@ -34,3 +34,7 @@ class FriendRepository(ABC):
     @abstractmethod
     def decline_friend_request(self, friend_request: FriendRequest) -> None:
         pass
+
+    @abstractmethod
+    def update_friend_request_status(self, friend_request: FriendRequest, status: str) -> None:
+        pass
