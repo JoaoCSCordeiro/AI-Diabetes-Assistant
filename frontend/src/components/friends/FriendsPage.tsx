@@ -7,12 +7,12 @@ import SendFriendRequest from './SendFriendRequest';
 const FriendsPage: React.FC = () => {
   return (
     <div className="container mx-auto p-4">
-      <h1 className="text-4xl font-bold mb-8">Friends</h1>
+      <h1 className="text-4xl font-bold mb-8">Amigos</h1>
       <Tabs defaultValue="friends">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="friends">My Friends</TabsTrigger>
-          <TabsTrigger value="requests">Friend Requests</TabsTrigger>
-          <TabsTrigger value="add">Add a Friend</TabsTrigger>
+          <TabsTrigger value="friends">Meus Amigos</TabsTrigger>
+          <TabsTrigger value="requests">Pedidos de Amizade</TabsTrigger>
+          <TabsTrigger value="add">Adicionar Amigo</TabsTrigger>
         </TabsList>
         <TabsContent value="friends">
           <FriendList />

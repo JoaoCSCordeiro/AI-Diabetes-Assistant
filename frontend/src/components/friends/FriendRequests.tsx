@@ -14,7 +14,7 @@ const FriendRequests: React.FC = () => {
       const data = await getReceivedFriendRequests();
       setRequests(data);
     } catch {
-      setError('Failed to fetch friend requests.');
+      setError('Falha ao obter pedidos de amizade.');
     } finally {
       setLoading(false);
     }
@@ -30,12 +30,12 @@ const FriendRequests: React.FC = () => {
       // Refresh the list after responding
       fetchRequests();
     } catch {
-      setError(`Failed to ${action} friend request.`);
+      setError(`Falha ao ${action === 'accept' ? 'aceitar' : 'rejeitar'} o pedido de amizade.`);
     }
   };
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <div>A carregar...</div>;
   }
 
   if (error) {
@@ -45,7 +45,7 @@ const FriendRequests: React.FC = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Pending Requests</CardTitle>
+        <CardTitle>Pedidos Pendentes</CardTitle>
       </CardHeader>
       <CardContent>
         {requests.length > 0 ? (
@@ -55,17 +55,17 @@ const FriendRequests: React.FC = () => {
                 <span className="font-semibold">{request}</span>
                 <div className="flex gap-2">
                   <Button onClick={() => handleResponse(request, 'accept')} variant="default">
-                    Accept
+                    Aceitar
                   </Button>
                   <Button onClick={() => handleResponse(request, 'decline')} variant="destructive">
-                    Decline
+                    Rejeitar
                   </Button>
                 </div>
               </li>
             ))}
           </ul>
         ) : (
-          <p>You have no pending friend requests.</p>
+          <p>Não tem pedidos de amizade pendentes.</p>
         )}
       </CardContent>
     </Card>

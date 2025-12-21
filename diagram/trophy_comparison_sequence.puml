@@ -1,0 +1,74 @@
+@startuml Trophy Comparison Sequence Diagram
+
+title User Story: Compare Trophies with a Friend
+
+actor "User" as User
+participant "TrophyComparePage\n(React)" as FE
+participant "FriendTrophyView\n(Django)" as View
+participant "FriendService" as Service
+participant "FriendRepository" as FriendRepo
+participant "GamificationService" as GamiService
+participant "GamificationRepository" as GamiRepo
+database "PostgreSQL" as DB
+
+== Step 1: Fetch Friend's Trophies ==
+
+User -> FE: Clicks "Compare" on Friend's name
+activate FE
+
+FE -> View: GET /api/friends/<friend_username>/trophies
+activate View
+
+View -> Service: get_friend_trophies(user, friend_username)
+activate Service
+
+Service -> FriendRepo: are_friends(user, friend_user)
+activate FriendRepo
+FriendRepo -> DB: Check Friendship table
+FriendRepo --> Service: True
+deactivate FriendRepo
+
+Service -> GamiService: get_user_trophies(friend_user)
+activate GamiService
+
+GamiService -> GamiRepo: get_user_trophies(friend_user)
+activate GamiRepo
+GamiRepo -> DB: SELECT * FROM user_trophy\nWHERE user_id = friend_id
+DB --> GamiRepo: List of UserTrophy
+deactivate GamiRepo
+
+GamiRepo --> GamiService: QuerySet[UserTrophy]
+deactivate GamiRepo
+
+GamiService --> Service: List[Dict] (Trophy Data)
+deactivate GamiService
+
+Service --> View: List[Dict]
+deactivate Service
+
+View -> View: FriendMapper.to_trophy_list_dto()
+View --> FE: JSON { "trophies": [...] }
+deactivate View
+
+== Step 2: Fetch User's Own Trophies ==
+
+FE -> FE: getAchievements() (via achievementService)
+FE -> "MyTrophiesView\n(Gamification App)": GET /api/gamification/my-trophies
+activate "MyTrophiesView\n(Gamification App)"
+
+"MyTrophiesView\n(Gamification App)" -> GamiService: get_user_trophies(user)
+activate GamiService
+GamiService -> DB: Fetch User Trophies
+GamiService --> "MyTrophiesView\n(Gamification App)": Trophy Data
+deactivate GamiService
+
+"MyTrophiesView\n(Gamification App)" --> FE: JSON { "trophies": [...] }
+deactivate "MyTrophiesView\n(Gamification App)"
+
+== Step 3: Display Comparison ==
+
+FE -> FE: Merge lists & Render Comparison Table
+FE --> User: Show Side-by-Side Trophy View
+deactivate FE
+
+@enduml
