@@ -67,9 +67,9 @@ export const ReminderForm: React.FC<ReminderFormProps> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="p-6 bg-white rounded-lg shadow-md border border-gray-100 space-y-6">
-      <div className="border-b pb-4 mb-4">
-        <h2 className="text-xl font-bold text-gray-800">
+    <form onSubmit={handleSubmit} className="p-6 bg-white rounded-xl shadow-sm border border-gray-200 space-y-6">
+      <div className="border-b border-gray-100 pb-4 mb-4">
+        <h2 className="text-xl font-bold text-gray-900">
           {existingReminder ? 'Editar Lembrete' : 'Novo Lembrete'}
         </h2>
         <p className="text-sm text-gray-500 mt-1">
@@ -78,47 +78,47 @@ export const ReminderForm: React.FC<ReminderFormProps> = ({
       </div>
       
       {error && (
-        <div className="p-3 text-sm text-red-600 bg-red-50 rounded border border-red-200">
+        <div className="p-3 text-sm text-red-600 bg-red-50 rounded-md border border-red-100">
           {error}
         </div>
       )}
 
-      <div className="space-y-4">
+      <div className="space-y-5">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Título</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1.5">Título</label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm px-3 py-2 transition-colors"
+            className="w-full rounded-md border border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900 sm:text-sm px-3 py-2.5 transition-colors"
             placeholder="Ex: Tomar medicação"
             autoFocus
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Hora</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1.5">Hora</label>
           <input
             type="time"
             value={time}
             onChange={(e) => setTime(e.target.value)}
-            className="w-full rounded-md border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm px-3 py-2 transition-colors"
+            className="w-full rounded-md border border-gray-300 shadow-sm focus:border-gray-900 focus:ring-gray-900 sm:text-sm px-3 py-2.5 transition-colors"
           />
         </div>
       </div>
 
-      <div className="flex justify-end gap-3 pt-4 border-t mt-6">
+      <div className="flex justify-end gap-3 pt-6 border-t border-gray-100 mt-6">
         <button
           type="button"
           onClick={onCancel}
-          className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors"
+          className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 transition-colors"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={loading}
-          className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
+          className="px-4 py-2 text-sm font-medium text-white bg-gray-900 rounded-md hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
         >
           {loading ? 'A guardar...' : 'Guardar'}
         </button>
